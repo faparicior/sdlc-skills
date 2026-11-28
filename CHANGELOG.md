@@ -1,5 +1,15 @@
 # sdlc-skills
 
+## 0.7.0
+
+### Minor Changes
+
+- Add `/architecture-workshop` skill for facilitating greenfield architecture & tech stack kickoff debates before creating Structural ADRs:
+
+  - **`skills/architecture/architecture-workshop/SKILL.md`:** 4-step Level 3 facilitator workflow (Architectural Drivers → Day-1 vs. Deferred Decision Backlog across 6 pillars → Pillar-by-pillar facilitated debate with AX trade-offs → Batch generation of Structural ADRs via `/adr-create`).
+  - **Bundled templates:** `templates/architecture-workshop-canvas.md` (persists drivers, backlog, debate log, and revisit triggers across sessions) and `templates/adr-readme.md` (bootstraps `docs/adr/README.md` on new repositories).
+  - **Catalog & router integration:** Registered in `.claude-plugin/plugin.json`, `skills/core/sdlc-guide/SKILL.md`, and `README.md`.
+
 ## 0.6.1
 
 ### Patch Changes

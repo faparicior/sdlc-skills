@@ -148,6 +148,7 @@ flowchart TD
     end
 
     subgraph Governance ["Governance & Auditing"]
+        O0["/architecture-workshop\n(Tech Stack & Foundation Kickoff)"]
         O1["/adr-create & /adr-amend\n(Architecture Decisions)"]
         O2["/audit-docs\n(Drift Detection: Code vs Docs)"]
         O3["/explore-domain\n(Query rules & events)"]
@@ -175,6 +176,7 @@ flowchart TD
 | **`/implement-flow`** | Implementation | TDD/DDD delivery step-by-step with approval gates at each layer. |
 | **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full). |
 | **`/reverse-engineer-domain`** | Evolution | Extracts business rules and invariants from brownfield/legacy code. |
+| **`/architecture-workshop`** | Architecture | Facilitates an interactive tech stack & architecture kickoff debate (drivers, pillars, trade-offs, AX) and generates foundational Structural ADRs. |
 | **`/adr-create`** | Architecture | Records new Architectural Decision Records with AI friction analysis. |
 | **`/adr-amend`** | Architecture | Amends existing ADRs non-destructively with reciprocal links. |
 | **`/adr-review-alternatives`** | Architecture | Evaluates technology stack currency against modern engineering standards. |

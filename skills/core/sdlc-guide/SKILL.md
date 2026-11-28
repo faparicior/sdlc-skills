@@ -54,6 +54,7 @@ What is your immediate goal?
 │   └── Brownfield/Legacy code needs specs extracted   ──> /reverse-engineer-domain
 │
 ├── 🏛️ E. I need to make or evolve an architectural decision
+│   ├── Kick off tech stack & architecture debate (0 -> ADRs) ─> /architecture-workshop
 │   ├── Record a new Architectural Decision Record    ──> /adr-create
 │   ├── Amend an existing ADR non-destructively       ──> /adr-amend
 │   ├── Benchmark technology stack & 2026 standards   ──> /adr-review-alternatives
