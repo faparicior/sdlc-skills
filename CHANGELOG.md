@@ -1,5 +1,11 @@
 # sdlc-skills
 
+## 0.7.1
+
+### Patch Changes
+
+- Document migration guidance in `AGENTS.md` (for pack maintainers) and route doc-upgrade requests to `MIGRATION.md` in `/sdlc-guide` (for consumer repositories).
+
 ## 0.7.0
 
 ### Minor Changes

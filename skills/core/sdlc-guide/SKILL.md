@@ -60,10 +60,11 @@ What is your immediate goal?
 │   ├── Benchmark technology stack & 2026 standards   ──> /adr-review-alternatives
 │   └── Score ADR quality and compliance              ──> /adr-validate
 │
-└── 🔍 F. I need to explore the system or audit documentation health
+└── 🔍 F. I need to explore the system, audit docs, or migrate to a newer sdlc-skills version
     ├── Query flows, business rules, or events        ──> /explore-domain
     ├── Check if code has drifted from living docs     ──> /audit-docs
-    └── Audit and maintain agent instructions/rules   ──> /agents-maintainer
+    ├── Audit and maintain agent instructions/rules   ──> /agents-maintainer
+    └── Upgrade existing docs to a new pack version   ──> Read `MIGRATION.md` (lossless prompts)
 ```
 
 ## How to interact

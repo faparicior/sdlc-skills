@@ -34,6 +34,8 @@ bash scripts/list-skills.sh
 This repository uses [Changesets](https://github.com/changesets/changesets) for Semantic Versioning and automated changelog generation:
 
 1. **Documenting changes**: Run `npm run changeset` when adding or modifying skills, choose the bump level (`patch`, `minor`, `major`), and write a summary.
+   - If you add a new skill folder, register it in `.claude-plugin/plugin.json` (`"skills": [...]`), `skills/core/sdlc-guide/SKILL.md`, and `README.md`.
+   - If a change alters templates, workflow order, or document contracts for existing users, prepend a versioned section (`## Migrating from vX.Y.Z to vA.B.C`) with a lossless migration prompt to `MIGRATION.md` before releasing.
 2. **Bumping version & changelog**: Run `npm run version`. This will:
    - Consume pending changesets.
    - Update `package.json` version.
