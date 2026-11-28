@@ -2,113 +2,93 @@
 
 <!--
 AI AGENT INSTRUCTIONS (Strip all HTML comments in the delivered document):
+- Scope (Phase 2 — Black-Box Behavioral Spec):
+  - Document ONLY observable behavior (Actor <-> System), user-visible outcomes, acceptance criteria, business edge cases, and Business Rules (BR-XXX).
+  - DO NOT include internal entity state machines (State Diagrams belong in Phase 3: /create-entity-lifecycle).
+  - DO NOT include internal technical design (DB tables, columns, indexes, DTO schemas, HTTP route handlers, Domain Exception class names, or Domain Events — those belong in Phase 3 / Phase 3b).
+  - DO NOT create Domain Invariants (INV-XXX) here; record strict business/data constraints in Acceptance Criteria & Edge Cases so Phase 3 formalizes them as INV-XXX inside the owning Aggregate Root.
 - Greenfield vs Brownfield:
-  - If code or entity docs already exist: verify them with read_file before documenting (Earned Status: ✅ Built).
-  - If Greenfield (new feature / no code): set "Maturity Status: ⏳ Planned (Proposed Design)". DO NOT hallucinate concrete DB columns, tables, or production schemas as established facts. Mark unmodeled entities as "⏳ Planned — Pending Phase 2c modeling" and technical notes as "⏳ Proposed Contract (Draft)".
-- Review the project's Architecture Decision Records (ADRs) to ensure alignment:
-  - Entity mutations use domain methods rather than direct property setters
-  - State transitions match entity lifecycle state machine
-  - Domain events are published on state changes
-  - Repository pattern is used for data access
-  - Input validation uses schema validation
+  - If Greenfield (new feature / no code): set "Maturity Status: ⏳ Planned (Behavioral Spec)". Leave Linked Domain Models & Enforced Invariants as "⏳ Pending Phase 3 (Domain Modeling)" until /create-entity-lifecycle closes the reciprocal links.
+  - If Brownfield (existing code): verify observable behavior against real code with read_file before marking "✅ Built (Verified against code)".
 -->
 
 ## 📋 Overview
-* **Maturity Status:** [⏳ Planned (Proposed Design) | ⚠️ In Progress | ✅ Built (Verified against code)]
+* **Maturity Status:** [⏳ Planned (Behavioral Spec) | ⚠️ In Progress | ✅ Built (Verified against code)]
 * **As a:** [User Role / Persona]
 * **I want to:** [Action they want to take]
 * **So that:** [The value or outcome they receive]
-* **Source:** Inception Step 5 - User Journey Mapping (Journey [X])
-* **Related Feature:** [Feature Name] from Wave [X] ([MVP/Phase])
-* **Impacted Entities:** 
-  * [Entity Name 1](../entities/entity-name-1.md) (e.g., `Order` changes from `Draft` -> `Pending`) <!-- If entity doc does not exist yet: Entity Name 1 (⏳ Planned — to be modeled in Phase 2c) -->
-  * [Entity Name 2](../entities/entity-name-2.md) (e.g., `Inventory` item quantity decrements)
+* **Source:** [e.g., Inception Step 5 - User Journey Mapping (Journey X) | User Story Mapping | PRD | Direct Request]
+* **Related Feature / Release Wave:** [Feature Name] from Wave [X] ([MVP/Phase])
 * **Bounded Context:** [Bounded Context Name]
+* **Domain Concepts Involved (Ubiquitous Language):** [Comma-separated business nouns, e.g., `Order`, `Cart`, `Payment` — conceptual only, not internal classes]
 
 ---
 
-## 📜 Governing Business Rules & Domain Invariants (PM Summary)
+## 📜 Governing Business Rules (PM Summary)
 
-<!-- Summarize all business rules and invariants governing this flow so Product Managers can review policies upfront. -->
+<!-- Summarize all business rules (BR-XXX) governing this flow so Product Managers can review policies upfront. Domain Invariants (INV-XXX) are added reciprocally in Phase 3 under Linked Documentation. -->
 
-| ID | Type | Title | Summary / Policy | Owning Context |
-| :--- | :---: | :--- | :--- | :--- |
-| [BR-XXX](../business-rules/BR-XXX-name.md) | Business Rule | [Short Rule Title] | [When X, then Y, otherwise Z] | `[context]` |
-| [INV-XXX](../invariants/INV-XXX-name.md) | Domain Invariant | [Short Invariant Title] | [Absolute constraint that must always hold] | `[context]` |
+| ID | Title | Summary / Policy | Owning Context |
+| :--- | :--- | :--- | :--- |
+| [BR-XXX](../business-rules/BR-XXX-name.md) | [Short Rule Title] | [When X, then Y, otherwise Z] | `[context]` |
 
 ---
 
-## 🗺️ Visual Flow & Sequence
-<!-- Maps the sequence of user actions, domain behavior, and system reactions for this journey. Must include error paths and alternative flows in colored rect blocks, not just happy path. -->
+## 🗺️ Visual Flow & Sequence (Actor ↔ System)
+<!-- Maps the observable interaction between the user/actor, the system (black-box), and any external services. Must include happy path and error paths in colored rect blocks. Do NOT include internal domain methods, repositories, or DB tables. -->
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor User as [Actor Role]
-    participant UI as Frontend
-    participant API as Application Service
-    participant Domain as [Aggregate Name]
-    participant DB as Repository (or Repository & Outbox)
-    participant Worker as Background Worker / Event Bus (optional, per ADRs)
-    participant Ext as External Service (optional)
+    participant System as [Bounded Context / System]
+    participant Ext as [External Service] (optional)
 
-    Note over User,Ext: Journey [XX]: [Flow Name]
+    Note over User,System: Journey [XX]: [Flow Name]
 
-    User->>UI: [Initial Action]
-    UI->>API: [Request]
-    API->>API: [Validation/Processing]
-    API->>DB: [Query]
-    DB-->>API: [Response]
-    
+    User->>System: [Initial User Action / Input]
+    System->>System: [Validate business rules (e.g., BR-XXX)]
+
     rect rgb(232, 245, 233)
-        note right of UI: Happy Path - All Valid
-        API->>Domain: [Domain Operation]
-        Note over Domain: Entity state: [State]
-        Domain->>Domain: [Domain Method Call]
-        Note over Domain: Publishes / Records [Domain Event]
-        API->>DB: Save aggregate (and Outbox events if using Outbox pattern)
-        DB-->>API: Persisted
-        API-->>UI: Success Response
-        UI-->>User: [Success Feedback]
-        
-        opt Async Side Effects (if Outbox / Event Bus used per project ADRs)
-            Worker->>DB: Poll pending events / Listen to Event Bus
-            Worker->>Ext: [Dispatch async side-effect, e.g. email, webhook]
-            Worker->>DB: Mark event processed (if Outbox)
+        note right of User: Happy Path - All Valid
+        opt External Interaction (if observable/relevant)
+            System->>Ext: [External Request]
+            Ext-->>System: [External Response]
         end
+        System-->>User: [Observable Success Outcome / Feedback]
     end
 
     rect rgb(255, 235, 238)
-        note right of UI: Error Path - [Error Type]
-        [Error handling sequence]
-        API-->>UI: Error Response
-        UI-->>User: [Error Feedback]
+        note right of User: Error Path 1 - [Business Rule / Validation Failure]
+        System-->>User: [User-visible Error Feedback & Recovery Option]
     end
 
-    Note over User,Ext: Domain Events Published
-    Note right of Domain: [Event 1] → [Side Effect 1]<br/>[Event 2] → [Side Effect 2]
+    rect rgb(255, 235, 238)
+        note right of User: Error Path 2 - [External / Technical Failure]
+        System-->>User: [User-visible Fallback / Retry Feedback]
+    end
 ```
 
 ---
 
-## 🔄 Alternative Flow (Flowchart)
+## 🔄 Decision Flow (Flowchart)
 
-*Shows decision points, branching logic, and error handling paths:*
+*Shows business decision points, branching logic, and observable outcomes:*
 
 ```mermaid
 flowchart TB
-    Start([Start]) --> Action1[Action 1]
-    Action1 --> Decision1{Decision Point?}
-    
-    Decision1 -->|Yes| Path1[Path 1]
-    Decision1 -->|No| Path2[Path 2]
-    
-    Path1 --> Result1[Result 1]
-    Path2 --> Result2[Result 2]
-    
+    Start([Start]) --> Action1[User Action 1]
+    Action1 --> Decision1{Business Condition?}
+
+    Decision1 -->|Yes| Path1[Success Path]
+    Decision1 -->|No| Path2[Error / Alternative Path]
+
+    Path1 --> Result1[Success Outcome]
+    Path2 --> Result2[Error / Fallback Outcome]
+
     Result1 --> End1([End])
     Result2 --> End2([End])
-    
+
     style Action1 fill:#e1f5fe
     style Decision1 fill:#fff9c4
     style Result1 fill:#c8e6c9
@@ -117,195 +97,92 @@ flowchart TB
 
 ---
 
-## 📊 Entity State Diagram
-
-*Shows the lifecycle of the primary entity/aggregate involved in this flow:*
-
-```mermaid
-stateDiagram-v2
-    [*] --> InitialState
-    InitialState --> State1: Event 1
-    State1 --> State2: Event 2
-    State2 --> State3: Event 3
-    State3 --> [*]
-    
-    note right of State1
-        Description of what
-        happens in this state
-    end note
-    
-    style InitialState fill:#ffe0b2
-    style State1 fill:#fff9c4
-    style State2 fill:#e1f5fe
-    style State3 fill:#c8e6c9
-```
-
----
-
 ## 🏃‍♂️ Step-by-Step Walkthrough (Happy Path)
 
-| Step | User Action | System Reaction | Entity Lifecycle Impact |
+| Step | User Action | System Reaction (Observable) | Business / Conceptual Impact |
 | :--- | :--- | :--- | :--- |
-| **1** | Clicks "Place Order" | Validates fields, shows loading spinner, sends API request. | None (UI Level) |
-| **2** | — | Validates stock availability, reserves items. | `InventoryItem` -> `Reserved` |
-| **3** | — | Generates unique order ID, saves invoice draft. | `Order` -> `Draft` |
-| **4** | Views payment modal | Redirects user to Stripe checkout overlay. | `Order` -> `PendingPayment` |
+| **1** | [Clicks / Submits action] | [Validates input, checks BR-XXX] | [Conceptual outcome, e.g., Draft order created] |
+| **2** | — | [Initiates external step / processes request] | [Conceptual outcome, e.g., Payment requested] |
+| **3** | [Views confirmation] | [Displays confirmation / redirects] | [Conceptual outcome, e.g., Order confirmed] |
 
 ---
 
 ## ✅ Acceptance Criteria & Scenarios
 
 ### Scenario 1: Successful Execution (Happy Path)
-* **Given** the user has items in their cart,
-* **When** they click "Place Order",
-* **Then** the system should redirect them to the payment gateway,
-* **And** the `Order` state must transition to `PendingPayment`.
+* **Given** [initial user/business precondition],
+* **When** [user performs action],
+* **Then** [observable system outcome],
+* **And** [observable state/notification visible to the user].
 
-### Scenario 2: Alternative / Parallel Path
+### Scenario 2: Business Rule / Policy Rejection
+* **Given** [precondition violating BR-XXX],
+* **When** [user performs action],
+* **Then** [observable rejection / fallback message],
+* **And** [no unintended change occurs].
+
+### Scenario 3: Alternative / Edge Path
 * **Given** ...
 * **When** ...
 * **Then** ...
 
 ---
 
-## ⚠️ Edge Cases, Errors, & Boundary Conditions
+## ⚠️ Edge Cases, Errors & Boundary Conditions
 
-### 1. Business Logic Failures
+### 1. Business Logic & Policy Failures
 
-| What If | System Handling | Domain Method | Entity Impact |
-|---------|-----------------|---------------|---------------|
-| Stock drops to 0 at submit | Rollback partial writes, display *"Item no longer available"*, redirect to cart | `Order.create()` throws `InsufficientStockError` | No lifecycle change; `Order` not created |
-| [Edge case 2] | [System handling] | [Domain method] | [Entity impact] |
+| What If | Expected Observable Behavior | Governing Rule / Constraint |
+|---------|------------------------------|-----------------------------|
+| [Business edge case 1, e.g., stock drops to 0 at submit] | [User sees "Item no longer available" and returns to cart; no order created] | [BR-XXX or "Candidate invariant for Phase 3"] |
+| [Business edge case 2] | [Expected behavior] | [BR-XXX or candidate invariant] |
 
-### 2. Technical Failures
+### 2. Validation & Boundary Conditions
 
-| What If | System Handling | Domain Impact |
-|---------|-----------------|---------------|
-| Stripe webhook fails/delays | Background reconciliation cron polls Stripe every 5 minutes | `Order` safely sits in `PendingPayment` until background task pushes to `Paid` |
-| [Technical issue 2] | [System handling] | [Domain impact] |
+| What If | Expected Observable Behavior | Governing Rule / Constraint |
+|---------|------------------------------|-----------------------------|
+| [Boundary case, e.g., end date <= start date] | [Submission rejected with clear message] | [BR-XXX or "Candidate invariant for Phase 3"] |
 
-### 3. Validation Boundary Conditions
+### 3. External & Operational Failures (Observable Impact)
 
-| What If | System Handling | Domain Method | Entity Impact |
-|---------|-----------------|---------------|---------------|
-| [Validation edge case] | [System handling] | [Domain method] | [Entity impact] |
+| What If | Expected Observable Behavior | Recovery / Fallback |
+|---------|------------------------------|---------------------|
+| [External service unavailable or delayed] | [User informed / operation stays pending] | [Retry / reconciliation behavior] |
 
-### 4. 🛡️ Concurrency, TOCTOU & Invariant Integrity
+### 4. Candidate Domain Constraints (Input for Phase 3)
+<!-- Capture strict "must never happen" or concurrency constraints in plain business language. Phase 3 (/create-entity-lifecycle) will formalize these as INV-XXX inside the owning Aggregate Root, and Phase 3b (/create-features) will design the technical guards (locks, unique indexes, idempotency). -->
 
-| Concurrency Scenario (TOCTOU) | Potential Risk | Mitigation / Guard Mechanism | Error / Outcome |
-|-------------------------------|----------------|------------------------------|-----------------|
-| **Unique Constraint Race** (e.g. concurrent inserts with same slug/code) | Duplicate entries bypass application-level check | Database-level unique constraint/index + repository exception translation | `409 Conflict` (`[DuplicateKeyError]`) |
-| **Quota / Limit Race** (e.g. concurrent creation exceeding tier limits) | User creates multiple resources simultaneously exceeding limits | Atomic transaction / locking / DB constraint | `403 Forbidden` / `422 Unprocessable` |
-| **State Machine Race** (e.g. concurrent state transitions on same entity) | Double transition / duplicate events | Optimistic locking (`version` column) / conditional update (`WHERE status = '...'`) | `409 Conflict` (`[StateTransitionError]`) |
-| **Dual-Write / Event Race** (e.g. DB commit succeeds but event dispatch fails) | Entity updated without downstream side effects | Transactional Outbox pattern or atomic messaging | Event safely published asynchronously |
-| **Idempotency & Replays** (e.g. duplicate webhook/message delivery or double-submit) | Duplicate processing, corrupted aggregates, or duplicate charges/emails | Idempotency key / deduplication table / natural aggregate state checks | `200 OK` (idempotent result) / event acknowledged without side effects |
-
----
-
-## 🛠️ Technical Notes & Validation Rules
-
-<!--
-AI AGENT INSTRUCTIONS FOR TECHNICAL NOTES:
-- BROWNFIELD (Code exists): Verify real routes, schemas, and entities with read_file before documenting.
-- GREENFIELD (New/unimplemented feature): Label technical notes explicitly as tentative design proposals (e.g., `⏳ Proposed Contract (Draft)`). DO NOT assert fictitious DB tables, columns, or schemas as established facts. If specific DB constraints or tables are unknown at flow time, preserve the heading and write "N/A — Database schema to be defined during Phase 2c (create-entity-lifecycle) / Phase 3".
--->
-
-### API Endpoint / Interface Specification
-
-```
-POST /api/v1/[endpoint]
-Content-Type: application/json
-Authorization: Bearer {token}
-
-Request Body:
-{
-  "field1": "type (required)",
-  "field2": "type (optional)"
-}
-
-Response: 201 Created
-{
-  "id": "identifier",
-  "field1": "value",
-  "status": "state"
-}
-```
-
-### Input Validation Schema / Contract
-
-```
-// Schema defining input validation rules according to project conventions
-{
-  field1: string, min length 3, max length 100,
-  field2: positive integer (optional)
-}
-```
-
-### Database Constraints & Indexes
-
-| Table / Collection | Column / Field | Constraint / Index Type | Description |
-|-------------------|----------------|-------------------------|-------------|
-| `[table]` | `[column]` | `[e.g., UNIQUE / NOT NULL / FK]` | [Constraint description] |
-
-### Data Access & Security Policies
-
-```
--- Security & access policies according to project data tier conventions
-[Define access rules, ownership checks, or security constraints]
-```
-
-### Generated Fields
-
-| Field | Value |
-|-------|-------|
-| `slug` | [Description] |
-| `status` | [Description] |
-
-### Enforced Business Rules
-
-*The `Enforces` edge. Both ends or it didn't ship: listing a rule here means that rule's
-`Traces up to` list must link back to this flow.*
-
-* [BR-[XXX]](../business-rules/BR-[XXX]-[rule-name].md): [Short business rule active title]
-
-### Enforced Invariants
-
-* [INV-[XXX]](../invariants/INV-[XXX]-[invariant-name].md): [Short invariant strict title]
-
-### Implementation & tests
-
-*Concrete entry points, so a reader changing a rule above can find what to edit.*
-<!-- If Greenfield (not yet implemented in code), mark rows as "⏳ Planned — <expected-path>" instead of asserting existing files -->
-
-| Concern | Where |
-| ------- | ----- |
-| Entry point | `<source-root>/<interface>/[endpoint]` |
-| Application | `<source-root>/<application>/[use-case]` |
-| Domain | `<source-root>/<domain>/[entity]` |
-| Tests (unit) | `<test-root>/<application>/[use-case]-test` |
-| Tests (E2E) | `<test-root>/e2e/[feature]` |
-
-### Domain Events Published
-
-| Event | Triggered By | Side Effects |
-|-------|--------------|--------------|
-| `[EventName]` | `[Method call]` | [Side effect description] |
+* [e.g., Two users must never end up with the same conference slug.]
+* [e.g., A free-tier organizer must never exceed 5 active conferences, even under simultaneous requests.]
+* [e.g., Submitting the same form twice must not create duplicate records.]
 
 ---
 
 <!--
 AI AGENT CONSISTENCY CHECK (Remove this comment in the delivered document):
-1. Step Numbering: Each step in the walkthrough table corresponds to a logical action in the sequence diagram
-2. Sequence Alignment: The order of steps matches the sequence shown in the Mermaid diagram
-3. Completeness: Every major action in the Mermaid diagram has a corresponding step in the walkthrough
-4. Detail Level: The walkthrough provides additional detail for each Mermaid interaction
-5. Error Paths: All error scenarios are shown with colored `rect` blocks in the sequence diagram
+1. Black-Box Discipline: No internal DB tables, DTOs, Domain Exception classes, or Entity State Diagrams leaked into this flow doc.
+2. Step Numbering: Each step in the walkthrough table corresponds to a logical action in the sequence diagram.
+3. Sequence Alignment: The order of steps matches the sequence shown in the Mermaid diagram.
+4. Error Paths: Happy path (green) and error paths (red) are shown with colored `rect` blocks in the sequence diagram.
+5. Reciprocity: Every BR-XXX listed below links back to this flow in its `Traces up to` section.
 -->
 
 ## 🔗 Linked Documentation
 
+### Enforced Business Rules
+*The `Enforces` edge. Both ends or it didn't ship: listing a rule here means that rule's `Traces up to` list must link back to this flow.*
+
+* [BR-[XXX]](../business-rules/BR-[XXX]-[rule-name].md): [Short business rule active title]
+
+### Enforced Invariants
+*Populated reciprocally in Phase 3 (`/create-entity-lifecycle`) when domain invariants (`INV-XXX`) are modeled and traced up to this flow.*
+
+* ⏳ Pending Phase 3 (Domain Modeling) <!-- Replace with: * [INV-XXX](../invariants/INV-XXX-name.md): [Short invariant title] -->
+
+### Linked Domain Models & ADRs
+*Domain model links are closed reciprocally in Phase 3 (`/create-entity-lifecycle`) without modifying the behavioral flow above.*
+
 | Document | Relationship |
 |----------|--------------|
-| [Entity Name](../entities/entity-name.md) | Entity lifecycle and state machine |
-| [Value Object](../value-objects/value-object-name.md) | Value object definition |
-| [ADR-XXX](../../../../adr/XXX-xxx-xxx.md) | Relevant architecture decision |
+| ⏳ Pending Phase 3 (Domain Modeling) | Entities, Value Objects, and Domain Services realizing this flow |
+| [ADR-XXX](../../../../adr/XXX-xxx-xxx.md) | Relevant architecture decision (if applicable) |

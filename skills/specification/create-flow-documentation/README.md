@@ -1,10 +1,10 @@
 # Create Flow Documentation Skill - Summary
 
-## 📦 Skill Created
+## 📦 Skill Overview
 
-**Location:** `skills/create-flow-documentation/SKILL.md`
+**Location:** `skills/specification/create-flow-documentation/SKILL.md`
 
-**Purpose:** Generate comprehensive flow documentation from user journey specifications
+**Purpose:** Generate black-box behavioral flow documentation (Phase 2 — The "What") from user journey specifications, decoupled from internal domain modeling (Phase 3 — The "How").
 
 ---
 
@@ -12,81 +12,28 @@
 
 When you ask to create a flow from a journey, this skill will:
 
-1. **Read the journey** from `docs/inception/5-user-journeys/` or other journey sources
-2. **Extract requirements**: persona, goal, steps, impacted entities, bounded context
-3. **Generate complete flow documentation** with:
-   - 3 Mermaid diagrams (sequence, flowchart, state)
-   - Step-by-step walkthrough table
+1. **Read the journey** from `docs/inception/5-user-journeys/`, User Story Mapping, PRD, or direct request
+2. **Extract requirements**: persona, goal, observable steps, ubiquitous domain concepts, bounded context
+3. **Generate behavioral flow documentation** with:
+   - 2 Mermaid diagrams (Actor ↔ System sequence diagram with error paths, and decision flowchart)
+   - Step-by-step walkthrough table (observable reactions)
    - Acceptance criteria (Gherkin format)
-   - Edge cases (business, technical, validation)
-   - Technical notes (API contract, validation, DB constraints, access control)
-   - Business rules and invariants
-   - Domain events documentation
-
+   - Edge cases (business, validation, external failures) + Candidate Domain Constraints for Phase 3
+   - Business Rules (`BR-XXX`) extracted with bidirectional traceability
+   - `Linked Documentation` placeholders ready for Phase 3 (`/create-entity-lifecycle`) to close reciprocal Entity and `INV-XXX` links
 4. **Save to correct location**: `docs/product/bounded-contexts/[context]/flows/journey-[XX]-[name].md`
 
----
-
-## 📋 Test Cases Created
-
-**Location:** `skills/create-flow-documentation/evals/evals.json`
-
-### Test 1: Journey 2 - Submitting a Talk
-- **Scenario**: Andrea submits talk proposal with co-speaker
-- **Tests**: Happy path, validation errors, co-speaker invite failures, file upload issues
-- **Expected**: Complete flow spec with all diagrams and edge cases
-
-### Test 2: Journey 3 - Selection & Program Creation  
-- **Scenario**: Fernando reviews, scores, and assigns schedule slots
-- **Tests**: Review workflow, validation, concurrent conflicts, schedule conflicts
-- **Expected**: Multi-step workflow with decision points and state transitions
-
-### Test 3: Journey 4 - Acceptance & Logistics
-- **Scenario**: Publish results and speaker confirms attendance
-- **Tests**: Email delivery, authentication, travel info availability
-- **Expected**: Cross-context workflow with domain events
+> **Deliberately out of scope in Phase 2:** Entity State Diagrams, Domain Invariants (`INV-XXX`), Domain Events, DB schemas, and HTTP/Exception contracts. Those are designed in **Phase 3 (`/create-entity-lifecycle`)** and **Phase 3b (`/create-features`)** so Phase 2 never invents internal design that has to be rewritten later.
 
 ---
 
-## 🚀 How to Use This Skill
+## 🔄 Workflow Order
 
-### Natural Language Triggers
-- "Create flow for Journey 2"
-- "Generate flow specification for submitting proposals"
-- "Turn the user journey into a flow document"
-- "Create flow documentation for the review process"
-
-### What Happens
-1. Skill reads the journey specification
-2. Generates complete flow document with all required components
-3. Saves to appropriate bounded context directory
-4. Updates flow catalog (optional)
-
----
-
-## 📊 Next Steps
-
-### Option 1: Test the Skill (Recommended)
-Run the 3 test cases to verify the skill produces quality outputs:
-- Test with Journey 2 (Submission)
-- Test with Journey 3 (Review)
-- Test with Journey 4 (Acceptance)
-
-### Option 2: Use Immediately
-Start using the skill for new flow creation tasks
-
-### Option 3: Customize
-Modify the skill to add project-specific requirements or adjust the template
-
----
-
-## 📁 Files Created
-
-```
-skills/create-flow-documentation/
-├── SKILL.md              # Main skill instructions (11.8 KB)
-└── evals/
-    └── evals.json        # Test cases for evaluation
+```text
+Phase 2:  /create-flow-documentation  (What — Behavioral Flow + BR-XXX)
+Phase 3:  /create-entity-lifecycle    (How  — Entities, State Machines, VOs, Services + INV-XXX)
+Phase 3b: /create-features            (Slices — HTTP Contracts, Exceptions, TOCTOU, Layer Scope)
+Phase 4:  /implement-flow             (Code — Phased TDD/DDD)
 ```
 
 ---
@@ -94,16 +41,10 @@ skills/create-flow-documentation/
 ## ✅ Quality Checklist
 
 The skill ensures all flow documents include:
-- [ ] 3 Mermaid diagrams with proper error paths
-- [ ] Sequence diagram with colored rectangles (happy + 3+ error paths)
-- [ ] Walkthrough steps aligned with sequence diagram
+- [ ] 2 Mermaid diagrams (Actor ↔ System sequence with happy + error `rect` blocks, and decision flowchart)
+- [ ] No internal Entity State Diagram, DB schema, or Domain Exception classes leaked into the flow
+- [ ] Walkthrough steps aligned 1:1 with the sequence diagram
 - [ ] Gherkin acceptance criteria
-- [ ] Edge cases (business, technical, validation)
-- [ ] Technical notes (API contract, validation, DB, access control)
-- [ ] Business rules and invariants extracted
-- [ ] Domain events documented
-- [ ] ADR compliance checklist
-
----
-
-**Ready to test or use the skill!**
+- [ ] Edge cases + Candidate Domain Constraints for Phase 3
+- [ ] Business Rules (`BR-XXX`) extracted with reciprocal `Traces up to` ↔ `Enforced Business Rules` links
+- [ ] `Linked Documentation` section ready for Phase 3 reciprocal link closure

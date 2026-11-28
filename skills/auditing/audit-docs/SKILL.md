@@ -204,17 +204,15 @@ Same checks as BRs, plus:
 
 ### Flow Docs
 
+> **Black-box Flow Docs (v3.0+) vs Legacy/Brownfield Flow Docs:** Behavioral flow docs (`Phase 2`) describe observable Actor ↔ System interactions, walkthrough steps, acceptance criteria, and `BR-XXX` policies (with `INV-XXX` and Entity links closed in `Linked Documentation` by Phase 3). Internal state machines, domain events, DB constraints, and HTTP contracts live in `entities/`, `invariants/`, and `working-on/.../features/` — verify those claims in Flow Docs **only when present** (e.g. legacy/brownfield flows).
+
 | Check | What to look for |
 |-------|-----------------|
-| Entry point exists | The documented HTTP endpoint, message consumer, or event listener exists in the codebase |
-| Step sequence | Each walkthrough step maps to a real method or service call in the traced call chain |
-| BR/INV references | Every BR/INV cited in the flow exists as a doc file |
-| Event messaging | Every produced/consumed event named in the flow appears in the messaging/channel config or event definitions |
-| External calls | Every external service call mentioned in the flow has a real HTTP / gRPC / RPC client or adapter |
-| Concurrency & DB constraints | Documented race mitigations (e.g. `UNIQUE INDEX`, `version` lock column) exist in the database schema / migrations |
-| Error & status code parity | Documented HTTP/gRPC error codes in acceptance criteria match the controller / exception mapper |
-| Transactional Outbox atomicity | Domain events are persisted atomically via Outbox repository / transaction boundary rather than uncommitted dispatch |
-| Idempotency & replay | Message consumers / mutating endpoints implement documented idempotency keys or deduplication checks |
+| Observable step sequence | Each walkthrough step and Actor ↔ System sequence interaction matches the real user-visible behavior and execution order in the codebase |
+| Acceptance criteria & error behavior | Gherkin scenarios, edge cases, and user-visible error/fallback outcomes match actual system behavior |
+| BR/INV & Entity references | Every `BR-XXX`, `INV-XXX`, and linked Entity/VO/Service cited in the flow exists as a doc file and has a reciprocal link (`check-reciprocity.sh`) |
+| External calls | Every external service interaction mentioned in the flow has a real client or adapter |
+| Technical notes *(legacy/brownfield flows only, if present)* | If a flow doc still carries endpoints, events, DB constraints, Outbox, or HTTP error codes, verify each claim against controllers, messaging config, and migrations |
 
 ### Journeys, Personas and Inception Docs
 

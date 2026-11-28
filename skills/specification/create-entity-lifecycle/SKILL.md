@@ -14,16 +14,18 @@ disable-model-invocation: true
 
 <state_machine>
 CURRENT_STEP          -> REQUIRED_TOOL                                      -> REQUIRED_OUTPUT                                                  -> MANDATORY_HALT
-Step 1: Read Code     -> read_file (domain class, VOs, repo port, events)   -> Earned status facts (`✅ Built` / `⚠️ Unverified` / `⏳ Planned`) -> Continue to Step 2
+Step 1: Read Inputs   -> read_file (flows, BRs, ADRs; domain code if exists)-> Earned status facts (`✅ Built` / `⚠️ Unverified` / `⏳ Planned`) -> Continue to Step 2
 Step 2: Write Doc     -> read_file(templates/entity-lifecycle|value-object) -> bounded-contexts/{ctx}/{entities,value-objects,domain-services}/ -> Continue to Step 3
-Step 3: Extract Rules -> read_file(templates/business-rules.md, invariants) -> BR-XXX & INV-XXX files + bidirectional `Enforcement & tests`     -> 🛑 HALT TURN (Present docs)
+Step 3: Extract Rules -> read_file(templates/invariants.md, business-rules) -> INV-XXX (and domain BR-XXX) + bidirectional `Enforcement & tests`-> Continue to Step 4
+Step 4: Close Links   -> edit_file (parent flow `Linked Documentation`, BRs)-> Reciprocal Entity & INV links in Flow + `Enforced by` in BR-XXX  -> 🛑 HALT TURN (Present docs)
 </state_machine>
 
 <execution_invariants>
-1. WORKFLOW IMMUTABILITY: You may reason freely INSIDE each step to inspect domain classes, value objects, and state transitions, but you are strictly forbidden from skipping reading the real source code (`Code Is Truth`), skipping rule extraction, or improvising document structure (`workflow structure = immutable | step reasoning = flexible`).
-2. TEMPLATE LOCK: Reconstructing template headers or tables from internal memory is strictly forbidden. You MUST call `read_file` on `templates/entity-lifecycle.md` (or `templates/value-object.md` / `templates/domain-service.md`) and `templates/business-rules.md` / `templates/invariants.md` before writing.
-3. EARNED STATUS INVARIANT (`Code Is Truth`): Open and read the real domain class, value objects, repository port, and domain events before writing any row. Never mark a row `✅ Built` without reading the code, and always write `⏳ Planned` rows in the future tense.
-4. ESCAPE HATCH: If the situation does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
+1. WORKFLOW IMMUTABILITY: You may reason freely INSIDE each step to design or inspect domain classes, value objects, state machines, and invariants, but you are strictly forbidden from skipping reading existing source code (`Code Is Truth`), skipping invariant extraction, skipping Step 4 reciprocal link closure, or improvising document structure (`workflow structure = immutable | step reasoning = flexible`).
+2. TEMPLATE LOCK: Reconstructing template headers or tables from internal memory is strictly forbidden. You MUST call `read_file` on `templates/entity-lifecycle.md` (or `templates/value-object.md` / `templates/domain-service.md`) and `templates/invariants.md` / `templates/business-rules.md` before writing.
+3. EARNED STATUS INVARIANT (`Code Is Truth`): If domain code exists (Brownfield), open and read the real domain class, value objects, repository port, and domain events before writing any row; never mark a row `✅ Built` without reading the code. If no domain code exists yet (Greenfield, modeling from Phase 2 Flow specs), mark all rows `⏳ Planned` and write them in the future tense.
+4. INVARIANT OWNERSHIP & RECIPROCAL LINK CLOSURE: Phase 3 is where **Entity State Machines** and **Domain Invariants (`INV-XXX`)** are formally born (`../guidelines/business-rules-vs-invariants.md`). Whenever you create an Entity/VO/Service or an `INV-XXX` that traces up to a Phase 2 Flow, you MUST close the reciprocal links in Step 4 by adding the Entity and `INV-XXX` links to the Flow's `## 🔗 Linked Documentation` section (and updating `BR-XXX` `Enforced by`) — **without** rewriting the Flow's behavioral body or diagrams. This guarantees `audit-docs/scripts/check-reciprocity.sh` passes with 0 one-way edges.
+5. ESCAPE HATCH: If the situation does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
 </execution_invariants>
 
 <output_contract>
@@ -43,6 +45,7 @@ Step 3: Extract Rules -> read_file(templates/business-rules.md, invariants) -> B
 
 ## 📋 Input Context
 
+- **Flow References (Phase 2 Input):** `docs/product/bounded-contexts/{ctx}/flows/journey-XX-*.md` (read the flow's ubiquitous concepts, `BR-XXX` policies, Acceptance Criteria, and `Candidate Domain Constraints (Input for Phase 3)`)
 - **Entity Name:** [Domain noun/entity name]
 - **Aggregate Role:** [Root Entity or Child Entity]
 - **Domain Context:** [Bounded context or domain area]
@@ -51,7 +54,7 @@ Step 3: Extract Rules -> read_file(templates/business-rules.md, invariants) -> B
 - **Value Objects:** [List value objects used by the entity]
 - **State Machine:** [List all possible states]
 - **Domain Behavior:** [List core domain methods]
-- **Feature References:** `docs/product/working-on/active/[change]/features/` (feature specs as **input only** — use them to establish bidirectional traceability in `BR-XXX` and `INV-XXX` docs, but never link them from `BR-*` / `INV-*` docs)
+- **Feature References (optional, if refining an existing slice):** `docs/product/working-on/active/[change]/features/` (input only — never link to `working-on/` from living `bounded-contexts/` docs)
 
 ---
 
@@ -153,6 +156,19 @@ During entity lifecycle creation, you MUST identify all business rules and invar
 6. Complete the **`Enforcement & tests`** table in the entity/value-object document you are generating, so
    each rule listed under **Invariants & Business Rules** also names its enforcing member and test file —
    that table is the reverse edge of item 5, and both must be written in the same change
+7. **Step 4 — Close Reciprocal Links in Parent Flow(s) & Existing `BR-XXX` Docs:**
+   - Open each parent Flow (`docs/product/bounded-contexts/{ctx}/flows/journey-XX-*.md`) that this entity realizes.
+   - Inside **`## 🔗 Linked Documentation` ONLY** (do NOT rewrite the flow's behavioral body, walkthrough, or diagrams):
+     - Add the newly created Entity / Value Object / Domain Service link to `### Linked Domain Models & ADRs` (replacing any `⏳ Pending Phase 3` placeholder).
+     - Add every `INV-XXX` that traces up to this Flow to `### Enforced Invariants` (replacing any `⏳ Pending Phase 3` placeholder). This closes both ends of the `INV-XXX ↔ Flow` edge so `audit-docs/scripts/check-reciprocity.sh` passes.
+   - Update any Phase 2 `BR-XXX` enforced by this entity/VO/service by adding the corresponding row in its `### Enforced by` table (`⏳ Planned` in Greenfield, `✅ Verified` if confirmed in code).
+
+---
+
+## ⏭️ Next Step in the SDLC Workflow
+
+Once the Domain Model (`entities/`, `value-objects/`, `domain-services/`, `invariants/INV-*`) is approved and reciprocal links are closed:
+* **Invoke `/create-features` (Phase 3b — Feature Slicing)** to slice the Phase 2 Flow + Phase 3 Domain Model into concrete vertical feature specifications (`working-on/active/[change]/features/feature-NN-*.md`) with exact Domain Exceptions, HTTP Error Contracts, TOCTOU/concurrency guards, and Layer Scopes ready for **`/implement-flow` (Phase 4)**.
 
 ---
 
@@ -231,16 +247,16 @@ Two parts, so a PM can stop after Part A:
 
 <self_validation_gate>
 Before ending your turn, verify every item below with concrete evidence (not just a checkmark). If any item cannot be cited with real evidence from this turn, DO NOT produce your final response — return to the failed step and fix the violation first:
-- [ ] **Code Read Evidence (`Code Is Truth`):** List the exact domain class, value object, repository port, and event source files opened via `read_file` (or state `"Greenfield — all rows marked ⏳ Planned in future tense"`): `<source paths>`
+- [ ] **Code / Flow Read Evidence (`Code Is Truth`):** List the Phase 2 flow docs read AND the exact domain class, value object, repository port, and event source files opened via `read_file` (or state `"Greenfield — all rows marked ⏳ Planned in future tense"`): `<source & flow paths>`
 - [ ] **Template Read Evidence:** Exact `templates/*.md` paths passed to `read_file` in this turn: `<paths>`
 - [ ] **Output & State Parity Evidence:** Exact doc path written and number of states/transitions matched 1:1 across Mermaid diagram, Transition Matrix, and State Definitions: `<path, N states>`
-- [ ] **Bidirectional Traceability Evidence:** List the `BR-XXX` and `INV-XXX` files created/updated with complete `Traceability` tables (`Traces up to`, `Enforced by`, `Verified by`) AND matching rows in `### Enforcement & tests`: `<BR/INV paths>`
+- [ ] **Bidirectional Traceability & Step 4 Link Closure Evidence:** List all `INV-XXX` / `BR-XXX` files created/updated with complete `Traceability` tables (`Traces up to`, `Enforced by`, `Verified by`), matching rows in `### Enforcement & tests`, AND confirm reciprocal Entity + `INV-XXX` links were added to parent Flow `## 🔗 Linked Documentation` without altering the flow body: `<INV/BR & Flow paths>`
 </self_validation_gate>
 
 ---
 
-**Last Updated:** 2026-11-05  
-**Version:** 1.4 (Level 3 Execution Protocol)  
+**Last Updated:** 2026-11-28  
+**Version:** 2.0 (Phase 3 Domain Modeling & Invariant Ownership + Step 4 Reciprocal Flow Link Closure)  
 **Changes from v1.2:**
 - Added `🔍 Code Is Truth`: open the class, its value objects, the repository port and `domain/events/`
   before writing any row; every table row is an earned claim with a Status

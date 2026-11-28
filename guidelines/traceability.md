@@ -43,9 +43,9 @@ number and never by prose ("the free-tier rule"), because an ID is greppable and
 | Document | Must contain |
 | --- | --- |
 | `business-rules/BR-*.md`, `invariants/INV-*.md` | `Traces up to`, `Enforced by`, `Verified by` |
-| `entities/*.md` | `🔒 Invariants & Business Rules` (`Enforces`) + `Enforcement & tests` |
+| `entities/*.md` | `🔒 Invariants & Business Rules` (`Enforces`) + `Enforcement & tests` + `Linked User Stories & Flows` |
 | `value-objects/*.md` | `🔒 Invariants & Business Rules` (`Enforces`) |
-| `flows/*.md` | `Enforced Business Rules`, `Enforced Invariants`, `Implementation & tests` |
+| `flows/*.md` | `Enforced Business Rules` (Phase 2), `Enforced Invariants` (closed in Phase 3), `Linked Domain Models & ADRs` (closed in Phase 3) |
 | `working-on/active/[change]/features/*.md` | Not part of the living graph; copied into the living docs in the PR that ships the slice |
 
 An ID cited in prose does **not** count as an edge — `enforces BR-003 (checked before the free-tier
@@ -98,9 +98,9 @@ only way an edge is expressed, because deleting a comment would silently erase a
 
 ## Working With the Links
 
-**Creating a rule** (`/create-entity-lifecycle`): the rule is incomplete until `Traces up to`,
-`Enforced by` and `Verified by` are filled. "No tests yet" is acceptable only with a ⏳ Planned row
-and a matching gap in the flow document.
+**Creating a business rule** (`/create-flow-documentation` — Phase 2): extract `BR-*` with `Traces up to` pointing back to the Flow and Journey, and list the `BR-*` in the Flow's `Enforced Business Rules`. In Greenfield, `Enforced by` starts with a `⏳ Planned` row (do not invent classes before Phase 3).
+
+**Creating an invariant or domain model** (`/create-entity-lifecycle` — Phase 3): `INV-*` are formally created here inside their owning Aggregate Root (`business-rules-vs-invariants.md`). Fill `Traces up to`, `Enforced by` and `Verified by` (`⏳ Planned` if Greenfield, `✅ Verified` if read in code), AND close the reciprocal links in the parent Flow's `## 🔗 Linked Documentation` (`Enforced Invariants` + `Linked Domain Models & ADRs`) without rewriting the flow body. Update existing `BR-*` `Enforced by` tables with the modeled entity/service.
 
 **Modifying a rule** (`/modify-flow`): open the rule doc **first** and read its Traceability section
 — that is your blast radius. Every row is a candidate for the proposal's impact tables, and every

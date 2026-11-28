@@ -1,5 +1,16 @@
 # sdlc-skills
 
+## 0.6.0
+
+### Minor Changes
+
+- Decouple Phase 2 behavioral flow specification from Phase 3 domain modeling and reposition feature slicing after domain modeling:
+
+  - **`create-flow-documentation` (Phase 2 — Black-Box "What"):** Keep flows agnostic of internal domain design by removing Entity State Diagrams, Technical Notes, code-level ADR checklists, and `INV-XXX` extraction from Phase 2. Flows now contain 2 behavioral Mermaid diagrams (Actor ↔ System sequence + decision flowchart), extract `BR-XXX` business rules only, capture strict constraints as `Candidate Domain Constraints (Input for Phase 3)`, and expose `Linked Documentation` placeholders for Phase 3 link closure.
+  - **`create-entity-lifecycle` (Phase 3 — White-Box "How"):** Establish Phase 3 as the single source of truth for Entity State Machines and Domain Invariants (`INV-XXX`). Added `Step 4: Close Links` to close reciprocal Entity and `INV-XXX` links in parent Flow `Linked Documentation` (and `BR-XXX` `Enforced by`) without rewriting the flow body.
+  - **`create-features` (Phase 3b — Technical Feature Slicing):** Repositioned after Phase 3 (`/create-entity-lifecycle`) with a domain model prerequisite gate so vertical slices, Domain Exceptions, HTTP Error Contracts, and TOCTOU guards are grounded in real modeled entities and invariants.
+  - **`audit-docs`, `sdlc-guide`, `guidelines/`, and `README.md`:** Updated Flow Doc audit checks, traceability guidelines, flow structure guidelines, and lifecycle diagrams to reflect the `Phase 2 → Phase 3 → Phase 3b → Phase 4` workflow while keeping full compatibility with legacy/brownfield flow docs and `check-reciprocity.sh`.
+
 ## 0.5.0
 
 ### Minor Changes

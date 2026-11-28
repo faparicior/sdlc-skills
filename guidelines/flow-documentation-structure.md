@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document defines the structure and standards for user flow documentation.
+This document defines the structure and standards for **Phase 2 behavioral user flow documentation** (the **"What"** — black-box observable behavior), strictly decoupled from **Phase 3 Domain Modeling** (the **"How"** — entities, state machines, invariants) and **Phase 3b Feature Slicing** (technical contracts, HTTP error mappings, layer scope).
 
 ## 📁 Directory Structure
 
@@ -13,45 +13,47 @@ docs/product/
 │   └── README.md                      # Flow catalog (entry point)
 └── bounded-contexts/
     └── [context-name]/
-        └── flows/
-            └── journey-[XX]-[name].md # Complete flow specification
+        ├── flows/
+        │   └── journey-[XX]-[name].md # Behavioral flow specification (Phase 2)
+        ├── business-rules/
+        │   └── BR-[XXX]-[name].md     # Business rules extracted in Phase 2
+        ├── entities/                  # Modeled in Phase 3 (/create-entity-lifecycle)
+        └── invariants/                # Domain invariants (INV-XXX) created in Phase 3
 ```
 
-## 🎯 Single Source of Truth
+## 🎯 Single Source of Truth (Black-Box Behavioral Spec)
 
-**Each flow is documented in ONE comprehensive file** that contains:
+**Each flow is documented in ONE behavioral file** that contains:
 
-1. **Overview** - User story format (As a... I want... So that...)
-2. **Sequence Diagram** - System interactions with **error paths** in colored rectangles
-3. **Flowchart** - Decision points and branching logic
-4. **State Diagram** - Entity lifecycle visualization
-5. **Step-by-Step Walkthrough** - Detailed action/reaction table
-6. **Acceptance Criteria** - Gherkin scenarios
-7. **Edge Cases** - Business logic, technical, and validation failures
-8. **Technical Notes** - API contract, validation schemas, DB constraints, access-control policies
-9. **Linked Documentation** - References to entities, value objects, ADRs
+1. **Overview** — User story format (`As a... I want... So that...`), Bounded Context, Domain Concepts (ubiquitous language)
+2. **Governing Business Rules (PM Summary)** — Table of `BR-XXX` policies
+3. **Visual Flow & Sequence (`Actor ↔ System`)** — Observable interactions with **error paths** in colored rectangles
+4. **Decision Flow (Flowchart)** — Business decision points and branching logic
+5. **Step-by-Step Walkthrough (Happy Path)** — Detailed user action / observable system reaction table
+6. **Acceptance Criteria & Scenarios** — Gherkin scenarios
+7. **Edge Cases, Errors & Boundary Conditions** — Business, validation, external failures, and Candidate Domain Constraints for Phase 3
+8. **Linked Documentation** — `Enforced Business Rules` (`BR-XXX`), `Enforced Invariants` (closed in Phase 3), and `Linked Domain Models & ADRs` (closed in Phase 3)
+
+> **What does NOT belong in a Flow doc:**
+> - **Entity State Diagrams** → Single source of truth is Phase 3 (`/create-entity-lifecycle`).
+> - **Domain Invariants (`INV-XXX`)** → Born in Phase 3 inside the owning Aggregate Root (`business-rules-vs-invariants.md`); Phase 3 closes the reciprocal link in the Flow's `Linked Documentation → Enforced Invariants`.
+> - **Technical Notes** (DB tables, columns, indexes, DTOs, Domain Exception classes, Domain Events) → Belong in Phase 3 (`/create-entity-lifecycle`) and Phase 3b (`/create-features`).
 
 ## 📊 Diagram Requirements
 
-### Sequence Diagram
+### Sequence Diagram (`Actor ↔ System`)
 
-- **Must include error paths** using colored `rect` blocks
-- Happy path: `rgb(232, 245, 233)` (green)
-- Error paths: `rgb(255, 235, 238)` (red)
-- Must show domain events and side effects
-- Must align with walkthrough table steps
+- Shows observable interactions between the User/Actor, the System (Bounded Context as a black box), and external services
+- **Must include error paths** using colored `rect` blocks:
+  - Happy path: `rgb(232, 245, 233)` (green)
+  - Error paths: `rgb(255, 235, 238)` (red)
+- Must align 1:1 with walkthrough table steps
 
 ### Flowchart
 
-- Shows decision points and branching logic
-- Color-code outcomes: success (green), error (red), warning (yellow)
+- Shows business decision points and branching logic
+- Color-code outcomes: success (green `#c8e6c9`), error (red `#ffcdd2`), decision/warning (yellow `#fff9c4`)
 - Must cover all major decision points
-
-### State Diagram
-
-- Shows primary entity/aggregate lifecycle
-- Include notes explaining key states
-- Color-code states: initial (orange), active (yellow), success (green), error (red)
 
 ## 🔗 Navigation Flow
 
@@ -65,99 +67,48 @@ flows/README.md (Catalog)
 Click journey link
          |
          v
-Complete flow spec (all diagrams inline)
+Behavioral flow spec (Phase 2: What + BR-XXX)
+         |
+         v (via Linked Documentation, closed in Phase 3)
+Entities / Value Objects / State Machines / INV-XXX (Phase 3: How)
 ```
 
 ## ❌ What NOT to Do
 
-- **Do NOT create separate flow map files** - all diagrams go in the flow spec
-- **Do NOT create a `flow-maps/` directory** - consolidated structure only
-- **Do NOT include only happy path** - must show error scenarios
-- **Do NOT split diagrams across multiple files** - single source of truth
+- **Do NOT create separate flow map files** — both diagrams go in the flow spec
+- **Do NOT create a `flow-maps/` directory** — consolidated structure only
+- **Do NOT include only happy path** — must show error scenarios
+- **Do NOT leak internal Entity State Diagrams, DB schemas, or Domain Exceptions into Phase 2 flows** — keep Phase 2 agnostic so Phase 3 never forces rewriting Phase 2
 
 ## ✅ Best Practices
 
 1. **Comprehensive Error Coverage**
-   - Show at least 3 error paths in sequence diagram
-   - Include business logic failures
-   - Include technical failures
-   - Include validation boundary conditions
+   - Show happy path + error paths in the sequence diagram
+   - Include business logic failures, validation boundary conditions, and external/operational failures
+   - Capture strict "must never happen" constraints as Candidate Domain Constraints for Phase 3
 
 2. **Diagram Consistency**
-   - Sequence diagram steps must match walkthrough table
+   - Sequence diagram steps must match walkthrough table 1:1
    - Flowchart decisions must align with edge cases
-   - State diagram must match entity lifecycle
 
-3. **Cross-Referencing**
-   - Link to business rules (BR-XXX)
-   - Link to invariants (INV-XXX)
-   - Link to entities and value objects
-   - Link to relevant ADRs
+3. **Bidirectional Cross-Referencing**
+   - Phase 2 links `Flow ↔ BR-XXX`
+   - Phase 3 closes `Flow ↔ Entity` and `Flow ↔ INV-XXX` inside `## 🔗 Linked Documentation` without altering the flow body
 
 ## 🛠️ Templates & Commands
 
-- **Template:** bundled with the skill — `create-flow-documentation/templates/flows.md` (each skill carries its own copies under `templates/`)
+- **Template:** bundled with the skill — `create-flow-documentation/templates/flows.md`
 - **Command:** the `/create-flow-documentation` skill
 - **Flow Catalog:** `docs/product/flows/README.md`
-
-## 📝 Example Flow Structure
-
-```markdown
-# Journey 01: Setup Conference (CfP Configuration)
-
-## 🛡️ ADR Compliance Checklist
-...
-
-## 📋 Overview
-...
-
-## 🗺️ Visual Flow & Sequence
-```mermaid
-sequenceDiagram
-    ...
-    rect rgb(232, 245, 233)
-        # Happy path
-    end
-    rect rgb(255, 235, 238)
-        # Error path 1
-    end
-    rect rgb(255, 235, 238)
-        # Error path 2
-    end
-```
-
-## 🔄 Alternative Flow (Flowchart)
-```mermaid
-flowchart TB
-    ...
-```
-
-## 📊 Entity State Diagram
-```mermaid
-stateDiagram-v2
-    ...
-```
-
-## 🏃‍♂️ Step-by-Step Walkthrough
-...
-
-## ✅ Acceptance Criteria
-...
-
-## ⚠️ Edge Cases
-...
-
-## 🛠️ Technical Notes
-...
-```
 
 ## 📚 Related Documentation
 
 - Flow template: bundled with the skill — `create-flow-documentation/templates/flows.md`
 - Command: the `/create-flow-documentation` skill
-- [Business Rules Guide](./business-rules-vs-invariants.md)
+- [Business Rules vs Invariants](./business-rules-vs-invariants.md)
+- [Traceability](./traceability.md)
 
 ---
 
-**Last Updated:** 2026-06-13  
-**Version:** 2.0 (Consolidated Structure)
+**Last Updated:** 2026-11-28  
+**Version:** 3.0 (Black-Box Behavioral Structure — Decoupled from Phase 3 Domain Modeling)

@@ -13,20 +13,21 @@ disable-model-invocation: true
 # PROTOCOL: CREATE-FEATURES (EXECUTION LEVEL 3)
 
 <state_machine>
-CURRENT_STEP          -> REQUIRED_TOOL                                 -> REQUIRED_OUTPUT                                         -> MANDATORY_HALT
-Step 1: Read Flow     -> read_file (flow, AGENTS.md, ADRs)             -> Vertical slice boundaries (F1, F2...)                   -> Continue to Step 2
-Step 2: Edge/INV      -> grep / read_file (all bounded-contexts/INV-*) -> Concurrency, TOCTOU & cross-context invariant catalogue -> Continue to Step 3
-Step 3: Contracts     -> define requirements & HTTP error mapping      -> F[X]-R[Y] checklist + HTTP Error Contract table         -> Continue to Step 4
-Step 4: Write Specs   -> read_file(templates/feature-specification.md) -> working-on/active/[change]/features/feature-NN-*.md     -> Continue to Step 5
-Step 5: Review Gate   -> present summary & Lack of Information Log     -> User review prompt                                      -> 🛑 HALT TURN (Wait for user)
+CURRENT_STEP          -> REQUIRED_TOOL                                              -> REQUIRED_OUTPUT                                         -> MANDATORY_HALT
+Step 1: Read Inputs   -> read_file (flow, domain model, BR/INV, AGENTS.md, ADRs)    -> Vertical slice boundaries (F1, F2...)                   -> Continue to Step 2 (or 🛑 HALT if Domain Model missing)
+Step 2: Edge/INV      -> grep / read_file (all bounded-contexts/INV-*)              -> Concurrency, TOCTOU & cross-context invariant catalogue -> Continue to Step 3
+Step 3: Contracts     -> define requirements & HTTP error mapping                   -> F[X]-R[Y] checklist + HTTP Error Contract table         -> Continue to Step 4
+Step 4: Write Specs   -> read_file(templates/feature-specification.md)              -> working-on/active/[change]/features/feature-NN-*.md     -> Continue to Step 5
+Step 5: Review Gate   -> present summary & Lack of Information Log                  -> User review prompt                                      -> 🛑 HALT TURN (Wait for user)
 </state_machine>
 
 <execution_invariants>
-1. WORKFLOW IMMUTABILITY: You may reason freely INSIDE each step to analyze flows, concurrency, and cross-context invariants, but you are strictly forbidden from skipping, reordering, or merging steps (`workflow structure = immutable | step reasoning = flexible`).
-2. STOP GATES ARE ABSOLUTE (WITH EXPLICIT BATCH OVERRIDE): After generating feature specification file(s) in Step 4/5, you MUST halt your turn immediately and wait for user approval before invoking `/create-entity-lifecycle` or `/implement-flow` — unless the user explicitly requested unattended batch execution in their prompt.
-3. TEMPLATE LOCK: Reconstructing template headers or tables from internal memory is strictly forbidden. You MUST call `read_file` on `templates/feature-specification.md` before writing any feature specification file.
-4. STRICT OUTPUT LOCATION: Save feature specifications exclusively under `docs/product/working-on/active/[change]/features/feature-NN-[name].md` (or `.sdlc/config.json` override), NEVER in the living `bounded-contexts/` tree.
-5. ESCAPE HATCH: If the situation does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
+1. WORKFLOW IMMUTABILITY: You may reason freely INSIDE each step to analyze flows, domain models, concurrency, and cross-context invariants, but you are strictly forbidden from skipping, reordering, or merging steps (`workflow structure = immutable | step reasoning = flexible`).
+2. DOMAIN MODEL PREREQUISITE (NO INVENTED DOMAIN CONTRACTS): `/create-features` runs in **Phase 3b** — AFTER Phase 2 (`/create-flow-documentation`) and Phase 3 (`/create-entity-lifecycle`). Never invent Aggregate Roots, Entity state machines, Domain Exceptions, or Domain Invariants (`INV-*`) from scratch inside a feature spec. If the flow's entities/invariants have not been modeled yet under `docs/product/bounded-contexts/{ctx}/entities/`, halt and recommend invoking `/create-entity-lifecycle` first (unless the user explicitly confirms a UI-only / read-only slice with no domain model changes).
+3. STOP GATES ARE ABSOLUTE (WITH EXPLICIT BATCH OVERRIDE): After generating feature specification file(s) in Step 4/5, you MUST halt your turn immediately and wait for user approval before invoking `/implement-flow` — unless the user explicitly requested unattended batch execution in their prompt.
+4. TEMPLATE LOCK: Reconstructing template headers or tables from internal memory is strictly forbidden. You MUST call `read_file` on `templates/feature-specification.md` before writing any feature specification file.
+5. STRICT OUTPUT LOCATION: Save feature specifications exclusively under `docs/product/working-on/active/[change]/features/feature-NN-[name].md` (or `.sdlc/config.json` override), NEVER in the living `bounded-contexts/` tree.
+6. ESCAPE HATCH: If the situation does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
 </execution_invariants>
 
 <output_contract>
@@ -44,34 +45,40 @@ Step 5: Review Gate   -> present summary & Lack of Information Log     -> User r
 
 ```mermaid
 flowchart LR
-    P2["Phase 2: Flow Spec<br/>(/create-flow-documentation)"] --> P2b["Phase 2b: Feature Slicing<br/>(/create-features)"]
-    P2b --> P3["Phase 3: Domain Model<br/>(/create-entity-lifecycle)"]
-    P2b & P3 --> P4["Phase 4: Implementation<br/>(/implement-flow)"]
+    P2["Phase 2: Behavioral Flow Spec<br/>(/create-flow-documentation)"] --> P3["Phase 3: Domain Model<br/>(/create-entity-lifecycle)"]
+    P3 --> P3b["Phase 3b: Feature Slicing<br/>(/create-features)"]
+    P3b --> P4["Phase 4: Implementation<br/>(/implement-flow)"]
 ```
 
-* **Inputs**: `docs/product/bounded-contexts/[context]/flows/[flow-name].md` + Architectural references (`AGENTS.md`/`CLAUDE.md`, the repo's architecture doc e.g. `docs/ARCHITECTURE.md`, `docs/adr/`).
+* **Inputs**:
+  * Phase 2 Behavioral Flow: `docs/product/bounded-contexts/[context]/flows/[flow-name].md` + `business-rules/BR-*.md`
+  * Phase 3 Domain Model: `docs/product/bounded-contexts/[context]/{entities,value-objects,domain-services,invariants}/*.md`
+  * Architectural references: `AGENTS.md`/`CLAUDE.md`, `docs/ARCHITECTURE.md`, `docs/adr/`
 * **Outputs**: `docs/product/working-on/active/[change]/features/feature-[01]-[feature-name].md`, `feature-[02]-[feature-name].md`...
-* **Next Steps**:
-  * If domain entities/rules need modeling: Invoke **`/create-entity-lifecycle`** (Phase 3).
-  * If domain models already exist: Invoke **`/implement-flow`** (Phase 4) with the target feature.
+* **Next Step**: Invoke **`/implement-flow`** (Phase 4) with the approved target feature slice.
 
 ---
 
 ## 📋 Step-by-Step Execution Workflow
 
-### Step 1: Read Flow Documentation, ADRs & Architecture
+### Step 1: Read Flow Documentation, Domain Model, ADRs & Architecture
 
-1. **Read the Target Flow Specification**:
+1. **Read the Target Behavioral Flow Specification (Phase 2)**:
    - Locate and read `docs/product/bounded-contexts/[context]/flows/[flow-name].md`.
-   - Analyze the complete interaction sequence: sequence diagrams, flowchart decision branches, entity state transitions, and step-by-step walkthrough.
+   - Analyze the observable interaction sequence, decision flowchart, step-by-step walkthrough, Gherkin acceptance criteria, edge cases, and governing `BR-XXX` rules.
    - Extract the user value, primary actor, and boundaries.
 
-2. **Inspect Existing Features & Bounded Context Layout**:
+2. **Read the Modeled Domain Artifacts (Phase 3 Prerequisite)**:
+   - Read the linked domain model docs under `docs/product/bounded-contexts/[context]/`: `entities/*.md`, `value-objects/*.md`, `domain-services/*.md`, and `invariants/INV-*.md`.
+   - **Prerequisite Gate:** If the flow's domain entities/invariants have not been modeled yet (`entities/` missing or flow still says `⏳ Pending Phase 3`), STOP and ask the user to run **`/create-entity-lifecycle`** first (unless the user confirms this is a pure UI/read-only slice with no domain modeling needed).
+   - Ground every Entity, Value Object, Domain Event, Domain Service, and Domain Exception in your feature spec directly on these Phase 3 docs — never invent them.
+
+3. **Inspect Existing Features & Bounded Context Layout**:
    - Check `docs/product/working-on/active/[change]/features/` for existing specs and determine the next sequential number (`01`, `02`, `03`...). Don't look in the living tree.
    - Check `AGENTS.md` (or `CLAUDE.md`) and the repo's architecture doc (e.g. `docs/ARCHITECTURE.md`) for directory layout, DDD package boundaries, and verification commands.
    - Review relevant ADRs in `docs/adr/README.md` (e.g., CQRS, Transactional Outbox, Auth, Error Mapping).
 
-3. **Identify Vertical Slices (Feature Boundaries)**:
+4. **Identify Vertical Slices (Feature Boundaries)**:
    - A single flow journey often contains multiple distinct user capabilities or sequential phases (e.g. Journey 01 contains: (1) Event & CfP creation form submission, and (2) Dashboard redirection & CfP link copying).
    - Slice the journey into cohesive, independently verifiable vertical features.
    - Assign sequential IDs: `F1` (`feature-01-[name].md`), `F2` (`feature-02-[name].md`), etc.
@@ -162,13 +169,13 @@ For each feature slice, conduct a thorough technical analysis:
   1. Number of feature slices created and their scopes.
   2. Key requirements and HTTP error contracts.
   3. All entries in the Lack of Information Log (`D1`, `D2`...).
-* **Do NOT proceed to implementation or downstream domain modeling until the user reviews and approves the feature specification.**
+* **Do NOT proceed to `/implement-flow` (Phase 4) until the user reviews and approves the feature specification.**
 
 ---
 
 <self_validation_gate>
 Before ending your turn, verify every item below with concrete evidence (not just a checkmark). If any item cannot be cited with real evidence from this turn, DO NOT produce your final response — return to the failed step and fix the violation first:
-- [ ] **Step 1 & 2 Grounding Evidence:** List the flow doc, `AGENTS.md`, ADRs, and cross-context `INV-*` files read via `read_file`: `<paths>`
+- [ ] **Step 1 & 2 Grounding Evidence:** List the Phase 2 flow doc, Phase 3 domain model docs (`entities/`, `value-objects/`, `domain-services/`), `AGENTS.md`, ADRs, and cross-context `INV-*` files read via `read_file`: `<paths>`
 - [ ] **Template Read Evidence:** Exact path passed to `read_file` (`templates/feature-specification.md`): `<path>`
 - [ ] **Output & Schema Evidence:** Exact `docs/product/working-on/active/[change]/features/feature-NN-[name].md` path(s) written, number of `F[X]-R[Y]` requirements defined, and any `"N/A — [rationale]"` section noted: `<paths, N requirements>`
 - [ ] **Halt Gate Evidence:** Confirm turn stops at Step 5 for user review with 0 production code edits (or cite explicit user batch override): `<0 code edits>`

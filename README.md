@@ -103,6 +103,8 @@ Not sure where to begin? Run:
 /sdlc-guide
 ```
 
+Upgrading from an older version of `sdlc-skills`? See **[`MIGRATION.md`](./MIGRATION.md)** for version-by-version upgrade notes and lossless migration prompts.
+
 ---
 
 ## 🔄 The Complete SDLC Lifecycle
@@ -118,20 +120,23 @@ flowchart TD
 
     Discovery --> Specs
 
-    subgraph Specs ["Phase 2: Flow & Feature Specs"]
-        P2["/create-flow-documentation"] --> D2["docs/product/bounded-contexts/[context]/flows/"]
-        D2 --> P2b["/create-features"]
-        P2b --> D2b["docs/product/.../flows/features/"]
+    subgraph Specs ["Phase 2: Behavioral Flow Specs (The 'What')"]
+        P2["/create-flow-documentation"] --> D2["docs/product/bounded-contexts/[context]/flows/\n(Black-box Flows + Business Rules BR-XXX)"]
     end
 
-    subgraph DomainModel ["Phase 3: Domain Modeling"]
-        P3["/create-entity-lifecycle"] --> D3["docs/product/bounded-contexts/[context]/\n(Entities, VOs, Services, Rules, Invariants)"]
+    subgraph DomainModel ["Phase 3: Domain Modeling (The 'How')"]
+        P3["/create-entity-lifecycle"] --> D3["docs/product/bounded-contexts/[context]/\n(Entities, State Machines, VOs, Services, Invariants INV-XXX)"]
+    end
+
+    subgraph FeatureSlices ["Phase 3b: Technical Feature Slicing"]
+        P3b["/create-features"] --> D3b["docs/product/working-on/active/[change]/features/\n(Vertical Slices, HTTP Error Contracts, TOCTOU, Layer Scope)"]
     end
 
     Specs --> DomainModel
+    DomainModel --> FeatureSlices
 
     subgraph Implementation ["Phase 4: TDD & Layered DDD Delivery"]
-        D2b & D3 --> P4["/implement-flow\n(Approval gates per layer)"]
+        D3b & D3 --> P4["/implement-flow\n(Approval gates per layer)"]
         P4 --> D4["packages/ or src/\nDomain -> App -> Infra -> Interfaces -> Tests"]
     end
 
@@ -163,9 +168,9 @@ flowchart TD
 | **`/inception-workshop`** | Discovery | Facilitates full 8-step Lean Inception workshops (Vision to MVP Canvas). |
 | **`/user-story-mapping`** | Discovery | User story mapping, backbone activities, INVEST cards, and release waves. |
 | **`/prd-workshop`** | Discovery | Structured Product Requirements Document creation and validation. |
-| **`/create-flow-documentation`** | Specification | End-to-end user journeys with Mermaid diagrams and business rule tags. |
-| **`/create-features`** | Specification | Vertical feature specifications with error handling and HTTP contracts. |
-| **`/create-entity-lifecycle`** | Specification | State machines, entities, value objects, domain services, rules, and invariants. |
+| **`/create-flow-documentation`** | Specification | Phase 2 (What): Black-box user journeys, Mermaid diagrams (sequence & flowchart), and Business Rules (`BR-XXX`). |
+| **`/create-entity-lifecycle`** | Specification | Phase 3 (How): State machines, entities, value objects, domain services, and Domain Invariants (`INV-XXX`). |
+| **`/create-features`** | Specification | Phase 3b (Slices): Vertical feature specs grounded in Flow + Domain Model with HTTP error contracts and TOCTOU analysis. |
 | **`/create-module`** | Implementation | Scaffolds clean DDD bounded context packages with layer isolation. |
 | **`/implement-flow`** | Implementation | TDD/DDD delivery step-by-step with approval gates at each layer. |
 | **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full). |

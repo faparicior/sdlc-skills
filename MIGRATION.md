@@ -1,0 +1,62 @@
+# Migration Guide
+
+This guide explains how to upgrade existing repositories using `sdlc-skills` when a release introduces structural changes to templates, workflows, or guidelines.
+
+> **Backward Compatibility Principle (Boy Scout Rule):**
+> You do **not** need a "big bang" migration to adopt a new version. Existing living docs continue to work with `/audit-docs` and `/modify-flow`. You can migrate documents incrementally as you touch them, or migrate one bounded context at a time using the lossless prompts below.
+
+---
+
+## Migrating from `v0.5.x` to `v0.6.0`
+
+### What Changed
+
+`v0.6.0` cleanly decouples **Phase 2 (the "What")** from **Phase 3 (the "How")** and repositions **Feature Slicing (Phase 3b)** after Domain Modeling so flows never invent draft entities/states that have to be rewritten later:
+
+| Artifact / Skill | `v0.5.x` (Previous) | `v0.6.0` (Current) |
+| :--- | :--- | :--- |
+| **Phase 2 (`/create-flow-documentation`)** | 3 Mermaid diagrams (Sequence, Flowchart, **State**), **Technical Notes** (endpoints, DB, DTOs), extracts both `BR-*` and `INV-*`. | **Black-box behavioral spec**: 2 Mermaid diagrams (`Actor ↔ System` Sequence + Decision Flowchart), **no State Diagram**, **no Technical Notes**, extracts **`BR-XXX` only**, captures strict rules as `Candidate Domain Constraints`. |
+| **Phase 3 (`/create-entity-lifecycle`)** | Runs after `/create-features`; often contradicts Phase 2 drafts. | **Single source of truth** for Entity State Machines and **Domain Invariants (`INV-XXX`)**. Adds **Step 4 (`Close Links`)** to write reciprocal Entity and `INV-XXX` links into the parent Flow's `## 🔗 Linked Documentation` without rewriting the flow body. |
+| **Phase 3b (`/create-features`)** | Ran before Phase 3 (had to guess Domain Exceptions, Entities, and Services). | Runs **after Phase 3** with a domain model prerequisite gate; grounded in real modeled Entities, VOs, Domain Services, `BR-XXX`, and `INV-XXX`. |
+| **Auditing (`/audit-docs`)** | Expected technical notes & state diagrams inside Flow Docs. | Audits black-box Flow Docs natively while remaining backward-compatible with legacy/brownfield technical notes when present. |
+
+---
+
+### Step 1: Update the Skills Pack
+
+Update `sdlc-skills` using your agent's installation method:
+
+* **Claude Code:** `claude plugin update sdlc-skills`
+* **Universal (Cursor / Windsurf / Antigravity / OpenCode / Pi):** `npx skills@latest add faparicior/sdlc-skills -a <agent>`
+* **Local clone:** `git pull && bash scripts/link-skills.sh`
+
+If `/setup-sdlc` copied shared guidelines into your repository (e.g. `docs/guidelines/traceability.md`, `docs/guidelines/flow-documentation-structure.md`), refresh those copies from the updated `guidelines/` directory.
+
+---
+
+### Step 2: Run the Lossless Migration Prompt (Optional — Per Flow or Bounded Context)
+
+To migrate existing `v0.5.x` Flow documents to `v0.6.0` **without losing any domain knowledge** (such as State Diagrams, Domain Events, or technical constraints that may only exist in the old flow doc), paste the following prompt into your coding agent inside your project repository:
+
+```markdown
+We just upgraded `sdlc-skills` to v0.6.0:
+- Phase 2 (`/create-flow-documentation`) is now a black-box behavioral spec (2 Mermaid diagrams: Actor ↔ System Sequence + Decision Flowchart; no Entity State Diagram; no Technical Notes; extracts `BR-XXX` only).
+- Phase 3 (`/create-entity-lifecycle`) is the single source of truth for Entity State Machines and Domain Invariants (`INV-XXX`), and closes reciprocal Entity + `INV-XXX` links inside the parent Flow's `## 🔗 Linked Documentation` section.
+- Phase 3b (`/create-features`) runs after Phase 3.
+
+Migrate the existing documentation for `<bounded-context-name or path/to/journey-XX.md>` to the v0.6.0 format **without losing any information**. Follow these steps strictly:
+
+1. **Read the updated v0.6.0 contracts:**
+   - Read `create-flow-documentation/SKILL.md`, `create-flow-documentation/templates/flows.md`, and `create-entity-lifecycle/SKILL.md`.
+2. **Pre-migration audit (DO NOT edit any files yet):**
+   - Read the target `flows/journey-*.md` doc(s) and compare them against existing `entities/*.md`, `value-objects/*.md`, `domain-services/*.md`, `invariants/INV-*.md`, and `business-rules/BR-*.md`.
+   - Report what internal design content currently in the Flow (State Diagram, Domain Events, DB/API Technical Notes, invariants) is **already covered** in `entities/` / `invariants/` / ADRs, and what exists **only in the Flow** and must be rescued first.
+   - **STOP and wait for my approval before modifying any file.**
+3. **Rescue to Phase 3 first (lossless):**
+   - After I approve, merge any unique state transitions, domain events, or invariants from the Flow into the owning `entities/*.md` and `invariants/INV-*.md` docs (respecting `Code Is Truth`: verify against real code before marking `✅ Built`, otherwise mark `⏳ Planned`).
+4. **Convert the Flow to Phase 2 black-box format:**
+   - Rewrite the Flow using `create-flow-documentation/templates/flows.md` (2 behavioral Mermaid diagrams, walkthrough, Gherkin acceptance criteria, edge cases, `BR-XXX`).
+   - Close all reciprocal links in `## 🔗 Linked Documentation` (`Enforced Business Rules`, `Enforced Invariants`, `Linked Domain Models & ADRs`).
+5. **Mechanical verification:**
+   - Run `audit-docs/scripts/check-links.sh <docs-root>` and `audit-docs/scripts/check-reciprocity.sh <docs-root>` and confirm `broken links: 0` and 0 one-way traceability edges.
+```

@@ -40,10 +40,10 @@ What is your immediate goal?
 │   ├── Want to break down stories & release waves?   ──> /user-story-mapping
 │   └── Want a formal Product Requirements Document?  ──> /prd-workshop
 │
-├── 🔵 B. I have user stories/journeys and need technical specifications
-│   ├── End-to-end user journeys & Mermaid flows      ──> /create-flow-documentation
-│   ├── Slicing journeys into vertical feature specs  ──> /create-features
-│   └── Domain model (Entities, VOs, Rules, Invariants) ─> /create-entity-lifecycle
+├── 🔵 B. I have user stories/journeys and need specifications & domain models
+│   ├── 1. Behavioral user journeys & BR-XXX (What)   ──> /create-flow-documentation
+│   ├── 2. Domain model, State Machines & INV-XXX (How) ─> /create-entity-lifecycle
+│   └── 3. Vertical technical feature slices (Bridge) ──> /create-features
 │
 ├── 🟣 C. My specs and domain models are ready, time to code
 │   ├── Scaffold a new Bounded Context package        ──> /create-module
