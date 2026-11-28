@@ -7,6 +7,31 @@ This guide explains how to upgrade existing repositories using `sdlc-skills` whe
 
 ---
 
+## Migrating from `v0.6.0` to `v0.6.1` *(Optional)*
+
+### What Changed
+
+* **`/create-entity-lifecycle` (Phase 3):** Added the **State Litmus Test** invariant and **`### Non-Transitioning & Policy-Rejected Outcomes`** under `State Transition Matrix`. Policy rejections that leave an entity in its current state while recording a reason are no longer modeled as fake lifecycle states (you may optionally draw at most 1 collapsed self-loop `State --> State : policy rejected (records reason)`).
+* **`/create-features` (Phase 3b):** Added **`## 🗺️ Technical Sequence Diagram (By Layer)`** (`Interface → Application → Domain → Repository / Outbox → Worker`) and expanded `## 🔗 HTTP / API Contract` with an explicit **`### Endpoint & Payload Contract`** (endpoint, auth, idempotency, request & success response shapes) alongside `### Error Contract` so backend, frontend, and mobile agents can work contract-first in parallel.
+
+This release is **100% backward-compatible** — existing entity docs require no mandatory changes.
+
+### Optional Cleanup Prompt (Refactoring Fake Rejection States in Existing Entities)
+
+If any existing `entities/*.md` doc modeled policy-rejection reasons as separate lifecycle states (e.g., `BLOCKED_BY_POLICY_A`, `REJECTED_BY_RULE_B`), paste this prompt into your agent:
+
+```markdown
+We upgraded `sdlc-skills` to v0.6.1 (`create-entity-lifecycle` now separates pure lifecycle states from `Non-Transitioning & Policy-Rejected Outcomes`).
+
+Review `docs/product/bounded-contexts/<context>/entities/<Entity>.md` against `create-entity-lifecycle/SKILL.md` and `templates/entity-lifecycle.md`:
+
+1. **Audit (no edits yet):** Check every state in `stateDiagram-v2` and `State Transition Matrix` against the State Litmus Test (does this state change which future operations/transitions are allowed?). List any states that are actually non-transitioning policy rejections or multiple states representing different reasons for the same block. **STOP and wait for my approval.**
+2. **Refactor:** After I approve, remove fake rejection states from `stateDiagram-v2` (optionally replacing them with at most 1 collapsed self-loop `State --> State : policy rejected (records reason)`), move the individual policy rejections into `### Non-Transitioning & Policy-Rejected Outcomes`, and verify real code (`Code Is Truth`) for every `Status` cell.
+3. **Verify:** Run `audit-docs/scripts/check-links.sh` and `audit-docs/scripts/check-reciprocity.sh` and confirm 0 issues.
+```
+
+---
+
 ## Migrating from `v0.5.x` to `v0.6.0`
 
 ### What Changed

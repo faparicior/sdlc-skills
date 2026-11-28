@@ -25,7 +25,11 @@ Step 4: Close Links   -> edit_file (parent flow `Linked Documentation`, BRs)-> R
 2. TEMPLATE LOCK: Reconstructing template headers or tables from internal memory is strictly forbidden. You MUST call `read_file` on `templates/entity-lifecycle.md` (or `templates/value-object.md` / `templates/domain-service.md`) and `templates/invariants.md` / `templates/business-rules.md` before writing.
 3. EARNED STATUS INVARIANT (`Code Is Truth`): If domain code exists (Brownfield), open and read the real domain class, value objects, repository port, and domain events before writing any row; never mark a row `✅ Built` without reading the code. If no domain code exists yet (Greenfield, modeling from Phase 2 Flow specs), mark all rows `⏳ Planned` and write them in the future tense.
 4. INVARIANT OWNERSHIP & RECIPROCAL LINK CLOSURE: Phase 3 is where **Entity State Machines** and **Domain Invariants (`INV-XXX`)** are formally born (`../guidelines/business-rules-vs-invariants.md`). Whenever you create an Entity/VO/Service or an `INV-XXX` that traces up to a Phase 2 Flow, you MUST close the reciprocal links in Step 4 by adding the Entity and `INV-XXX` links to the Flow's `## 🔗 Linked Documentation` section (and updating `BR-XXX` `Enforced by`) — **without** rewriting the Flow's behavioral body or diagrams. This guarantees `audit-docs/scripts/check-reciprocity.sh` passes with 0 one-way edges.
-5. ESCAPE HATCH: If the situation does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
+5. STATE LITMUS TEST INVARIANT (NO FAKE REJECTION STATES): A state belongs in `stateDiagram-v2` and `State Transition Matrix` ONLY if it changes which future operations or transitions are allowed.
+   - Policy rejections that leave the entity in its current state while recording a reason or emitting an event MUST go in `### Non-Transitioning & Policy-Rejected Outcomes` — NEVER as new states in `stateDiagram-v2`.
+   - To keep rejections visible in the diagram without polluting the state set, you MAY draw **at most 1 collapsed self-loop per state** (`[State] --> [State] : policy rejected (records reason)`), while listing each individual policy in `### Non-Transitioning & Policy-Rejected Outcomes`.
+   - If a rejection truly blocks future transitions, collapse all causes into ONE lifecycle state (e.g., `BLOCKED` or `REJECTED`) plus a reason attribute/VO — NEVER create one state per policy (e.g., never `BLOCKED_BY_POLICY_1`, `BLOCKED_BY_POLICY_2`).
+6. ESCAPE HATCH: If the situation does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
 </execution_invariants>
 
 <output_contract>
@@ -36,7 +40,7 @@ Step 4: Close Links   -> edit_file (parent flow `Linked Documentation`, BRs)-> R
 - BUSINESS RULES & INVARIANTS:
   - TARGET_PATHS: `docs/product/bounded-contexts/{context}/business-rules/BR-[XXX]-[rule-name].md` and `invariants/INV-[XXX]-[invariant-name].md`
   - SOURCE_TEMPLATES: `templates/business-rules.md` and `templates/invariants.md` (MUST call `read_file` before writing)
-- ESCAPE_HATCH: Never silently omit or invent template sections. If a section genuinely does not apply (e.g., `## 🛠️ Repository Interface *(aggregate roots only)*` on a child entity, or `## 📣 Domain Events` when the entity emits zero events), preserve the heading and write `"N/A — [1-line rationale]"` (e.g., `"N/A — Child entity persisted via parent aggregate root"`).
+- ESCAPE_HATCH: Never silently omit or invent template sections. If a section genuinely does not apply (e.g., `## 🛠️ Repository Interface *(aggregate roots only)*` on a child entity, `## 📣 Domain Events` when the entity emits zero events, or `### Non-Transitioning & Policy-Rejected Outcomes` when all rejected transitions throw without persisting metadata), preserve the heading and write `"N/A — [1-line rationale]"`.
 </output_contract>
 
 > **Paths**: the locations shown are the pack defaults; if `.sdlc/config.json` exists (written by `/setup-sdlc`), honour its `docsRoot` / `productDocsDir` / `adrDir` overrides.
@@ -250,6 +254,7 @@ Before ending your turn, verify every item below with concrete evidence (not jus
 - [ ] **Code / Flow Read Evidence (`Code Is Truth`):** List the Phase 2 flow docs read AND the exact domain class, value object, repository port, and event source files opened via `read_file` (or state `"Greenfield — all rows marked ⏳ Planned in future tense"`): `<source & flow paths>`
 - [ ] **Template Read Evidence:** Exact `templates/*.md` paths passed to `read_file` in this turn: `<paths>`
 - [ ] **Output & State Parity Evidence:** Exact doc path written and number of states/transitions matched 1:1 across Mermaid diagram, Transition Matrix, and State Definitions: `<path, N states>`
+- [ ] **State Litmus Test Evidence:** Confirm every state in `stateDiagram-v2` changes future allowed transitions, no policy-rejection reasons were modeled as separate states, and any non-transitioning rejections are documented in `### Non-Transitioning & Policy-Rejected Outcomes` (or `N/A`): `<N lifecycle states, M non-transitioning outcomes>`
 - [ ] **Bidirectional Traceability & Step 4 Link Closure Evidence:** List all `INV-XXX` / `BR-XXX` files created/updated with complete `Traceability` tables (`Traces up to`, `Enforced by`, `Verified by`), matching rows in `### Enforcement & tests`, AND confirm reciprocal Entity + `INV-XXX` links were added to parent Flow `## 🔗 Linked Documentation` without altering the flow body: `<INV/BR & Flow paths>`
 </self_validation_gate>
 

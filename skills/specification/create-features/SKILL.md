@@ -33,8 +33,8 @@ Step 5: Review Gate   -> present summary & Lack of Information Log              
 <output_contract>
 - TARGET_PATH: `docs/product/working-on/active/[change]/features/feature-NN-[name].md`
 - SOURCE_TEMPLATE: `templates/feature-specification.md` (MUST call `read_file` before writing)
-- SCHEMA_INVARIANCE: Preserve every H1/H2/H3 section heading, metadata field, requirement ID format (`F[X]-R[Y]`), HTTP Error Contract table, Concurrency/TOCTOU table, Layer Scope, and `🧠 Agent Design Decisions & Assumptions` table verbatim.
-- ESCAPE_HATCH: Never silently omit or invent template sections. If a section genuinely does not apply to a slice (e.g., `HTTP Error Contract` for an internal cron/queue worker), preserve the heading and write `"N/A — [1-line rationale]"`, or halt and ask the user before deviating.
+- SCHEMA_INVARIANCE: Preserve every H1/H2/H3 section heading, metadata field, requirement ID format (`F[X]-R[Y]`), Technical Sequence Diagram (By Layer), HTTP / API Contract (`Endpoint & Payload Contract` + `Error Contract`), Concurrency/TOCTOU table, Layer Scope, and `🧠 Agent Design Decisions & Assumptions` table verbatim.
+- ESCAPE_HATCH: Never silently omit or invent template sections. If a section genuinely does not apply to a slice (e.g., `HTTP / API Contract` for an internal cron/queue worker, or `Technical Sequence Diagram (By Layer)` for a pure static UI change), preserve the heading and write `"N/A — [1-line rationale]"`, or halt and ask the user before deviating.
 </output_contract>
 
 > **Paths**: the locations shown are the pack defaults; if `.sdlc/config.json` exists (written by `/setup-sdlc`), honour its `docsRoot` / `productDocsDir` / `adrDir` overrides.

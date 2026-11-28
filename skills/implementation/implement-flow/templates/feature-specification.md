@@ -66,6 +66,50 @@
 
 ---
 
+## 🗺️ Technical Sequence Diagram (By Layer)
+*Maps the concrete cross-layer call chain for this vertical slice (`Interface → Application → Domain → Repository / Outbox → Async Worker`), grounded in Phase 3 modeled methods and events. If this slice is a pure UI/static change with no cross-layer call chain, preserve the heading and write `"N/A — [1-line rationale]"`.*
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Client as Client / Caller
+    participant UI as Interface / Controller
+    participant App as Application Handler
+    participant Domain as [Aggregate / Policy]
+    participant Repo as Repository (& Outbox)
+    participant Worker as Async Worker / Bus (optional)
+
+    Client->>UI: [HTTP / Command Request]
+    UI->>App: [Validate DTO & dispatch command]
+    App->>Repo: [Load aggregate / required facts]
+    Repo-->>App: [Aggregate / Facts]
+
+    rect rgb(232, 245, 233)
+        note right of UI: Happy Path — Policies & Invariants Pass
+        App->>Domain: [Aggregate.domainMethod(facts, policies)]
+        Note over Domain: State transition + records [DomainEvent]
+        App->>Repo: save(aggregate, tx) + Outbox
+        Repo-->>App: Committed
+        App-->>UI: [Success DTO]
+        UI-->>Client: [200/201 Response]
+
+        opt Async Side Effects (per ADRs)
+            Worker->>Repo: Poll outbox / consume [DomainEvent]
+            Worker-->>Worker: [Dispatch side effect]
+        end
+    end
+
+    rect rgb(255, 235, 238)
+        note right of UI: Error / Policy-Rejected Path
+        App->>Domain: [Aggregate.domainMethod(...)]
+        Note over Domain: Throws [DomainException] OR records rejection in place
+        App-->>UI: [Domain Error / Rejected Result]
+        UI-->>Client: [Mapped HTTP Error / Rejection Response]
+    end
+```
+
+---
+
 ## 🛡️ Concurrency, TOCTOU & Invariant Integrity Analysis
 *Evaluate race conditions, check-then-act vulnerabilities, and data consistency safeguards.*
 
@@ -129,7 +173,32 @@ Follow the 4-step cycle: **1. First Test $\rightarrow$ 2. After Code $\rightarro
 
 ---
 
-## 🔗 HTTP Error Contract
+## 🔗 HTTP / API Contract
+*(Contract-first surface for backend, frontend, and mobile consumers. If this slice has no HTTP/API surface — e.g., an internal cron or queue worker — preserve the heading and write `"N/A — [1-line rationale]"`.)*
+
+### Endpoint & Payload Contract
+* **Endpoint:** `[METHOD] /api/v1/[resource]`
+* **Auth / Permissions:** `[e.g., Authenticated Bearer token — Owner or Admin role]`
+* **Idempotency:** `[e.g., Idempotency-Key header required | Natural idempotency | N/A]`
+
+**Request Payload / Params:**
+```json
+{
+  "field1": "string (required, 3..100 chars)",
+  "field2": "number (optional, nullable)"
+}
+```
+
+**Success Response (`200 OK` / `201 Created`):**
+```json
+{
+  "id": "uuid",
+  "status": "STATE",
+  "rejectionReason": "string | null"
+}
+```
+
+### Error Contract
 
 | Condition | Domain Exception | Error Code | HTTP | User-visible message |
 |-----------|------------------|------------|------|----------------------|

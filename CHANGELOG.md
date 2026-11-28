@@ -1,5 +1,15 @@
 # sdlc-skills
 
+## 0.6.1
+
+### Patch Changes
+
+- Add State Litmus Test invariant and `Non-Transitioning & Policy-Rejected Outcomes` section to `create-entity-lifecycle`:
+
+  - Prevent modeling policy rejections as fake lifecycle states in `stateDiagram-v2` (allowing at most 1 collapsed self-loop `State --> State : policy rejected (records reason)` while detailing each policy in `### Non-Transitioning & Policy-Rejected Outcomes`).
+  - Add `State Litmus Test Evidence` to `<self_validation_gate>` so both frontier and open-weight models verify state purity before completing a turn.
+  - Add `## 🗺️ Technical Sequence Diagram (By Layer)` and expand `## 🔗 HTTP / API Contract` with `### Endpoint & Payload Contract` (endpoint, auth, idempotency, request/response shapes + `Error Contract`) in `create-features/templates/feature-specification.md` (and `implement-flow/templates/feature-specification.md`) for contract-first backend/frontend/mobile collaboration, and update `MIGRATION.md` with an optional `v0.6.0 → v0.6.1` cleanup prompt.
+
 ## 0.6.0
 
 ### Minor Changes

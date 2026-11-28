@@ -10,13 +10,14 @@
 ---
 
 ## 🗺️ State Machine Diagram
-*This Mermaid diagram models all valid states and transitions for this entity. It renders natively in GitHub, GitLab, and Obsidian.*
+*This Mermaid diagram models ONLY valid lifecycle states and transitions — states that change which future operations/transitions are allowed. Do NOT add fake states for policy rejections that leave the entity in the same state; you may optionally draw at most 1 collapsed self-loop per state (`[State] --> [State] : policy rejected (records reason)`) and detail each policy in `Non-Transitioning & Policy-Rejected Outcomes` below. It renders natively in GitHub, GitLab, and Obsidian.*
 
 ```mermaid
 stateDiagram-v2
     [*] --> [Initial_State] : [Triggering Action/Event]
     [Initial_State] --> [Next_State] : [Successful Event]
-    [Initial_State] --> [Terminal_State_Failed] : [Failure/Cancellation]
+    [Initial_State] --> [Terminal_State_Cancelled] : [Cancellation / Blocking Event]
+    [Next_State] --> [Next_State] : policy rejected (records reason)
     
     [Next_State] --> [Final_State] : [Completion Event]
     [Final_State] --> [*]
@@ -36,6 +37,13 @@ stateDiagram-v2
 <!--
 Status is a claim about the class, not about the product. Open the domain class before filling this column: `✅ Built` only when you found the mutator or trigger in the code you read, `⚠️ Unverified` when you believe it but did not look, `⏳ Planned` when no code exists yet. A `⏳` row is written in the future tense ("will publish `X`"), never in the present tense — present tense asserts the code ships. A state machine that documents the whole target product as if it were Wave 1 is the single most expensive drift this document can carry.
 -->
+
+### Non-Transitioning & Policy-Rejected Outcomes
+*Attempted actions where a policy or guard prevents a state change or downstream entity creation, leaving the entity in its **current state** while recording a reason/metadata or emitting an event. If none apply, preserve this heading and write `"N/A — All rejected transitions throw without persisting metadata"`.*
+
+| Current State | Attempted Action / Trigger | Failed Policy / Guard | Recorded Reason / Metadata | Domain Event / Side Effect | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `[e.g., EVALUATED]` | Generate downstream entity | Policy A not met (`BR-XXX`) | `rejectionReason = POLICY_A` *(state remains unchanged)* | Emits `[DownstreamCreationSkipped]` | ⏳ Planned |
 
 ---
 
