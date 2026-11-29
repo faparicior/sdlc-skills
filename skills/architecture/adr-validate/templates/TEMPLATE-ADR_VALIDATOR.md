@@ -1,13 +1,13 @@
 <!--
 # Template: ADR Validator
-Template Version: 1.0
-Created: 2026-06-06
-Purpose: Validate ADR quality against established criteria
+Template Version: 2.0
+Updated: 2026-11-29
+Purpose: Validate ADR quality using an objective 0–100 rubric + 4-Veto Quality Gate
 -->
 
 # ADR Quality Validator
 
-**Validator Version:** 1.0  
+**Validator Version:** 2.0  
 **Analysis Date:** [YYYY-MM-DD]  
 **Validator:** [Name/Role]
 
@@ -15,208 +15,126 @@ Purpose: Validate ADR quality against established criteria
 
 ## Overview
 
-This validator assesses the quality of Architecture Decision Records (ADRs) against established criteria. Each ADR is evaluated on a scale of **High**, **Medium**, or **Low** quality.
-
-**Purpose:** Ensure all ADRs meet minimum standards for clarity, completeness, and usefulness.
-
----
-
-## Validation Criteria
-
-### Criteria 1: Metadata & Formal Compliance
-
-**What to Check:**
-- [ ] Status field present and valid (Proposed/Accepted/Deprecated/Superseded)
-- [ ] Date field present (YYYY-MM-DD format)
-- [ ] Decision makers identified
-- [ ] Supersedes/Amended By fields completed (even if N/A)
-- [ ] ADR follows one of the two standard templates (structural or problem-driven) with every heading present
-- [ ] `## Summary` table is present and agrees with the rest of the ADR
-
-**Scoring:**
-- **High:** All metadata fields complete and correct
-- **Medium:** 1-2 minor metadata issues
-- **Low:** Missing critical metadata or incorrect format
-
-**Assessment:**
-- [ ] High
-- [ ] Medium
-- [ ] Low
-
-**Notes:**
-[Document any metadata issues found]
+This validator assesses Architecture Decision Records (ADRs) on two independent axes:
+1. **Quality Score (`0–100`, Grade `A–D`):** Earned from verifiable, objective sub-checks across 7 weighted criteria.
+2. **Quality Gate (`✅ PASS` / `⚠️ CONDITIONAL` / `❌ BLOCKED`):** Enforces 4 hard vetos so a high numeric average can never mask a critical defect.
 
 ---
 
-### Criteria 2: Context & Problem Statement
+## Validation Criteria (100 Points Total)
+
+### Criteria 1: Metadata & Catalog Integrity (15 pts)
 
 **What to Check:**
-- [ ] Context is clear and unbiased (value-neutral)
-- [ ] Problem statement is specific and well-defined
-- [ ] References specific pain points or constraints
-- [ ] Decision drivers are explicitly stated
-- [ ] Links back to inception artifacts or business requirements
-- [ ] Problem-driven ADR: Measurements cite source, period and date, and quoted figures match across sections
-- [ ] Structural ADR: every enforceable rule names its verifier or is marked as manual review with a reason
+- [ ] **Core Metadata (2 pts):** Valid `Status`, `Date` (`YYYY-MM-DD`), `Decision Makers`, and `Supersedes` / `Amended By` fields completed (even if `N/A`).
+- [ ] **Template Parity & Numbering (3 pts):** Gapless `0XX` numbering, complete template heading parity, and `## Summary` agreeing with the body.
+- [ ] **Bidirectional Lifecycle Links (5 pts):** `Supersedes` / `Amended By` links present in both directions (new ADR and superseded/amended ADR) whenever applicable.
+- [ ] **Catalog Synchronization (5 pts):** `docs/adr/README.md` (Quick Reference, Categories, Statistics, narrative summary) fully synchronized with working relative links.
 
-**Scoring:**
-- **High:** Context is crystal clear, problem well-defined, drivers explicit
-- **Medium:** Context is clear but some drivers missing or vague
-- **Low:** Context is unclear or problem statement is missing
-
-**Assessment:**
-- [ ] High
-- [ ] Medium
-- [ ] Low
-
-**Notes:**
-[Document strengths or weaknesses in context definition]
+**Score:** `[X] / 15`  
+**Notes:** [Document any metadata or catalog sync issues found]
 
 ---
 
-### Criteria 3: Options & Analysis
+### Criteria 2: Context, Drivers & Enforceable Rules / Measurements (20 pts)
 
 **What to Check:**
-- [ ] At least 2-3 viable alternatives considered
-- [ ] No strawman options (all options are realistic)
-- [ ] Each option has pros and cons documented
-- [ ] Options are compared against decision drivers
-- [ ] Trade-offs are explicitly discussed
+- [ ] **Unbiased Context & Problem (4 pts):** Context is clear and value-neutral; problem statement is specific and references real pain points or constraints.
+- [ ] **Explicit Decision Drivers (4 pts):** `Decision Drivers` are explicitly stated and actionable.
+- [ ] **Verifiable Rules or Measured Evidence (12 pts):**
+  - *Structural ADR:* Every rule in `### Enforceable Rules` names an accurate verifier matching actual repo tooling, or is marked `— manual review` with a reason.
+  - *Problem-driven ADR:* `### Measurements` cites source, period, and date for every figure, and figures match across sections.
 
-**Scoring:**
-- **High:** 3+ viable options with balanced, evidence-based analysis
-- **Medium:** 2-3 options with some analysis gaps
-- **Low:** Only 1-2 options or strawman options presented
-
-**Assessment:**
-- [ ] High
-- [ ] Medium
-- [ ] Low
-
-**Notes:**
-[Document the quality of options analysis]
+**Score:** `[X] / 20`  
+**Notes:** [Document strengths or weaknesses in context, drivers, rules, or measurements]
 
 ---
 
-### Criteria 4: Decision Outcome
+### Criteria 3: Options & Trade-offs (15 pts)
 
 **What to Check:**
-- [ ] Chosen option is clearly identified
-- [ ] Justification is logical and evidence-based
-- [ ] Justification references decision drivers
-- [ ] Decision aligns with constraints (cost, timeline, etc.)
-- [ ] Rationale is convincing and complete
+- [ ] **Viable Alternatives (5 pts):** At least 2–3 realistic options; zero strawman options.
+- [ ] **Balanced Pros & Cons (5 pts):** `Good, because...` / `Bad, because...` bullets per option, matching `## Considered Options` in name and order.
+- [ ] **Driver Comparison & Trade-offs (5 pts):** `### Comparison at a Glance` compares options against decision drivers and adoption effort, with trade-offs explicitly discussed.
 
-**Scoring:**
-- **High:** Clear choice with strong, evidence-based justification
-- **Medium:** Clear choice but justification could be stronger
-- **Low:** Unclear choice or weak justification
-
-**Assessment:**
-- [ ] High
-- [ ] Medium
-- [ ] Low
-
-**Notes:**
-[Document the strength of the decision justification]
+**Score:** `[X] / 15`  
+**Notes:** [Document the quality of options analysis]
 
 ---
 
-### Criteria 5: Consequences Documentation
+### Criteria 4: Decision Outcome & Justification (15 pts)
 
 **What to Check:**
-- [ ] Positive consequences explicitly listed
-- [ ] Negative consequences explicitly listed
-- [ ] Risks identified and documented
-- [ ] Consequences are specific and actionable
-- [ ] Long-term implications considered
+- [ ] **Clear Choice (5 pts):** Chosen option is clearly identified.
+- [ ] **Driver-Backed Rationale (6 pts):** Rationale is logical, evidence-based, and directly references the stated decision drivers.
+- [ ] **Constraint Alignment (4 pts):** Confirms alignment with project constraints (cost, timeline, architecture boundaries).
 
-**Scoring:**
-- **High:** Comprehensive consequences (positive, negative, risks) all documented
-- **Medium:** Some consequences missing or vague
-- **Low:** Consequences section incomplete or missing
-
-**Assessment:**
-- [ ] High
-- [ ] Medium
-- [ ] Low
-
-**Notes:**
-[Document the quality of consequences documentation]
+**Score:** `[X] / 15`  
+**Notes:** [Document the strength of the decision justification]
 
 ---
 
-### Criteria 6: Traceability & References
+### Criteria 5: Consequences & Risks (10 pts)
 
 **What to Check:**
-- [ ] Links to inception artifacts (goals, constraints, personas, features)
-- [ ] References to external documentation or standards
-- [ ] Links to related ADRs (if applicable)
-- [ ] Citations for any data or benchmarks used
-- [ ] Clear connection to business requirements
+- [ ] **Positive & Negative Consequences (4 pts):** Both positive and negative outcomes explicitly listed, specific, and considering long-term implications.
+- [ ] **Actionable Risk Register (6 pts):** Risks table documents concrete impact and actionable mitigations (or explicit accepted risks).
 
-**Scoring:**
-- **High:** Comprehensive traceability with multiple sources
-- **Medium:** Some traceability links present
-- **Low:** Missing or minimal traceability
-
-**Assessment:**
-- [ ] High
-- [ ] Medium
-- [ ] Low
-
-**Notes:**
-[Document traceability quality]
+**Score:** `[X] / 10`  
+**Notes:** [Document the quality of consequences and risk mitigation]
 
 ---
 
-### Criteria 7: AI & Agentic Ergonomics (AX)
+### Criteria 6: Traceability & References (5 pts)
 
 **What to Check:**
+- [ ] **Internal Traceability (3 pts):** Working links to inception/product docs, business requirements, and related ADRs.
+- [ ] **External References (2 pts):** Direct citations to official documentation, standards, or benchmarks used.
 
-- [ ] `LLM Corpus Alignment` states an estimated training-corpus match (High >80% / Medium 30-80% / Atypical <30%)
-- [ ] A `Expected Agent Bias | Automated Guardrail` table pairs each expected agent deviation with a named automated countermeasure
-- [ ] Rows marked "—" are explicitly justified as accepted manual-review risks (unjustified gaps fail this criterion)
-- [ ] Guardrail tax / human oversight burden is acknowledged
+**Score:** `[X] / 5`  
+**Notes:** [Document traceability completeness]
 
-**Scoring:**
+---
 
-- **High:** Corpus alignment quantified, every bias paired to an automated guardrail, tax assessed
-- **Medium:** Some AX analysis present but pairings incomplete or tax unaddressed
-- **Low:** AX section missing or descriptive only (no guardrails)
+### Criteria 7: AI & Agentic Ergonomics (AX) [Mandatory] (20 pts)
 
-**Assessment:**
+**What to Check:**
+- [ ] **Corpus Alignment (5 pts):** `LLM Corpus Alignment` states an estimated training-corpus match (`High >80%` / `Medium 30-80%` / `Atypical/Exotic <30%`).
+- [ ] **Bias → Guardrail Pairing (10 pts):** `Expected Agent Bias | Automated Guardrail` table pairs each expected deviation with a named automated countermeasure; rows marked `—` are explicitly justified.
+- [ ] **Guardrail Tax (5 pts):** `Supervision & Guardrail Tax` (`Low`, `Low-Medium`, `Medium`, `High`) is assessed.
 
-- [ ] High
-- [ ] Medium
-- [ ] Low
-
-**Notes:**
-[Document AX quality; list any unmitigated bias→guardrail gaps]
+**Score:** `[X] / 20`  
+**Notes:** [Document AX quality; list any unmitigated bias→guardrail gaps]
 
 ---
 
 ## Overall Quality Assessment
 
-### Quality Score Summary
+### Quality Score Summary (`0–100`)
 
-| Criteria | Score | Weight | Weighted Score |
-|----------|-------|--------|----------------|
-| Metadata & Formal Compliance | [H/M/L] | 10% | [X] |
-| Context & Problem Statement | [H/M/L] | 20% | [X] |
-| Options & Analysis | [H/M/L] | 20% | [X] |
-| Decision Outcome | [H/M/L] | 20% | [X] |
-| Consequences Documentation | [H/M/L] | 10% | [X] |
-| Traceability & References | [H/M/L] | 10% | [X] |
-| AI & Agentic Ergonomics (AX) | [H/M/L] | 10% | [X] |
-| **Total** | - | 100% | **[X]** |
+| Criteria | Max Points | Score | Notes |
+| :--- | :---: | :---: | :--- |
+| 1. Metadata & Catalog Integrity | 15 | `[X]` | |
+| 2. Context, Drivers & Rules/Measurements | 20 | `[X]` | |
+| 3. Options & Trade-offs | 15 | `[X]` | |
+| 4. Decision Outcome & Justification | 15 | `[X]` | |
+| 5. Consequences & Risks | 10 | `[X]` | |
+| 6. Traceability & References | 5 | `[X]` | |
+| 7. AI & Agentic Ergonomics (AX) | 20 | `[X]` | |
+| **Total** | **100** | **`[X] / 100`** | **Grade: `[A / B / C / D]`** |
 
-**Scoring Scale:**
-- High = 3 points
-- Medium = 2 points
-- Low = 1 point
+**Grade Scale:** `A` (90–100) · `B` (75–89) · `C` (60–74) · `D` (<60)
 
-**Overall Quality Score:** [X]/3.0
+---
+
+### Quality Gate (4 Hard Vetos)
+
+| Veto | Rule | Status | Finding |
+| :---: | :--- | :---: | :--- |
+| **V1** | **AX Veto:** AX section present and no unjustified bias→guardrail gaps | `[✅ Clear / ❌ VETO]` | |
+| **V2** | **Rules / Measurements Veto:** All enforceable rules accurately verified (or measurements sourced & consistent) | `[✅ Clear / ❌ VETO]` | |
+| **V3** | **Catalog Integrity Veto:** Bidirectional `Supersedes`/`Amended By` links and `docs/adr/README.md` synchronized | `[✅ Clear / ❌ VETO]` | |
+| **V4** | **Options Veto:** ≥2 realistic options with zero strawman alternatives | `[✅ Clear / ❌ VETO]` | |
 
 ---
 
@@ -224,22 +142,21 @@ This validator assesses the quality of Architecture Decision Records (ADRs) agai
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    QUALITY RATING                           │
+│               QUALITY SCORE & GATE RATING                   │
 ├─────────────────────────────────────────────────────────────┤
 │                                                             │
-│  Overall Rating: [High / Medium / Low]                     │
-│                                                             │
-│  Score: [X]/7 criteria at High level                       │
-│                                                             │
-│  Recommendation: [Accept / Revise / Reject]                │
+│  Quality Score:  [X] / 100  (Grade [A / B / C / D])         │
+│  Quality Gate:   [✅ PASS / ⚠️ CONDITIONAL / ❌ BLOCKED]      │
+│  Active Vetos:   [0 / N]                                    │
+│  Recommendation: [Accept / Accept with Revisions / Revise]  │
 │                                                             │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**Rating Guidelines:**
-- **High Quality:** 6-7 criteria at High level, no Low ratings
-- **Medium Quality:** 4-5 criteria at High level, or 1-2 Medium ratings
-- **Low Quality:** More than 2 criteria at Medium or any Low rating
+**Gate Guidelines:**
+- **✅ PASS (`Accept`):** `0 Vetos` AND Score `≥ 85` (or `75–84` with only optional enhancements)
+- **⚠️ CONDITIONAL (`Accept with Revisions`):** `0 Vetos` AND Score `60–84` with concrete action items
+- **❌ BLOCKED (`Revise / Reject`):** `≥ 1 Veto` OR Score `< 60`
 
 ---
 
@@ -247,45 +164,25 @@ This validator assesses the quality of Architecture Decision Records (ADRs) agai
 
 ### ADR: [ADR-XXX - Decision Title]
 
-**Status:** [Proposed / Accepted / Deprecated / Superseded]  
+**Status:** [Proposed / Accepted / Approved / Deprecated / Superseded]  
 **Date:** [YYYY-MM-DD]
 
 #### Strengths
 
-1. **[Strength 1]**
-   - Evidence: [Specific example from the ADR]
-   - Impact: [Why this is valuable]
-
-2. **[Strength 2]**
-   - Evidence: [Specific example from the ADR]
-   - Impact: [Why this is valuable]
-
-3. **[Strength 3]**
-   - Evidence: [Specific example from the ADR]
-   - Impact: [Why this is valuable]
+1. **[Strength 1]** — [Specific evidence from the ADR]
+2. **[Strength 2]** — [Specific evidence from the ADR]
 
 #### Areas for Improvement
 
-1. **[Area 1]**
+1. **[Area 1]** (`[Veto / Non-blocking]`)
    - Issue: [Specific problem identified]
-   - Impact: [How this affects the ADR's usefulness]
-   - Suggestion: [Concrete recommendation for improvement]
-
-2. **[Area 2]**
-   - Issue: [Specific problem identified]
-   - Impact: [How this affects the ADR's usefulness]
-   - Suggestion: [Concrete recommendation for improvement]
-
-3. **[Area 3]**
-   - Issue: [Specific problem identified]
-   - Impact: [How this affects the ADR's usefulness]
-   - Suggestion: [Concrete recommendation for improvement]
+   - Suggestion: [Concrete fix]
 
 ---
 
 ## Recommendations
 
-### Immediate Actions
+### Immediate Actions (Required for `✅ PASS`)
 
 - [ ] [Action item 1]
 - [ ] [Action item 2]
@@ -293,153 +190,48 @@ This validator assesses the quality of Architecture Decision Records (ADRs) agai
 ### Optional Enhancements
 
 - [ ] [Enhancement 1]
-- [ ] [Enhancement 2]
-
-### Revision Required: Yes / No
-
-**If Yes, specify:**
-- [ ] Metadata corrections needed
-- [ ] Context needs clarification
-- [ ] Options analysis needs expansion
-- [ ] Decision justification needs strengthening
-- [ ] Consequences need more detail
-- [ ] Traceability needs improvement
 
 ---
 
 ## Validation Summary
 
-### Quality Metrics
-
 | Metric | Value |
-|--------|-------|
-| Total Criteria Assessed | 7 |
-| High Quality Criteria | [X] |
-| Medium Quality Criteria | [X] |
-| Low Quality Criteria | [X] |
-| Overall Score | [X]/7 |
-| Quality Rating | [High/Medium/Low] |
+| :--- | :--- |
+| Quality Score | `[X] / 100` |
+| Grade | `[A / B / C / D]` |
+| Active Vetos | `[0 / N]` |
+| Quality Gate | `[✅ PASS / ⚠️ CONDITIONAL / ❌ BLOCKED]` |
+| Recommendation | `[Accept / Accept with Revisions / Revise]` |
 
-### Decision
-
-**Recommendation:** [Accept / Accept with Revisions / Reject]
-
-**Rationale:**
-[Summary of why this recommendation was made]
-
-**Next Steps:**
-- [ ] Approve ADR as-is
-- [ ] Request revisions and re-validate
-- [ ] Reject and start over
+**Rationale:** [1–2 sentence summary of why this verdict was issued.]
 
 ---
 
 ## Batch Validation Summary (Multiple ADRs)
 
-If validating multiple ADRs, use this summary:
+*(If auditing a single ADR, write `N/A — Single ADR audit`.)*
 
 ### Overall Statistics
 
-| Quality Level | Count | Percentage |
-|---------------|-------|------------|
-| High | [X] | [X]% |
-| Medium | [X] | [X]% |
-| Low | [X] | [X]% |
-| **Total** | **[X]** | **100%** |
+| Gate Status | Count | Percentage |
+| :--- | :---: | :---: |
+| ✅ PASS | `[X]` | `[X]%` |
+| ⚠️ CONDITIONAL | `[X]` | `[X]%` |
+| ❌ BLOCKED | `[X]` | `[X]%` |
+| **Total** | **`[X]`** | **100%** |
+
+**Average Score:** `[X] / 100`
 
 ### ADR-by-ADR Results
 
-| ADR | Title | Quality | Recommendation | Notes |
-|-----|-------|---------|----------------|-------|
-| 001 | [Title] | [H/M/L] | [Action] | [Brief note] |
-| 002 | [Title] | [H/M/L] | [Action] | [Brief note] |
-| 003 | [Title] | [H/M/L] | [Action] | [Brief note] |
+| ADR | Title | Score | Grade | Gate | Active Vetos | Recommendation |
+| :---: | :--- | :---: | :---: | :---: | :---: | :--- |
+| `0XX` | [Title] | `[X]/100` | `[A–D]` | `[✅/⚠️/❌]` | `[None / V1..V4]` | [Action] |
 
 ### Common Issues Found
 
-1. **[Issue 1]** - Found in [X] ADRs
-   - Pattern: [Description of the pattern]
-   - Recommendation: [How to fix]
-
-2. **[Issue 2]** - Found in [X] ADRs
-   - Pattern: [Description of the pattern]
-   - Recommendation: [How to fix]
+1. **[Issue 1]** — Found in `[X]` ADRs: [Pattern & fix]
 
 ### Best Practices Observed
 
-1. **[Practice 1]** - Exemplified by ADR-[XXX]
-   - Why it's good: [Explanation]
-
-2. **[Practice 2]** - Exemplified by ADR-[XXX]
-   - Why it's good: [Explanation]
-
----
-
-## Validator Notes
-
-**Validation Date:** [YYYY-MM-DD]  
-**Validator Name:** [Name]  
-**Validator Role:** [Role]
-
-**General Observations:**
-[Overall observations about the ADR set]
-
-**Suggestions for Future ADRs:**
-- [Tip 1 for improving future ADRs]
-- [Tip 2 for improving future ADRs]
-- [Tip 3 for improving future ADRs]
-
-**Questions or Concerns:**
-[Any questions or concerns that arose during validation]
-
----
-
-## Sign-off
-
-**Validator Signature:** ___________________  
-**Date:** [YYYY-MM-DD]
-
-**Review Status:**
-- [ ] Pending Review
-- [ ] Under Review
-- [ ] Approved
-- [ ] Requires Revision
-
-**Reviewer:** [Name]  
-**Review Date:** [YYYY-MM-DD]  
-**Comments:** [Any additional comments]
-
----
-
-## Appendix: Quality Thresholds
-
-### What Constitutes "High" Quality
-
-- All metadata fields complete and accurate
-- Context is clear, unbiased, and comprehensive
-- 3+ viable alternatives with thorough analysis
-- Decision is clearly justified with evidence
-- All consequences (positive, negative, risks) documented
-- Strong traceability to business requirements
-
-### What Constitutes "Medium" Quality
-
-- Minor metadata gaps (1-2 fields)
-- Context is clear but could be more specific
-- 2-3 alternatives with some analysis gaps
-- Decision is justified but could be stronger
-- Most consequences documented
-- Some traceability present
-
-### What Constitutes "Low" Quality
-
-- Missing critical metadata
-- Context is unclear or incomplete
-- Only 1-2 options or strawman options
-- Decision justification is weak or missing
-- Consequences section incomplete
-- Little to no traceability
-
----
-
-**End of Validator Template**
+1. **[Practice 1]** — Exemplified by `ADR-XXX`: [Why it works]

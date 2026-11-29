@@ -1,5 +1,14 @@
 # sdlc-skills
 
+## 0.8.0
+
+### Minor Changes
+
+- Upgrade `/adr-validate` to a `0–100` atomic rubric with a 4-Veto Quality Gate and add Antigravity global skills linking:
+
+  - **`skills/architecture/adr-validate/SKILL.md` & `templates/TEMPLATE-ADR_VALIDATOR.md` (v2.0):** Replace the subjective `High/Medium/Low` (`3.0`) scale with two independent axes — an objective **0–100 Quality Score** (Grades `A–D`) built from atomic verifiable sub-checks across all 7 criteria, and a **4-Veto Quality Gate** (`✅ PASS` / `⚠️ CONDITIONAL` / `❌ BLOCKED`) enforcing hard vetos for AX guardrails (`V1`), verifiable rules/sourced measurements (`V2`), catalog & bidirectional link integrity (`V3`), and viable non-strawman options (`V4`). Compact the validator report template by removing boilerplate sign-off/appendix sections.
+  - **`scripts/link-skills.sh`:** Add `~/.gemini/config/skills` (Antigravity global skills) alongside `~/.claude/skills` and `~/.agents/skills`.
+
 ## 0.7.1
 
 ### Patch Changes
