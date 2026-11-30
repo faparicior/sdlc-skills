@@ -1,5 +1,15 @@
 # sdlc-skills
 
+## 0.9.1
+
+### Patch Changes
+
+- Add compact Mermaid visual diagrams to `/create-tickets` templates with a strict Diagram Budget (`ticketing.diagrams: "mermaid" | "none"`):
+
+  - **`templates/epic.md`:** Added a Delivery & Dependency Map (`flowchart LR`, max 6–8 nodes) above the slices table to visualize BE/FE execution order and blockers at a glance.
+  - **`templates/story.md`:** Added an optional `### Visual Flow` black-box diagram (max 3 actors `User`/`FE`/`BE` in `sequenceDiagram` or max 6–8 nodes in `flowchart LR`), with explicit `N/A — linear change` escape hatch for trivial tickets and prohibition against copying internal DDD layer diagrams.
+  - **`setup-sdlc` & `create-tickets`:** Added `ticketing.diagrams` (`"mermaid"` default, `"none"` for trackers without Mermaid support) to `.sdlc/config.json`.
+
 ## 0.9.0
 
 ### Minor Changes

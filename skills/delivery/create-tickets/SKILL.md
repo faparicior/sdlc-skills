@@ -22,7 +22,7 @@ Step 4: Sync Keys      -> edit_file (tickets.md, proposal.md §9, domain-service
 
 <execution_invariants>
 1. WORKFLOW IMMUTABILITY: You may reason freely INSIDE each step to distill PM/EM-appropriate scope, acceptance criteria, and BE/FE boundaries, but you are strictly forbidden from skipping, reordering, or merging steps (`workflow structure = immutable | step reasoning = flexible`).
-2. PROJECTION, NOT DUPLICATION: Living docs (`docs/product/bounded-contexts/`) and change specs (`working-on/active/[change]/`) remain the technical Single Source of Truth. Tickets MUST be concise, bounded projections for PM/EM visibility — never paste raw source code, full Mermaid internals, or file-by-file TDD phases into tickets.
+2. PROJECTION, NOT DUPLICATION (WITH STRICT DIAGRAM BUDGET): Living docs (`docs/product/bounded-contexts/`) and change specs (`working-on/active/[change]/`) remain the technical Single Source of Truth. Tickets MUST be concise, bounded projections for PM/EM visibility — never paste raw source code, file-by-file TDD phases, or internal DDD layer diagrams (`Controller -> Handler -> Aggregate -> Outbox`) into tickets. When `ticketing.diagrams` is `"mermaid"` (default), keep visuals strictly within the **Diagram Budget** (max 6–8 nodes in `flowchart LR`; max 3 actors `User`/`FE`/`BE` in `sequenceDiagram`); use `"N/A — linear change"` on trivial stories.
 3. TEMPLATE LOCK: Reconstructing template headers or tables from internal memory is strictly forbidden. You MUST call `read_file` on:
    - `templates/intention.md` before writing an **Intake Mode** brief, OR
    - `templates/epic.md` AND `templates/story.md` before writing a **Project Mode** `tickets.md` file.
@@ -46,7 +46,7 @@ Step 4: Sync Keys      -> edit_file (tickets.md, proposal.md §9, domain-service
 - ESCAPE_HATCH: Never silently omit or invent template sections. If a section genuinely does not apply (e.g., `Open Decisions & Blockers` when all questions are resolved, or `API / Contract Boundary` for a pure backend worker), preserve the heading and write `"N/A — [1-line rationale]"`, or halt and ask the user before deviating.
 </output_contract>
 
-> **Paths & Config:** Defaults follow `docs/product/working-on/active/[change-name]/`. If `.sdlc/config.json` exists, honour its `productDocsDir` and optional `ticketing` block (`provider`, `projectKey`, `splitStrategy`).
+> **Paths & Config:** Defaults follow `docs/product/working-on/active/[change-name]/`. If `.sdlc/config.json` exists, honour its `productDocsDir` and optional `ticketing` block (`provider`, `projectKey`, `splitStrategy`, `diagrams`).
 
 ---
 
@@ -84,9 +84,11 @@ flowchart LR
      "ticketing": {
        "provider": "jira",
        "projectKey": "PROJ",
-       "splitStrategy": "be-fe"
+       "splitStrategy": "be-fe",
+       "diagrams": "mermaid"
      }
      ```
+   *(If `diagrams` is omitted, default to `"mermaid"`. Set `"none"` for trackers without Mermaid rendering.)*
 2. **Ingest Existing PM / Pre-Definition Ticket (if provided):**
    - If the user references an existing ticket key or URL (e.g., `PROJ-123` created by a PM):
      - If an issue-tracker MCP server or CLI (e.g. Atlassian/Jira, Linear, `gh`) is available in the environment, fetch and read the ticket directly.

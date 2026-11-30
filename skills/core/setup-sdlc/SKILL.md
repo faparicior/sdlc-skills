@@ -61,11 +61,12 @@ Configure your repository to use the full Spec-Driven, DDD & TDD Software Develo
      "ticketing": {
        "provider": "jira",
        "projectKey": "PROJ",
-       "splitStrategy": "be-fe"
+       "splitStrategy": "be-fe",
+       "diagrams": "mermaid"
      }
    }
    ```
-   *(The `ticketing` block is optional — include it if the team uses `/create-tickets` to project specs into Jira/Linear/GitHub Issues; `splitStrategy` accepts `"be-fe"` or `"vertical"`.)*
+   *(The `ticketing` block is optional — include it if the team uses `/create-tickets` to project specs into Jira/Linear/GitHub Issues; `splitStrategy` accepts `"be-fe"` or `"vertical"`, and `diagrams` accepts `"mermaid"` or `"none"`.)*
 
 4. **Initialize Directory Structure & Guidelines**:
    - Create directories if they do not exist:

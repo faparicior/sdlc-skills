@@ -21,6 +21,31 @@ Everything in [brackets] is a placeholder. Remove all HTML comments (<!-- ... --
 
 [2–3 sentences describing what this ticket delivers and why it matters to the user or system.]
 
+### Visual Flow
+
+<!--
+Optional black-box visual summary to reduce prose (strict Diagram Budget: max 3 actors `User`/`FE`/`BE` in `sequenceDiagram`, or max 6–8 nodes in `flowchart LR`).
+NEVER copy internal DDD layer diagrams (Controller/Handler/Aggregate/Outbox) from feature specs.
+If this ticket is a linear/trivial change OR `ticketing.diagrams == "none"`, replace the diagram with `N/A — [1-line rationale]`.
+-->
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant FE as Frontend
+    participant BE as Backend
+
+    User->>FE: [Triggers action]
+    FE->>BE: [API / contract call]
+    alt [Happy path]
+        BE-->>FE: [Success response]
+        FE-->>User: [Visible confirmation]
+    else [Key business error (BR-XXX)]
+        BE-->>FE: [Error status / code]
+        FE-->>User: [User-visible feedback]
+    end
+```
+
 ### Acceptance Criteria
 
 * **AC1 — [Happy path title]:**

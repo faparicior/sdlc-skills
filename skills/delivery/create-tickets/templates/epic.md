@@ -35,10 +35,19 @@ Everything in [brackets] is a placeholder. Remove all HTML comments (<!-- ... --
 ## 3. Delivery Slices & Child Tickets
 
 <!--
-One row per child ticket.
-- For `be-fe` splitStrategy: emit `[BE]` and `[FE]` rows for slices touching both layers; emit a single row for BE-only or FE-only slices.
-- For `vertical` splitStrategy: emit one row per slice (S1, S2...) or feature (F01, F02...).
+1. Start with a compact Mermaid Delivery & Dependency Map (max 6–8 nodes) showing slice order, BE/FE dependencies, and blockers.
+   If `ticketing.diagrams == "none"`, replace the diagram with `N/A — Mermaid disabled in .sdlc/config.json`.
+2. Then list one row per child ticket:
+   - For `be-fe` splitStrategy: emit `[BE]` and `[FE]` rows for slices touching both layers; emit a single row for BE-only or FE-only slices.
+   - For `vertical` splitStrategy: emit one row per slice (S1, S2...) or feature (F01, F02...).
 -->
+
+```mermaid
+flowchart LR
+    S1_BE["[BE] S1: [Short title]<br/>[PROJ-101]"] --> S1_FE["[FE] S1: [Short title]<br/>[PROJ-102]"]
+    OQ1(["⏳ Open Question #1 (PM)"]) -.blocks.-> S2_BE["[BE] S2: [Short title]<br/>[PROJ-103]"]
+    S1_BE --> S2_BE
+```
 
 | Slice | Layer | Ticket Key | Summary | Blocked By | Status |
 | :---: | :---: | :--- | :--- | :--- | :--- |
