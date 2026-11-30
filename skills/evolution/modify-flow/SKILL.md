@@ -93,7 +93,7 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
 
 ## STEP_01 — Ground the Change in Reality Before Writing Anything
 
-- **INPUT:** Target change description and STEP_00 discovery results.
+- **INPUT:** Target change description (or an existing PM/intake ticket via Jira/tracker MCP-CLI or pasted text) and STEP_00 discovery results.
 - **ACTION:** Perform all 10 grounding checks using file-reading and search tools:
   1. **Read root flow/documentation index:** Identify every flow this change affects.
   2. **Read affected derived docs:** Read the affected flow doc(s), entity doc(s), **domain-service doc(s)** (`bounded-contexts/{ctx}/domain-services/` — check every service whose behaviour the change touches), and business rule doc(s).
@@ -138,7 +138,7 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
 
 ### `OUTPUT CONTRACT` for `proposal.md`
 Your generated `proposal.md` **MUST** conform strictly to `templates/proposal.md`:
-- **Required Header Metadata:** `* **Status:**`, `* **Shipped Date:**`, `* **Last checked against code:**` (with date + git commit SHA), `* **Branch:**`, `* **Bounded Context:**`, `* **Affects:**`.
+- **Required Header Metadata:** `* **Status:**`, `* **Epic / Ticket:**`, `* **Shipped Date:**`, `* **Last checked against code:**` (with date + git commit SHA), `* **Branch:**`, `* **Bounded Context:**`, `* **Affects:**`.
 - **Required Section Structure (Exact Order & Headings — Do Not Rename or Reorder):**
   - `## 1. Product Rationale`
     - `**As a:**` / `**I want to:**` / `**So that:**` (always 3 bullets, never a table)
@@ -167,6 +167,7 @@ Your generated `proposal.md` **MUST** conform strictly to `templates/proposal.md
   ```text
   working-on/active/<change>/
   ├── proposal.md                   roadmap: slices, decisions, blockers, ticket keys
+  ├── tickets.md                    (optional) PM/EM-ready Epic & BE/FE Stories from /create-tickets (project)
   ├── features/                     detailed specs (specified slices only)
   ├── drafts/                       planned text of living docs (+ README mapping draft → destination/slice)
   └── implementation-plan-sN.md     written when slice N starts (or implementation-plan.md for single-slice)
@@ -179,7 +180,7 @@ Your generated `proposal.md` **MUST** conform strictly to `templates/proposal.md
   - Do NOT resolve Open Questions in Section 10 on the user's behalf.
   - Do NOT proceed to `STEP_03` (Implementation Plan) or `STEP_04` (Code) in the same turn as `STEP_02`.
 - **PASS CONDITION (🛑 HARD GATE 1):**
-  `proposal.md` is written to disk, passes the **Gate 1 Validation Checklist** at the bottom of this skill, and you **STOP your turn** to ask the user to review `proposal.md` and resolve Section 10 Open Questions.
+  `proposal.md` is written to disk, passes the **Gate 1 Validation Checklist** at the bottom of this skill, and you **STOP your turn** to ask the user to review `proposal.md` and resolve Section 10 Open Questions. *(Optional: if the team tracks delivery in Jira/Linear, suggest running **`/create-tickets`** after approval to project the Epic and child BE/FE Stories and record their keys in Section 9 before `STEP_03`.)*
 
 ---
 

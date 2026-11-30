@@ -59,7 +59,9 @@ codex plugin add sdlc-skills@faparicior
 ```bash
 gemini skills install https://github.com/faparicior/sdlc-skills.git --path skills/discovery
 gemini skills install https://github.com/faparicior/sdlc-skills.git --path skills/specification
+gemini skills install https://github.com/faparicior/sdlc-skills.git --path skills/delivery
 gemini skills install https://github.com/faparicior/sdlc-skills.git --path skills/implementation
+gemini skills install https://github.com/faparicior/sdlc-skills.git --path skills/evolution
 gemini skills install https://github.com/faparicior/sdlc-skills.git --path skills/architecture
 gemini skills install https://github.com/faparicior/sdlc-skills.git --path skills/auditing
 gemini skills install https://github.com/faparicior/sdlc-skills.git --path skills/core
@@ -172,6 +174,7 @@ flowchart TD
 | **`/create-flow-documentation`** | Specification | Phase 2 (What): Black-box user journeys, Mermaid diagrams (sequence & flowchart), and Business Rules (`BR-XXX`). |
 | **`/create-entity-lifecycle`** | Specification | Phase 3 (How): State machines, entities, value objects, domain services, and Domain Invariants (`INV-XXX`). |
 | **`/create-features`** | Specification | Phase 3b (Slices): Vertical feature specs grounded in Flow + Domain Model with HTTP error contracts and TOCTOU analysis. |
+| **`/create-tickets`** | Delivery | Generates bounded, PM/EM-ready Epics, Intention briefs, and BE/FE or Vertical Stories (`tickets.md`) synced with `proposal.md` / `features/`. |
 | **`/create-module`** | Implementation | Scaffolds clean DDD bounded context packages with layer isolation. |
 | **`/implement-flow`** | Implementation | TDD/DDD delivery step-by-step with approval gates at each layer. |
 | **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full). |

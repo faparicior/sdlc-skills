@@ -6,6 +6,7 @@ Remove all HTML comments (<!-- ... -->) in the delivered document.
 -->
 
 * **Status:** 📋 Draft | 🔄 In Review | ✅ Approved | ⏸ Parked | 🔄 Partially Shipped (slice N/M) | 🚀 Implemented (Grace Period) | 🧹 Ready to Purge
+* **Epic / Ticket:** [PROJ-XXX or Pending]
 * **Shipped Date:** [YYYY-MM-DD or Pending]
 * **Last checked against code:** [YYYY-MM-DD @ commit `abc1234` — update every time the proposal is resumed]
 * **Branch:** `[git-branch-name]`

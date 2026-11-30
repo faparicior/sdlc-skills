@@ -169,7 +169,7 @@ For each feature slice, conduct a thorough technical analysis:
   1. Number of feature slices created and their scopes.
   2. Key requirements and HTTP error contracts.
   3. All entries in the Lack of Information Log (`D1`, `D2`...).
-* **Do NOT proceed to `/implement-flow` (Phase 4) until the user reviews and approves the feature specification.**
+* **Do NOT proceed to `/implement-flow` (Phase 4) until the user reviews and approves the feature specification.** *(Optional: if the team tracks delivery in Jira/Linear, suggest running **`/create-tickets`** to project these feature slices into a bounded Epic and BE/FE Stories before implementation.)*
 
 ---
 

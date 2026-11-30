@@ -1,5 +1,17 @@
 # sdlc-skills
 
+## 0.9.0
+
+### Minor Changes
+
+- Add `delivery` skill category with `/create-tickets` to bridge Spec-Driven SDLC workflows with issue trackers (Jira, Linear, GitHub Issues) for PM and EM visibility:
+
+  - **New skill [`skills/delivery/create-tickets`](skills/delivery/create-tickets/SKILL.md)** (Level 3 Execution Protocol) with three stakeholder-ready templates (`templates/intention.md`, `templates/epic.md`, `templates/story.md`).
+  - **Two operating modes:**
+    - `intake` (pre-spec): drafts or refines an existing PM ticket (via MCP/CLI or pasted text) directly in chat with 0 repository writes or git branch changes.
+    - `project` (post-spec): projects grounded `proposal.md` / `features/*.md` slices into a bounded Epic and child Stories in `working-on/active/[change]/tickets.md`, supporting both `be-fe` (linked Backend/Frontend tickets only when a slice touches both layers) and `vertical` split strategies, plus key sync back into `proposal.md` §9 and `domain-services/` Part A4.
+  - **Non-breaking integration hooks:** added optional `* **Epic / Ticket:**` header metadata and PM ticket intake support to `/modify-flow`, optional `/create-tickets` suggestion in `/create-features`, optional `ticketing` config block in `/setup-sdlc`, and registered `/create-tickets` in `/sdlc-guide`, `README.md`, and `.claude-plugin/plugin.json`.
+
 ## 0.8.0
 
 ### Minor Changes
