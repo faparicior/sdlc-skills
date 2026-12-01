@@ -142,7 +142,7 @@ Fill this section only if this flow touches more than one repository. Remove it 
 
 ---
 
-### Phase 5: E2E Validation & Definition of Done
+### Phase 5: E2E Validation & Quality Gates
 
 - [ ] **5.1 Execute E2E Suite**: Run flow E2E test (**MUST PASS**)
 - [ ] **5.2 Fast Architecture Verification**: Run architecture check from `AGENTS.md` (0 errors)
@@ -150,4 +150,13 @@ Fill this section only if this flow touches more than one repository. Remove it 
 - [ ] **5.4 Unit & Integration Test Suites**: Run all unit and integration tests (0 errors)
 - [ ] **5.5 Typecheck**: Run typecheck from `AGENTS.md` (0 errors)
 - [ ] **5.6 Linting & Formatting**: Run lint from `AGENTS.md` (0 errors)
-- [ ] **5.7 Mark Plan Complete**: Update status to `✅ Complete`
+
+---
+
+### Phase 6: Living Docs Sync, Traceability & Working-On Closure
+
+- [ ] **6.1 Reconcile Flow & Domain Docs**: Update affected `bounded-contexts/` flows, entities, value objects, and domain services (`⏳ Planned` $\rightarrow$ `✅ Built` in present tense; align method/event/repository signatures with real code; merge and delete consumed `drafts/` and remove shipped `Part A4` rows if from `/modify-flow`)
+- [ ] **6.2 Close Rule & Invariant Traceability**: Populate `Enforced by` across all real layers (`✅ Verified`) and `Verified by` with real `grep`-verified test titles in every touched `BR-XXX` and `INV-XXX`; confirm bidirectional `Traces up to` $\leftrightarrow$ `Enforces` links
+- [ ] **6.3 Promote Design Decisions & Upstream Status**: Copy any approved `🧠 Agent Design Decisions` affecting behaviour/contracts into living docs; update living upstream docs (Bucket A) if status changed (leave frozen historical snapshots untouched)
+- [ ] **6.4 Mechanical Checks & Mini Claim-Sweep**: Verify 0 broken relative links (`check-links.sh` or equivalent), 0 one-way traceability edges (`check-reciprocity.sh` or `grep`), and grep `<docs-root>` for any wording/status that changed during TDD
+- [ ] **6.5 Close Working-On Lifecycle**: Mark `features/feature-NN-*.md` as `✅ Implemented`, update `proposal.md` Section 9 if present, mark this plan `✅ Complete`, and move `working-on/active/[change]/` $\rightarrow$ `working-on/grace-period/` if this was the final slice

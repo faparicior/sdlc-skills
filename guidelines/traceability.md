@@ -102,9 +102,11 @@ only way an edge is expressed, because deleting a comment would silently erase a
 
 **Creating an invariant or domain model** (`/create-entity-lifecycle` — Phase 3): `INV-*` are formally created here inside their owning Aggregate Root (`business-rules-vs-invariants.md`). Fill `Traces up to`, `Enforced by` and `Verified by` (`⏳ Planned` if Greenfield, `✅ Verified` if read in code), AND close the reciprocal links in the parent Flow's `## 🔗 Linked Documentation` (`Enforced Invariants` + `Linked Domain Models & ADRs`) without rewriting the flow body. Update existing `BR-*` `Enforced by` tables with the modeled entity/service.
 
+**Implementing a flow or slice** (`/implement-flow` — Phase 4, Step 4): once code and tests pass, reconcile every touched living doc against shipped code before closing the PR. Promote `⏳ Planned` rows in Flows, Entities, VOs, Domain Services, `BR-*`, and `INV-*` to `✅ Built` / `✅ Verified` (present tense), fill `Enforced by` across all real layers, populate `Verified by` with exact `grep`-verified test titles, promote approved design decisions out of `working-on/`, and verify bidirectional links + relative links with 0 half-edges before moving the final slice to `working-on/grace-period/`.
+
 **Modifying a rule** (`/modify-flow`): open the rule doc **first** and read its Traceability section
 — that is your blast radius. Every row is a candidate for the proposal's impact tables, and every
-`Verified by` test is a test you may have to rewrite. Ship only when both ends are updated.
+`Verified by` test is a test you may have to rewrite. Ship only when both ends are updated and a mini claim-sweep confirms no stale copy survives in other living docs.
 
 **Auditing** (`/audit-docs`): three mechanical checks, all of them drift you can see without running
 anything:
@@ -177,4 +179,4 @@ byte-identical):
 - `flow-documentation-structure.md` — the shape of a flow document
 - Templates that emit the sections defined here — each skill bundles its own copies under `templates/`
 - Where the convention is applied: `create-entity-lifecycle` Step 5 and Step 6.3, `create-flow-documentation`
-  Step 6, `modify-flow` Step 1.9–1.10 and Step 5.4, `audit-docs` Traceability check table
+  Step 6, `implement-flow` Step 4 (Phase 6), `modify-flow` Step 1.8–1.9 and Step 5.5–5.6, `audit-docs` Traceability check table

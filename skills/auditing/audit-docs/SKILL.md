@@ -216,12 +216,16 @@ Same checks as BRs, plus:
 
 ### Journeys, Personas and Inception Docs
 
+> **Living Upstream Docs (Bucket A) vs Frozen Historical Records (Bucket B):** Align with `/modify-flow` `STEP_01.4`.
+> - **Bucket A — Living upstream docs** (e.g. present-tense user journey tables, capability indexes, active persona descriptions): audit strictly against code and flag mismatches as `⚠️ Stale`.
+> - **Bucket B — Frozen historical records** (e.g. dated workshop outputs, original inception brainstorming, historical MVP canvas snapshots scoping an initial release): **do NOT demand rewrites** just because the product evolved later. Mark superseded claims as **`🧊 Historical Snapshot`** (read-only) — flag `⚠️ Stale` **only** if a derived living doc still points to it as current truth without a dated `History & Evolution` note, or if its links are broken.
+
 | Check | What to look for |
 |-------|-----------------|
-| Status line | "PLANNED", "not yet implemented", "(planned)" against the code and against the flow and rule docs that say the capability shipped |
-| Behaviour claims | Lines such as "Gap: Carlos waits for the next cron" or "mandates are never delivered" are claims about the system: trace them in the code like a flow step |
-| Cross-doc agreement | The same capability in journeys, sequencing, MVP canvas, brainstorming and the flow doc agrees on shipped vs pending, and on who it is for (internal users vs the agency) |
-| Links | Every relative link resolves (`check-links.sh`), including links to personas and comparison pages |
+| Status line *(Bucket A)* | "PLANNED", "not yet implemented", "(planned)" in living upstream docs against the code and against the flow and rule docs that say the capability shipped |
+| Behaviour claims *(Bucket A)* | Lines such as "Gap: Carlos waits for the next cron" or "mandates are never delivered" in living journeys are claims about the system: trace them in the code like a flow step |
+| Cross-doc agreement *(Bucket A vs B)* | Living upstream docs (Bucket A) must agree with flows and rules on shipped vs pending, and on who it is for. Dated workshop/brainstorming snapshots (Bucket B) are classified `🧊 Historical Snapshot` unless cited as current truth without a `History & Evolution` forward-link |
+| Links *(Bucket A & B)* | Every relative link resolves (`check-links.sh`), including links to personas and comparison pages |
 
 ### Proposals, Plans and Feature Specs (`working-on`)
 
@@ -286,7 +290,7 @@ The per-type tables check references. These check **sentences**, which is where 
 | **Claim verification (no sampling)** | Run `claim-inventory.sh`. Every line it prints is a checkable claim (HTTP status, lifecycle status, timing, absolute wording, endpoint, event, schema name, flag/config). Verify each against the code, using [references/claim-kinds.md](references/claim-kinds.md), and cite file:line. The inventory is large: split it by folder across sub-agents, never trim it | ⚠️ Stale per wrong claim |
 | **Negative and absolute claims** | For "never", "permanently", "silently", "no events", "nothing is …": trace the whole path, including what runs after the branch and any fallback or recovery route | ⚠️ Stale (usually the doc is too absolute) |
 | **Status lines** | For every "Status: Planned / Draft / pending merge / (planned) / not yet implemented", check the code, the parent proposal's status and ship date, and the sibling docs of the same change | ⚠️ Stale — status frozen at write time |
-| **Doc-against-doc consistency** | Find the same capability described in more than one place (journeys, sequencing, MVP canvas, flows, rules, UI specs vs API references) and any single doc that contradicts itself (a rule's context vs its own time-window section). Compare value by value. **Slicing trap:** a doc that marks a capability shipped or pending (journey, sequencing, MVP canvas, brainstorming) can only be checked by opening the flow, rule or proposal doc for that capability, which is usually outside the slice. For every such claim, name the counterpart doc and read it | ⚠️ Stale — report both locations |
+| **Doc-against-doc consistency** | Find the same capability described in more than one **living** place (living journeys, sequencing indexes, flows, rules, UI specs vs API references) and any single doc that contradicts itself (a rule's context vs its own time-window section). Compare value by value. Skip demanding rewrites on dated Bucket B frozen historical snapshots (classify as `🧊 Historical Snapshot` unless cited as current truth without a `History & Evolution` note). **Slicing trap:** a doc that marks a capability shipped or pending (journey, sequencing, capability index) can only be checked by opening the flow, rule or proposal doc for that capability, which is usually outside the slice. For every such claim, name the counterpart doc and read it | ⚠️ Stale — report both locations (or 🧊 Historical Snapshot for Bucket B) |
 | **Links** | `check-links.sh` over the whole docs root. State in the report which folders were scanned | ❌ Missing for a dead target |
 | **Diagrams** | `check-mermaid.mjs` over every file with a diagram. Also check each diagram agrees with its walkthrough table (step order, names) | ⚠️ Stale |
 | **Claim sweep** | For each wrong claim, run `claim-sweep.sh` with its exact wording and two or three paraphrases. List every hit and judge it: some docs describe a different mechanism and are right (one index is built by a cron while another is written directly) | ⚠️ Stale for each remaining wrong hit |
@@ -327,9 +331,10 @@ audits skipped.
 | Verdict | Meaning |
 |---------|---------|
 | ✅ Confirmed | Doc matches code exactly — no action needed |
-| ⚠️ Stale | Doc describes something that exists but is inaccurate (wrong value, renamed path, missing step, extra step) |
+| ⚠️ Stale | Living doc describes something that exists but is inaccurate (wrong value, renamed path, missing step, extra step, frozen `⏳ Planned` status on shipped code) |
 | ❌ Missing | Doc references something that does not exist in the code at all |
 | ➕ Undocumented | Code has behaviour (state, transition, rule, event) with no corresponding doc entry |
+| 🧊 Historical Snapshot | Frozen Bucket B artifact (dated brainstorming/workshop/original MVP canvas) describing a past decision — read-only, no rewrite needed unless broken links exist or a derived living doc lacks a `History & Evolution` note |
 
 When you cannot confidently verify a claim (complex logic, ambiguous mapping), mark it
 ⚠️ with a note "needs manual review" rather than ❌ — avoid false positives.

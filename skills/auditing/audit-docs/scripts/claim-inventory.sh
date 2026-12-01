@@ -41,7 +41,7 @@ scan() { # scan <kind> <ERE> [-i]  (case-insensitive when a third argument is gi
 }
 
 scan http-status '(\b(200 OK|201 Created|202 Accepted|204 No Content|400 Bad Request|401 Unauthorized|403 Forbidden|404 Not Found|409 Conflict|410 Gone|500 Internal|502|503 Service Unavailable)\b|(returns?|responds?|rejected with|status) `?(200|201|202|204|400|401|403|404|409|410|500|503)\b)' -i
-scan lifecycle  '(status:?\*{0,2}.*(planned|draft|proposed|pending|not started|in progress|implemented locally|partially|parked|shipped|complete|done))|not yet (implemented|built)|to be (built|implemented)|pending (merge|release|deploy)|\(planned\)|planned —' -i
+scan lifecycle  '(status:?\*{0,2}.*(planned|draft|proposed|pending|not started|in progress|implemented locally|partially|parked|shipped|complete|done))|not yet (implemented|built)|to be (built|implemented)|pending (merge|release|deploy)|\(planned\)|planned —|⏳ ?planned|⚠️ ?unverified' -i
 scan timing     '(next cron|until the next|after the next|nightly|every [0-9]+ (min|hour|day)|`[0-9*/,-]+ [0-9*/,-]+ [0-9*/,-]+ [0-9*/,?-]+ [0-9*/,-]+ ?[0-9*/,?-]*`)' -i
 scan absolute   '(\bpermanently\b|\bsilently\b|\bnever\b|\balways\b|no [a-z]* ?events?\b|no (email|delivery|record)s?\b|nothing is (sent|published|saved))' -i
 scan metric     '(\bmetrics?\b|\bcounters?\b|\balerts?\b|\bdashboards?\b|\bmonitor(ing|ed)?\b|observab(le|ility))' -i

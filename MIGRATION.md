@@ -7,6 +7,35 @@ This guide explains how to upgrade existing repositories using `sdlc-skills` whe
 
 ---
 
+## Migrating from `v0.9.1` to `v0.10.0` *(Optional)*
+
+### What Changed
+
+This release closes the post-implementation documentation drift gaps between `/implement-flow`, `/modify-flow`, and `/audit-docs`:
+
+* **`/implement-flow` (Phase 4):** Added mandatory **`Step 4: Sync Living Docs & Traceability`** and **`Step 5: Close Working-On Lifecycle`** (plus **`Phase 6`** in `templates/flow-development-plan.md` and matching `<self_validation_gate>` evidence). Greenfield and `/modify-flow` implementations now reconcile `bounded-contexts/` flows, entities, VOs, domain services, `BR-*`, and `INV-*` (`⏳ Planned` → `✅ Built` / `✅ Verified`), populate `Enforced by` across all layers and `Verified by` with real test titles, promote approved `🧠 Agent Design Decisions`, run link/reciprocity checks, and transition `working-on/active/[change]/` → `grace-period/` on the final slice.
+* **`/modify-flow` (`STEP_05`):** Added an explicit **Mini Claim Sweep & Mechanical Checks** step (sweeping changed values/statuses/behaviours across living docs and checking relative links + reciprocity) and synced `templates/implementation-plan.md` Section 4 with a Post-Update Verification Checklist.
+* **`/audit-docs`:** Aligned with `/modify-flow` `STEP_01.4` by distinguishing **Bucket A (Living Upstream Docs)** from **Bucket B (`🧊 Historical Snapshot` — frozen dated workshops/brainstorming/original MVP canvas)** so historical records are no longer flagged as perpetual `⚠️ Stale` drift.
+* **`guidelines/traceability.md`:** Documented Phase 4 (`/implement-flow`) traceability closure.
+
+This release is **100% backward-compatible** — existing living docs require no mandatory schema changes.
+
+### Optional Cleanup Prompt (Reconciling Already-Implemented Flows Left in `⏳ Planned`)
+
+If you already implemented flows under `v0.9.x` and `/audit-docs` reports `⏳ Planned` statuses, empty `Verified by` tables, or shipped folders still sitting in `working-on/active/`, paste this prompt into your agent:
+
+```markdown
+We upgraded `sdlc-skills` to v0.10.0 (`implement-flow` now closes living docs, traceability, and `working-on/` lifecycle in Step 4 & Step 5).
+
+Reconcile the already-shipped flow `<bounded-context>/<flow-or-change-name>` against real code without losing any documented rules:
+
+1. **Inspect (no edits yet):** Read the shipped source files, tests, `docs/product/bounded-contexts/<ctx>/{flows,entities,value-objects,domain-services,business-rules,invariants}/`, and any `docs/product/working-on/active/<change>/` folder. List every `⏳ Planned` row that is now built in code, every missing `Enforced by` / `Verified by` entry, any `🧠 Agent Design Decisions` that should be promoted to living docs, and whether `working-on/active/<change>/` has remaining unshipped slices. **STOP and wait for my approval.**
+2. **Sync Living Docs:** After I approve, execute `implement-flow` Step 4 & Step 5: flip implemented rows to `✅ Built` / `✅ Verified` (present tense), fill `Enforced by` across all real layers and `Verified by` with `grep`-verified test titles, promote approved design decisions, and move `working-on/active/<change>/` to `working-on/grace-period/` if all slices are shipped.
+3. **Verify:** Run `audit-docs/scripts/check-links.sh` and `audit-docs/scripts/check-reciprocity.sh` and confirm 0 broken links and 0 one-way traceability edges.
+```
+
+---
+
 ## Migrating from `v0.6.0` to `v0.6.1` *(Optional)*
 
 ### What Changed

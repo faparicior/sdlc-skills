@@ -264,10 +264,13 @@ Execute once `STEP_04` is complete and verified for the active slice.
      - Leave frozen historical brainstorming/scoping artifacts untouched.
   5. **Close every traceability edge at both ends ([../guidelines/traceability.md](../guidelines/traceability.md)):**
      - For every link added or removed (rule $\leftrightarrow$ entity, flow, feature, journey, test), write both sides in the same commit and grep the rule ID across the docs tree to verify bidirectional links.
-     - Keep each rule doc's `Enforced by` table complete across layers (contract, application, domain, database, UI) with honest status (`✅ Verified` or `⚠️ Unverified`, never an unearned `✅`).
-  6. Update the root flow/documentation index if any summary/status row changed.
-  7. Mark the slice `✅ Shipped` in `proposal.md` Section 9 (with date and PR/ticket), update `proposal.md` Status (`🔄 Partially Shipped (slice N/M)` if slices remain), and mark Section 4 of the implementation plan complete.
-- **PASS CONDITION:** All living docs for the shipped slice match the code, all bidirectional traceability links are verified via grep, and no unshipped slice behaviour leaks into living docs.
+     - Keep each rule doc's `Enforced by` table complete across layers (contract, application, domain, database, UI) with honest status (`✅ Verified` or `⚠️ Unverified`, never an unearned `✅`) and populate `Verified by` with exact, `grep`-verified test titles.
+  6. **Run Mini Claim Sweep & Mechanical Checks:**
+     - For every concrete claim changed in Section 3 (`Today` $\rightarrow$ `After This Change` — HTTP status codes, limits/caps, timing/cron vs immediate, removed flags or fields), `grep` `<docs root>` (or run `audit-docs/scripts/claim-sweep.sh` if available) to catch and update stale copies in other living docs (skipping Bucket B frozen historical snapshots).
+     - Run relative link and reciprocity checks (`audit-docs/scripts/check-links.sh <docs root>` and `audit-docs/scripts/check-reciprocity.sh <docs root>` if available, or manual `test -e` / `grep` on edited docs) and confirm 0 broken links and 0 one-way edges.
+  7. Update the root flow/documentation index if any summary/status row changed.
+  8. Synchronize `working-on/` statuses: mark implemented `features/feature-NN-*.md` as `✅ Implemented`, mark the slice `✅ Shipped` in `proposal.md` Section 9 (with date and PR/ticket), update `proposal.md` Status (`🔄 Partially Shipped (slice N/M)` if slices remain), and mark Section 4 of the implementation plan complete.
+- **PASS CONDITION:** All living docs for the shipped slice match the code, all bidirectional traceability links, relative links, and changed-claim sweeps are verified with 0 stale living hits, and no unshipped slice behaviour leaks into living docs.
 
 ---
 
@@ -318,6 +321,7 @@ Before producing your final response at ANY turn, verify every applicable item b
 ### Gate 3 Validation (Post-Implementation & Living Docs Phase)
 - [ ] **Verification Suite Evidence:** Exact test, arch, and lint commands executed and exit codes (`0`): `<commands>`
 - [ ] **Living Docs & Traceability Evidence:** List the exact `bounded-contexts/` files (`8.1` derived + `8.2` upstream) updated in place and verified via `grep`: `<paths>`
+- [ ] **Claim Sweep & Mechanical Checks Evidence:** List every changed claim swept across `<docs root>` (`0 remaining stale living hits`) and relative-link / reciprocity check results (`0 broken / 0 half-edges`): `<sweeps & checks>`
 </self_validation_gate>
 
 ---

@@ -1,5 +1,16 @@
 # sdlc-skills
 
+## 0.10.0
+
+### Minor Changes
+
+- Close post-implementation living-docs drift gaps across the SDLC cycle:
+
+  - **`implement-flow`**: Added mandatory `Step 4: Sync Living Docs & Traceability`, `Step 5: Close Working-On Lifecycle`, `Phase 6` in `templates/flow-development-plan.md`, and corresponding `<self_validation_gate>` evidence so greenfield and `/modify-flow` implementations reconcile `⏳ Planned` statuses, `Enforced by` / `Verified by`, design decisions, link/reciprocity checks, and `working-on/active/` → `grace-period/` transitions before finishing.
+  - **`modify-flow`**: Added Mini Claim Sweep & Mechanical Checks (links, reciprocity, changed-claim grep) to `STEP_05`, `Gate 3 Validation`, and `templates/implementation-plan.md` Section 4.
+  - **`audit-docs`**: Aligned upstream auditing with `modify-flow` Bucket A (living upstream docs) vs Bucket B (`🧊 Historical Snapshot` frozen dated workshops/brainstorming) to eliminate false-positive drift on historical artifacts, and extended `scripts/claim-inventory.sh` `lifecycle` scanning to catch `⏳ Planned` and `⚠️ Unverified` table cells.
+  - **`guidelines/traceability.md` & `MIGRATION.md`**: Documented Phase 4 (`/implement-flow`) traceability closure and added a lossless `v0.9.1` → `v0.10.0` reconciliation prompt.
+
 ## 0.9.1
 
 ### Patch Changes

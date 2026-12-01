@@ -105,6 +105,13 @@ Remove all HTML comments (<!-- ... -->) in the delivered document.
 | `[flow-doc]` | [Same] | 📋 |
 | `[flow/documentation index, if one exists]` | Manual edit if the flow's summary/status needs updating | 📋 |
 
+### Post-Update Verification Checklist
+
+- [ ] Bidirectional traceability edges (`Traces up to` $\leftrightarrow$ `Enforces`) and `Enforced by` / `Verified by` test titles verified via `grep` (`0 half-edges`)
+- [ ] Mini claim-sweep executed across `<docs root>` for every changed value/status/behaviour in `proposal.md` Section 3 (`0 stale living hits`)
+- [ ] Relative links verified (`check-links.sh` or equivalent — `0 broken links`)
+- [ ] Sibling statuses synced (`features/*.md` $\rightarrow$ `✅ Implemented`, `proposal.md` Section 9 $\rightarrow$ `✅ Shipped`, plan $\rightarrow$ `✅ Complete`)
+
 ---
 
 ## 5. Rollout Notes
