@@ -53,6 +53,7 @@ What is your immediate goal?
 │   ├── Draft bounded Epic / BE-FE Stories (PM & EM)  ──> /create-tickets
 │   ├── Modify existing behaviour (Light/Std/Full)    ──> /modify-flow
 │   ├── Decommission / retire feature, flow, persona  ──> /decommission
+│   ├── Defer / reclassify / close risk or cleanup    ──> /defer-item
 │   └── Brownfield/Legacy code needs specs extracted   ──> /reverse-engineer-domain
 │
 ├── 🏛️ E. I need to make or evolve an architectural decision

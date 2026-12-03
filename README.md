@@ -181,6 +181,7 @@ flowchart TD
 | **`/implement-flow`** | Implementation | TDD/DDD delivery step-by-step with approval gates at each layer. |
 | **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full). |
 | **`/decommission`** | Evolution | Safely retires deprecated features, flows, modules, personas, or products (top-down blast radius, outside-in deletion in 2 checkpoints with per-layer commits, leftover grep, and bottom-up doc closure back to Inception). |
+| **`/defer-item`** | Evolution | Captures, classifies, reclassifies, or resolves deferred items cleanly under `docs/deferred/` (`accepted-risks`, `product-decisions`, `investigations`, `scheduled-cleanups`) with zero resolved zombies and synced `README.md`. |
 | **`/reverse-engineer-domain`** | Evolution | Extracts business rules and invariants from brownfield/legacy code. |
 | **`/architecture-workshop`** | Architecture | Facilitates an interactive tech stack & architecture kickoff debate (drivers, pillars, trade-offs, AX) and generates foundational Structural ADRs. |
 | **`/adr-create`** | Architecture | Records new Architectural Decision Records with AI friction analysis. |

@@ -37,7 +37,8 @@ STEP_05: Checkpoint B (Docs) -> grep / edit_file / mv (active -> grace-period)  
    - **Leftover grep checklist** in Checkpoint B.
 4. TEMPLATE LOCK: Reconstructing template headers or tables from memory is strictly forbidden. You MUST call `read_file` on `templates/decommission-proposal.md` before `STEP_02` (unless adopting an existing approved `proposal.md`) and `read_file` on `templates/decommission-plan.md` before `STEP_03`.
 5. LIVING DOCS DESCRIBE SHIPPED CODE ONLY: Never edit `docs/product/bounded-contexts/` or `docs/inception/` before Checkpoint A (`STEP_04`) is green. Update living docs strictly bottom-up in Checkpoint B (`STEP_05`), and NEVER rewrite frozen historical Inception artifacts (`4-empathy-map.md`, `6-brainstorming.md`, `8-mvp-canvas.md`).
-6. ESCAPE HATCH: If the situation does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
+6. DEFERRED ITEMS LOCK: When decommissioning closes a `scheduled-cleanups/` item, delete its file and remove its row from `deferred/README.md` in Checkpoint B (zero `✅ Resolved` zombies). If post-deploy follow-ups remain (e.g. deferred DB table drop after a retention window), record them using `../guidelines/templates/deferred/scheduled-cleanup.md` via `read_file` (or `/defer-item`).
+7. ESCAPE HATCH: If the situation does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
 </execution_invariants>
 
 <output_contract>

@@ -7,6 +7,44 @@ This guide explains how to upgrade existing repositories using `sdlc-skills` whe
 
 ---
 
+## Migrating from `v0.11.0` to `v0.12.0` *(Optional)*
+
+### What Changed
+
+This release introduces a structured taxonomy and dedicated Level 3 skill for deferred engineering and product items so flat `deferred-decisions/` folders do not turn into a mixed junk drawer:
+
+* **Canonical Taxonomy & 4 Templates (`guidelines/deferred-items.md` + `guidelines/templates/deferred/`):** Organizes deferred items into 4 lifecycle-driven buckets under `<docsRoot>/deferred/` plus a synced `README.md` index:
+  * `accepted-risks/` (`accepted-risk.md` — `Revisit Trigger`, `Current Guard / Mitigation`, `Fix Shape`)
+  * `product-decisions/` (`product-decision.md` — `Decision Owner`, `Blocking Milestone / Gate`, `Options & Trade-offs`)
+  * `investigations/` (`investigation.md` — `Observed Evidence`, `Working Hypothesis`, `Next Diagnostic Step`)
+  * `scheduled-cleanups/` (`scheduled-cleanup.md` — `Type`, `Trigger / Sunset Date`, `Execution / Removal Checklist`, feeding directly into `/decommission` for code removals)
+* **New Skill — `/defer-item` (`skills/evolution/defer-item/`):** Level 3 XML skill with `create`, `update`/`reclassify`, and `resolve` modes, enforcing `TEMPLATE LOCK`, `Last verified` (`HEAD` SHA), synced `deferred/README.md`, and **zero `✅ Resolved` zombies** (delete on resolution; promote permanent architectural choices to `docs/adr/`).
+* **Hardened XML Control Planes:** Added `DEFERRED ITEMS LOCK` / `DEFERRED ITEMS HYGIENE CHECK` inside `<execution_invariants>` / `<output_contract>` across `/modify-flow`, `/implement-flow`, `/decommission`, `/audit-docs`, and `/setup-sdlc`.
+
+This release is **100% backward-compatible** — existing `deferred-decisions/` folders continue to be audited by `/audit-docs`.
+
+### Optional Migration Prompt (Reorganizing a Flat `deferred-decisions/` Folder into `deferred/`)
+
+If your repository already has a flat `deferred-decisions/` folder with mixed risks, product questions, investigations, cleanups, or already-resolved items, paste this prompt into your agent:
+
+```markdown
+We upgraded `sdlc-skills` to v0.12.0 (`guidelines/deferred-items.md` + `/defer-item` organize deferred items into `deferred/{accepted-risks,product-decisions,investigations,scheduled-cleanups}/` + `deferred/README.md`, and delete `✅ Resolved` zombies).
+
+Reorganize `<docsRoot>/deferred-decisions/` into `<docsRoot>/deferred/` **without losing any evidence, context, or links**:
+
+1. **Read contracts & audit (no edits yet):** Read `guidelines/deferred-items.md` and the 5 templates under `guidelines/templates/deferred/`. Inspect every file in `<docsRoot>/deferred-decisions/` against current `HEAD` (`git rev-parse --short HEAD`). Present a classification table mapping every file to:
+   - `DELETE (already resolved)` — any `✅ Resolved` / fixed-in-code item,
+   - `accepted-risks/` — known technical trade-offs accepted until a measurable `Revisit Trigger`,
+   - `product-decisions/` — business/product/contract questions waiting on an owner before a gate,
+   - `investigations/` — unconfirmed anomalies/hypotheses/runtime configs needing a diagnostic step,
+   - `scheduled-cleanups/` — concrete deferred cleanups (rollout code, dead code, tests, metrics, docs) with a trigger/sunset date.
+   **STOP and wait for my approval.**
+2. **Migrate losslessly:** After I approve, create `<docsRoot>/deferred/{accepted-risks,product-decisions,investigations,scheduled-cleanups}/`, move and normalize each surviving file to its matching template (preserving all evidence, ticket links, and `Affects`, updating `Last verified` to current `HEAD`), delete confirmed resolved zombies, generate `<docsRoot>/deferred/README.md` from the index template, and update any relative links in other docs pointing to the old `deferred-decisions/` paths (`grep -rn "deferred-decisions/" <docsRoot>`).
+3. **Verify:** Run `audit-docs/scripts/check-links.sh <docsRoot>` and confirm `0 broken links` and 100% parity between `deferred/README.md` and files on disk.
+```
+
+---
+
 ## Migrating from `v0.10.0` to `v0.11.0` *(Optional)*
 
 ### What Changed

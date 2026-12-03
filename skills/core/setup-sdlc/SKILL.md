@@ -25,7 +25,7 @@ Step 3-5: Initialize  -> write_file / mkdir / cp guidelines                   ->
 
 <output_contract>
 - TARGET_CONFIG: `.sdlc/config.json` conforming to `schemas/sdlc-config.schema.json`
-- TARGET_DIRECTORIES: `docs/inception/`, `docs/user-story-mapping/`, `docs/product/bounded-contexts/`, `docs/product/guidelines/`, `docs/product/working-on/active/`, `docs/product/working-on/grace-period/`, `docs/adr/` (or user-configured equivalents)
+- TARGET_DIRECTORIES: `docs/inception/`, `docs/user-story-mapping/`, `docs/product/bounded-contexts/`, `docs/product/guidelines/`, `docs/product/working-on/active/`, `docs/product/working-on/grace-period/`, `docs/adr/`, plus optional `docs/deferred/{accepted-risks,product-decisions,investigations,scheduled-cleanups}/` + `docs/deferred/README.md` (seeded from `../guidelines/templates/deferred/README.md` via `read_file`)
 - ESCAPE_HATCH: If any target directory already exists with files, preserve existing files untouched and report them in the summary.
 </output_contract>
 
@@ -77,6 +77,7 @@ Configure your repository to use the full Spec-Driven, DDD & TDD Software Develo
      - `docs/product/working-on/active/`
      - `docs/product/working-on/grace-period/`
      - `docs/adr/`
+     - *(Optional, recommended for active teams)* `docs/deferred/{accepted-risks,product-decisions,investigations,scheduled-cleanups}/` + `docs/deferred/README.md` (seeded from `../guidelines/templates/deferred/README.md`; taxonomy in `../guidelines/deferred-items.md`)
    - Copy canonical guidelines from this skill package into `docs/product/guidelines/`:
      - `business-rules-vs-invariants.md`
      - `flow-documentation-structure.md`

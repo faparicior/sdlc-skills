@@ -29,7 +29,8 @@ Step 3: Report        -> Completeness Gate verification                       ->
 2. READ-ONLY INVARIANT: You are strictly forbidden from modifying any documentation or source file during an audit. This skill produces a drift report only.
 3. NO SAMPLING INVARIANT: Verify every docs folder in scope and every checkable claim in the inventory (or delegate slices via Plan mode / sub-agents). Never sample or silently skip folders.
 4. CODE IS TRUTH: Open and read the actual source file and line before confirming (`✅`) or flagging (`⚠️` / `❌`) any claim.
-5. ESCAPE HATCH: If the repository's documentation layout does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
+5. DEFERRED ITEMS HYGIENE CHECK: When auditing `deferred/` (or legacy `deferred-decisions/`), enforce `../guidelines/deferred-items.md` — explicitly flag resolved zombie files (`✅ Resolved` still on disk), expired `Sunset Date` / triggered `scheduled-cleanups/`, active blocking milestones in `product-decisions/`, stale premises, and `deferred/README.md` index drift.
+6. ESCAPE HATCH: If the repository's documentation layout does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
 </execution_invariants>
 
 <output_contract>
@@ -243,12 +244,17 @@ Same checks as BRs, plus:
 | Behaviour claims | Every statement about defaults, nullable fields, optional parameters or feature flags is verified against the code **and the latest migrations** |
 | Age | Note the doc date against the migrations and commits that touched what it describes |
 
-### Deferred Decisions and Reminders
+### Deferred Items (`deferred/` or legacy `deferred-decisions/`)
+
+*(Taxonomy & templates: [../guidelines/deferred-items.md](../guidelines/deferred-items.md) — `accepted-risks/`, `product-decisions/`, `investigations/`, `scheduled-cleanups/`.)*
 
 | Check | What to look for |
 |-------|-----------------|
-| Embedded code | Code samples or routing descriptions still match the current code |
-| Premise | The reason the decision was deferred is still true ("always empty", "silently skipped", "only one caller") |
+| Embedded code | Code samples, file paths, or routing descriptions still match the current code |
+| Premise | The reason the item was deferred is still true ("always empty", "silently skipped", "only one caller", entry point still exists) |
+| Resolved zombies | Flag any file marked `✅ Resolved` / `Done` / already fixed in code — per `deferred-items.md`, resolved files must be deleted (`rm`), not kept as zombies |
+| Expired sunset / trigger | Flag `scheduled-cleanups/` whose `Sunset Date` has passed (or trigger event already occurred) and `product-decisions/` whose `Blocking Milestone / Gate` is now active |
+| Index & category sync | If `deferred/README.md` exists, verify every file on disk has a row and no orphan rows remain; flag misclassified items (e.g. unconfirmed hypotheses sitting in `accepted-risks/`) |
 
 ### Reference and UI-Spec Docs (field references, API contracts, form specs)
 

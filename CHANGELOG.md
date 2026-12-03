@@ -1,5 +1,16 @@
 # sdlc-skills
 
+## 0.12.0
+
+### Minor Changes
+
+- Add `/defer-item` skill and canonical deferred-items taxonomy (`guidelines/deferred-items.md` + `guidelines/templates/deferred/`) with hardened XML invariants across the SDLC pack:
+
+  - **New skill [`skills/evolution/defer-item`](skills/evolution/defer-item/SKILL.md)** (Level 3 Execution Protocol) with `create`, `update`/`reclassify`, and `resolve` modes enforcing template lock, `Last verified` (`HEAD` SHA), index sync, and zero `✅ Resolved` zombies.
+  - **Canonical taxonomy & 5 templates (`guidelines/deferred-items.md` + `guidelines/templates/deferred/`):** `accepted-risks/` (`accepted-risk.md`), `product-decisions/` (`product-decision.md`), `investigations/` (`investigation.md`), `scheduled-cleanups/` (`scheduled-cleanup.md`), and master index (`README.md`).
+  - **Hardened XML control planes:** added `DEFERRED ITEMS LOCK` / `DEFERRED ITEMS HYGIENE CHECK` in `<execution_invariants>` / `<output_contract>` across `/modify-flow`, `/implement-flow`, `/decommission`, `/audit-docs`, and `/setup-sdlc`.
+  - **Registration & migration:** registered `/defer-item` in `/sdlc-guide`, `.claude-plugin/plugin.json`, and `README.md`, and added a lossless `v0.11.0` → `v0.12.0` migration prompt to `MIGRATION.md`.
+
 ## 0.11.0
 
 ### Minor Changes
