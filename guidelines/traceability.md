@@ -1,7 +1,7 @@
 # Traceability: Linking Rules to Flows, Entities and Code
 
 > **This file is the single source of the convention.** It lives in the skills pack, shared by
-> `create-entity-lifecycle`, `create-flow-documentation`, `modify-flow` and `audit-docs` via
+> `create-entity-lifecycle`, `create-flow-documentation`, `modify-flow`, `decommission` and `audit-docs` via
 > `../guidelines/traceability.md`. Product docs must not link to it: they carry the sections it
 > defines, not a pointer to this file. The convention is language- and framework-agnostic; paths
 > and names in the examples are placeholders (`<source-root>`, `<test-root>`, `<docs-root>`, `Item`).
@@ -108,6 +108,8 @@ only way an edge is expressed, because deleting a comment would silently erase a
 — that is your blast radius. Every row is a candidate for the proposal's impact tables, and every
 `Verified by` test is a test you may have to rewrite. Ship only when both ends are updated and a mini claim-sweep confirms no stale copy survives in other living docs.
 
+**Retiring or superseding a rule** (`/decommission` or `/modify-flow` when a change removes/supersedes a rule): living docs under `bounded-contexts/` describe **currently shipped production code only**. If a `BR-*`, `INV-*`, `flow-*`, or entity doc has **zero unique live code enforcing it** (either removed outright or fully absorbed/superseded by other active rules), **delete the file** (`rm`) and remove every reciprocal link pointing to it (`0 broken links / 0 half-edges`). Do **not** leave a "Deprecated / Superseded" zombie file in `bounded-contexts/` — history already lives in git, the archived `proposal.md`, and ADRs (which are an append-only decision log and *do* keep `Deprecated`/`Superseded` status). **Never reuse a retired ID**; optionally add a single 1-line tombstone row in a `Retired IDs` table at the bottom of the folder's `README.md` index (e.g. `| BR-014 | 2026-11-26 | Superseded by BR-003, BR-017 (#1613) |`).
+
 **Auditing** (`/audit-docs`): three mechanical checks, all of them drift you can see without running
 anything:
 
@@ -167,6 +169,7 @@ else to maintain.
 | Say "enforced in the domain layer" | Name the file and the guard method |
 | Mark a legacy guess ✅ Verified | Mark it ⚠️ Unverified and audit it |
 | Add a new ID for a modified rule | Keep the ID, add a dated `History & Evolution` entry |
+| Keep a "Deprecated / Superseded" zombie `BR-*`/`INV-*` file with zero live code in `bounded-contexts/` | Delete the file, clean reciprocal links, never reuse the ID, and optionally add a 1-line row to the index's `Retired IDs` table |
 | Hand-maintain a second copy of the graph elsewhere | Keep edges in the docs; link, don't copy |
 | Rename a file and fix only your own links | Fix the reciprocal links too — `grep -rn "old-name.md" <docs-root>` |
 

@@ -49,9 +49,10 @@ What is your immediate goal?
 │   ├── Scaffold a new Bounded Context package        ──> /create-module
 │   └── Implement feature step-by-step with TDD/DDD   ──> /implement-flow
 │
-├── 🟠 D. I need to modify an existing, already-documented flow or create Jira/Linear tickets
+├── 🟠 D. I need to modify, decommission, or evolve an existing flow or create Jira/Linear tickets
 │   ├── Draft bounded Epic / BE-FE Stories (PM & EM)  ──> /create-tickets
-│   ├── Triage tier (Light / Standard / Full)         ──> /modify-flow
+│   ├── Modify existing behaviour (Light/Std/Full)    ──> /modify-flow
+│   ├── Decommission / retire feature, flow, persona  ──> /decommission
 │   └── Brownfield/Legacy code needs specs extracted   ──> /reverse-engineer-domain
 │
 ├── 🏛️ E. I need to make or evolve an architectural decision

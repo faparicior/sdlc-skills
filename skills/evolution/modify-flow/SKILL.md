@@ -87,6 +87,7 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
 - **DO NOT:**
   - Do NOT silently self-select **Light** tier to avoid writing `proposal.md`. If any criterion is "yes" or uncertain, you **MUST** use **Standard** or **Full** tier.
   - Even in **Light** tier, you **MUST NOT** skip **STEP_01.10 (boundary-values check)**.
+  - **Decommissioning Redirect:** If the change is a **removal, sunset, or decommissioning** of a deprecated feature, flow, persona, or product (rather than evolving living behaviour), use **`/decommission`** instead of inside-out implementation. If a `proposal.md` was already approved here, `/decommission` can adopt it directly at its `STEP_03` (`decommission-plan.md`).
 - **PASS CONDITION:** Tier is explicitly determined; if Standard or Full, proceed immediately to `STEP_01`.
 
 ---
@@ -257,7 +258,9 @@ Execute once `STEP_04` is complete and verified for the active slice.
 - **ACTION:**
   1. **Scope strictly to the shipped slice:** Only update Section 8 rows tagged with the slice that just shipped. Copy matching files from `drafts/` into their living destination, fix relative links, verify against shipped code, and delete the consumed drafts. Leave docs for unshipped slices untouched.
   2. **Domain-service docs (`Part A4 Pending Changes`):** When a slice ships, copy its draft over the living domain-service doc, retain `Part A4` rows for slices not yet shipped, remove the shipped slice's row, flip `⏳` to `✅` only after verifying the code guard, and populate `Verified by` with real test titles.
-  3. **Update in place using the repo's convention:** If the repo uses paired skills (`create-entity-lifecycle`, `create-flow-documentation`), follow their exact structure on the existing file. Never create a duplicate file or new rule/invariant ID when replacing an existing rule's formula — keep the existing ID and add a dated entry in its `History & Evolution` / changelog section.
+  3. **Update in place — or delete if retired/superseded:**
+     - **Rule still enforced in code (modified formula/behaviour):** Update the existing file in place using the repo's convention. Never create a duplicate file or new rule/invariant ID when modifying an existing rule — keep the existing ID and add a dated entry in its `History & Evolution` / changelog section.
+     - **Rule retired or fully superseded with zero unique live code remaining:** Living docs under `bounded-contexts/` describe **currently shipped code only** — do **not** leave a "Deprecated / Superseded" zombie `BR-*` or `INV-*` file in the tree (history lives in git, the archived `proposal.md`, and ADRs). **Delete the file**, remove every reciprocal link pointing to it (`0 broken links / 0 half-edges`), **never reuse its ID**, and optionally add a single 1-line tombstone row to a `Retired IDs` table at the bottom of the folder's `README.md` index (e.g. `| BR-014 | YYYY-MM-DD | Superseded by BR-003, BR-017 (#PR) |`).
   4. **Update BOTH documentation layers from Section 8:**
      - **8.1 Derived Bounded-Context / Flow Docs** AND
      - **8.2 Living Upstream Docs** (journeys/personas that stated the old behaviour as present-tense fact).

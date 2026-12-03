@@ -29,6 +29,7 @@ Step 5: Close Change  -> edit_file / mv (working-on/active -> grace-period)-> Up
 3. TEMPLATE LOCK: Reconstructing `flow-development-plan.md` from memory is strictly forbidden. You MUST call `read_file` on `templates/flow-development-plan.md` before writing the plan in Step 2.
 4. LIVING DOCS & TRACEABILITY CLOSURE (NO STALE SHIPPED DOCS): You are strictly forbidden from declaring a flow or slice complete without executing Step 4 (reconciling `bounded-contexts/` flows, entities, VOs, domain services, `BR-*`, `INV-*`, design decisions, and bidirectional links against the real shipped code) and Step 5 (updating `working-on/` statuses and moving to `grace-period/` when the last slice ships).
 5. ESCAPE HATCH: If the situation does not fit the contract, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
+6. ADDITIVE-ONLY GUARD (DECOMMISSION REDIRECT): `/implement-flow` is designed for **additive, inside-out DDD + TDD** work. If the request is primarily to remove, sunset, or decommission a deprecated feature, flow, module, or product, STOP at Step 1 and redirect the user to **`/decommission`** (outside-in compile-safe deletion with pin tests, 2 checkpoints, per-layer commits, leftover grep, and bottom-up doc closure) rather than forcing N/A phases or failing-test-first rituals.
 </execution_invariants>
 
 <output_contract>

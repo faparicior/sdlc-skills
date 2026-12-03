@@ -7,6 +7,34 @@ This guide explains how to upgrade existing repositories using `sdlc-skills` whe
 
 ---
 
+## Migrating from `v0.10.0` to `v0.11.0` *(Optional)*
+
+### What Changed
+
+This release introduces a dedicated subtractive workflow (**`/decommission`**) and clarifies the living-doc rule for retired/superseded rules so zombie docs never accumulate in `bounded-contexts/`:
+
+* **New Skill — `/decommission` (`skills/evolution/decommission/`):** The reverse mirror of the forward SDLC (`Inception -> Specs -> Code`), supporting 3 tiers (`Light` pure code deletion, `Standard` feature/flow retirement, and `Full` product/module/persona retirement). Traces blast radius top-down to catch shared-path traps, executes outside-in compile-safe deletions in **2 checkpoints** with pin tests, fixture swaps, and **one commit per layer** (no additive TDD ritual), verifies with an 8-category leftover grep checklist, and closes docs bottom-up back to `docs/inception/` and ADRs.
+* **Additive-Only Redirect Guards:** `/implement-flow` and `/modify-flow` now redirect pure removals/decommissioning to `/decommission` (and `/decommission` can adopt an already-approved `proposal.md` from `/modify-flow`).
+* **Living-Doc Deletion Rule (`guidelines/traceability.md`, `/decommission`, `/modify-flow`):** Living docs under `bounded-contexts/` describe **currently shipped code only**. When a `BR-*`, `INV-*`, `flow-*`, or entity doc has **zero unique live code enforcing it** (removed or fully absorbed/superseded by other active rules), **delete the file** (`rm`), clean all reciprocal links (`0 broken links / 0 half-edges`), **never reuse the retired ID**, and optionally add a 1-line tombstone row in a `Retired IDs` table at the bottom of the folder's `README.md` index. Reserve `Deprecated` / `Superseded` status for **ADRs** (`docs/adr/`), which are an append-only decision log.
+
+This release is **100% backward-compatible** — existing living docs require no mandatory schema changes.
+
+### Optional Cleanup Prompt (Removing Zombie "Deprecated / Superseded" Rules from `bounded-contexts/`)
+
+If your repository currently has `Deprecated` or `Superseded` `BR-*` / `INV-*` / `flow-*` files sitting in `bounded-contexts/` with zero unique live code behind them, paste this prompt into your agent:
+
+```markdown
+We upgraded `sdlc-skills` to v0.11.0 (`bounded-contexts/` describes currently shipped production code only — retired or fully superseded rules with zero unique live code should be deleted rather than kept as zombie "Deprecated" docs, while never reusing retired IDs).
+
+Audit `docs/product/bounded-contexts/<context>/` for zombie deprecated/superseded docs:
+
+1. **Audit (no edits yet):** Find every `BR-*`, `INV-*`, `flow-*`, or `entity` doc marked `Deprecated`, `Superseded`, or `Decommissioned`, or whose `Enforced by` rows are empty or fully duplicated in another active rule. For each candidate, confirm against real code (`grep`) that zero unique live guards remain, and list every file/index that links to it. **STOP and wait for my approval.**
+2. **Clean Up:** After I approve, delete the confirmed zombie files, remove all reciprocal links pointing to them, verify any surviving behaviour is already documented in its owning active rule/doc, and add a 1-line row per retired ID to a `Retired IDs` table at the bottom of the folder's `README.md` index (e.g. `| BR-014 | YYYY-MM-DD | Superseded by BR-003, BR-017 (#PR) |`) so the ID is never reused.
+3. **Verify:** Run `audit-docs/scripts/check-links.sh` and `audit-docs/scripts/check-reciprocity.sh` and confirm 0 broken links and 0 half-edges.
+```
+
+---
+
 ## Migrating from `v0.9.1` to `v0.10.0` *(Optional)*
 
 ### What Changed

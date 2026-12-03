@@ -146,7 +146,9 @@ flowchart TD
         Triage{"Triage Tier?\n(Light / Standard / Full)"}
         Triage -->|"Light"| LightExec["Test-First Code & Edit Living Doc in Same PR"]
         Triage -->|"Standard / Full"| P5["/modify-flow\n(Delivery Slices)"]
+        Triage -->|"Retire / Sunset"| P5d["/decommission\n(Reverse SDLC: Outside-In + 2 Checkpoints)"]
         P5 --> D5["docs/product/working-on/active/[change-name]/"]
+        P5d --> D5
     end
 
     subgraph Governance ["Governance & Auditing"]
@@ -178,6 +180,7 @@ flowchart TD
 | **`/create-module`** | Implementation | Scaffolds clean DDD bounded context packages with layer isolation. |
 | **`/implement-flow`** | Implementation | TDD/DDD delivery step-by-step with approval gates at each layer. |
 | **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full). |
+| **`/decommission`** | Evolution | Safely retires deprecated features, flows, modules, personas, or products (top-down blast radius, outside-in deletion in 2 checkpoints with per-layer commits, leftover grep, and bottom-up doc closure back to Inception). |
 | **`/reverse-engineer-domain`** | Evolution | Extracts business rules and invariants from brownfield/legacy code. |
 | **`/architecture-workshop`** | Architecture | Facilitates an interactive tech stack & architecture kickoff debate (drivers, pillars, trade-offs, AX) and generates foundational Structural ADRs. |
 | **`/adr-create`** | Architecture | Records new Architectural Decision Records with AI friction analysis. |

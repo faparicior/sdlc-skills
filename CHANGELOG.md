@@ -1,5 +1,16 @@
 # sdlc-skills
 
+## 0.11.0
+
+### Minor Changes
+
+- Add `/decommission` skill (`skills/evolution/decommission/`) for safely retiring deprecated features, flows, modules, personas, and products using a reverse SDLC workflow, and establish the living-doc rule to delete retired/superseded rules with zero live code:
+
+  - **New skill [`skills/evolution/decommission`](skills/evolution/decommission/SKILL.md)** (Level 3 Execution Protocol) with `templates/decommission-proposal.md` and `templates/decommission-plan.md`, supporting 3 tiers (`Light` pure code deletion, `Standard` feature/flow retirement, `Full` product/module/persona retirement from `docs/inception/`).
+  - **Subtractive 2-checkpoint execution:** top-down blast-radius analysis to catch shared-path traps, outside-in compile-safe deletions (`Layer 0` pin tests & fixture swaps → `Interfaces` → `Infrastructure` → `Application` → `Domain`) with separate commits per layer, an 8-category leftover grep checklist, and bottom-up documentation closure back to living specs, ADRs, and Inception docs.
+  - **Living-doc deletion rule (`guidelines/traceability.md`, `/decommission`, `/modify-flow`):** delete retired/superseded `BR-*`, `INV-*`, `flow-*`, and entity files in `bounded-contexts/` once zero unique live code remains (never leave zombie "Deprecated" docs, never reuse retired IDs, optional 1-line `Retired IDs` index tombstone; reserve `Deprecated`/`Superseded` for ADRs).
+  - **Integration & registration:** added additive-only redirect guards in `/implement-flow` and `/modify-flow`, registered `/decommission` in `/sdlc-guide`, `.claude-plugin/plugin.json`, and `README.md`, and added a `v0.10.0` → `v0.11.0` cleanup prompt to `MIGRATION.md`.
+
 ## 0.10.0
 
 ### Minor Changes
