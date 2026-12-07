@@ -130,8 +130,9 @@ flowchart TD
         P3["/create-entity-lifecycle"] --> D3["docs/product/bounded-contexts/[context]/\n(Entities, State Machines, VOs, Services, Invariants INV-XXX)"]
     end
 
-    subgraph FeatureSlices ["Phase 3b: Technical Feature Slicing"]
+    subgraph FeatureSlices ["Phase 3b: Technical Feature Slicing & Delivery"]
         P3b["/create-features"] --> D3b["docs/product/working-on/active/[change]/features/\n(Vertical Slices, HTTP Error Contracts, TOCTOU, Layer Scope)"]
+        D3b --> P3c["/create-tickets\n(Epics & BE/FE Stories)"]
     end
 
     Specs --> DomainModel
@@ -145,18 +146,20 @@ flowchart TD
     subgraph Evolution ["Phase 5: Evolution & Change Management"]
         Triage{"Triage Tier?\n(Light / Standard / Full)"}
         Triage -->|"Light"| LightExec["Test-First Code & Edit Living Doc in Same PR"]
-        Triage -->|"Standard / Full"| P5["/modify-flow\n(Delivery Slices)"]
+        Triage -->|"Standard / Full"| P5["/modify-flow\n(Delivery Slices + Security & Review Gates)"]
         Triage -->|"Retire / Sunset"| P5d["/decommission\n(Reverse SDLC: Outside-In + 2 Checkpoints)"]
         P5 --> D5["docs/product/working-on/active/[change-name]/"]
         P5d --> D5
+        P5 -.->|"Accepted Risks / Follow-ups"| P5f["/defer-item\n(docs/deferred/)"]
     end
 
-    subgraph Governance ["Governance & Auditing"]
+    subgraph Governance ["Governance, Reviews & Auditing"]
         O0["/architecture-workshop\n(Tech Stack & Foundation Kickoff)"]
         O1["/adr-create & /adr-amend\n(Architecture Decisions)"]
-        O2["/audit-docs\n(Drift Detection: Code vs Docs)"]
-        O3["/explore-domain\n(Query rules & events)"]
-        O4["/reverse-engineer-domain\n(Legacy Code Archaeology)"]
+        O2["/security-review & /code-review\n(Pre-PR Security & Independent Diff Reviews)"]
+        O3["/audit-docs\n(Drift Detection: Code vs Docs)"]
+        O4["/explore-domain\n(Query rules & events)"]
+        O5["/reverse-engineer-domain\n(Legacy Code Archaeology)"]
     end
 
     D4 --> Evolution
@@ -179,7 +182,7 @@ flowchart TD
 | **`/create-tickets`** | Delivery | Generates bounded, PM/EM-ready Epics, Intention briefs, and BE/FE or Vertical Stories (`tickets.md`) synced with `proposal.md` / `features/`. |
 | **`/create-module`** | Implementation | Scaffolds clean DDD bounded context packages with layer isolation. |
 | **`/implement-flow`** | Implementation | TDD/DDD delivery step-by-step with approval gates at each layer. |
-| **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full). |
+| **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full) with security, consumer, and pre-PR review checkpoints. |
 | **`/decommission`** | Evolution | Safely retires deprecated features, flows, modules, personas, or products (top-down blast radius, outside-in deletion in 2 checkpoints with per-layer commits, leftover grep, and bottom-up doc closure back to Inception). |
 | **`/defer-item`** | Evolution | Captures, classifies, reclassifies, or resolves deferred items cleanly under `docs/deferred/` (`accepted-risks`, `product-decisions`, `investigations`, `scheduled-cleanups`) with zero resolved zombies and synced `README.md`. |
 | **`/reverse-engineer-domain`** | Evolution | Extracts business rules and invariants from brownfield/legacy code. |
@@ -189,6 +192,8 @@ flowchart TD
 | **`/adr-review-alternatives`** | Architecture | Evaluates technology stack currency against modern engineering standards. |
 | **`/adr-validate`** | Architecture | Scores ADR quality, consequences, and trade-off rigor. |
 | **`/audit-docs`** | Auditing | Health check detecting drift between living documentation and actual code. |
+| **`/security-review`** | Auditing | Read-only pre-PR security audit of a git diff (untrusted input → sinks, PII/secrets, auth/tenant isolation, TOCTOU/abuse) with `/defer-item` handoff. |
+| **`/code-review`** | Auditing | Independent read-only engineering review of a git diff before PR (correctness, boundaries, contracts, DDD architecture, test quality, observability). |
 | **`/explore-domain`** | Auditing | Read-only exploration of domain rules, events, and entity lifecycles. |
 | **`/agents-maintainer`** | Auditing | Audits and updates agent instructions (`AGENTS.md`) and project conventions. |
 

@@ -80,6 +80,7 @@ Remove all HTML comments (<!-- ... -->) in the delivered document.
 - [ ] Add a case for the specific edge case called out in the proposal (e.g. "entity with zero matches now yields an empty result, not a fallback")
 - [ ] Add tests for concurrency/TOCTOU mitigations (e.g. concurrent race condition handling, duplicate key / uniqueness collision mapping, optimistic locking conflict)
 - [ ] Add tests for idempotency & replay safety (e.g. duplicate webhook payload, repeated command submission)
+- [ ] Add tests for the untrusted-input rows in `proposal.md` Section 4 (e.g. a value with CR/LF or a very long value reaching a log line, response or query)
 
 ---
 
@@ -91,6 +92,10 @@ Remove all HTML comments (<!-- ... -->) in the delivered document.
 - [ ] `[repo's integration/e2e test command]` passes
 - [ ] `[repo's architecture/lint check command, if any]` passes (architecture boundaries unaffected)
 - [ ] Manual/local verification if the change has an observable runtime effect (scheduled job output, API response, emitted event/message payload)
+- [ ] `[repo's formatter, run after every phase, not only at the end]` leaves no diff
+- [ ] Security review of the diff (`/security-review` or this repo's equivalent) run; every finding fixed, or recorded and accepted through `/defer-item`
+- [ ] Independent review of the diff (`/code-review` or a human reader who has not seen the proposal) run before opening the PR
+- [ ] Relative links in every edited doc resolve (`check-links.sh` or `test -e` per link)
 
 ---
 

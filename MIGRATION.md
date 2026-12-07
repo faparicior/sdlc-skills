@@ -7,6 +7,23 @@ This guide explains how to upgrade existing repositories using `sdlc-skills` whe
 
 ---
 
+## Migrating from `v0.12.0` to `v0.13.0` *(Optional)*
+
+### What Changed
+
+This release adds two read-only pre-PR review skills and expands `/modify-flow` with security, external-consumer, observability, and review checkpoints:
+
+* **New Skills — `/security-review` & `/code-review` (`skills/auditing/`):**
+  * `/security-review`: diff-scoped security audit (`Untrusted Input → Sink Trace`, PII/secrets exposure, AuthN/AuthZ/IDOR, TOCTOU/replay/abuse, trust boundaries, crypto/config, dependencies) with a 4-column findings table and `/defer-item` handoff for accepted risks.
+  * `/code-review`: independent pre-PR engineering review (avoiding confirmation bias from `proposal.md`, preferring a clean subagent or fresh session) covering correctness/boundaries, external consumers/contracts, DDD architecture, test quality, observability, and diff hygiene.
+* **`/modify-flow` Hardening:**
+  * New grounding checks `STEP_01.11` (untrusted input → sinks & personal data, enforced in `Light` tier too) and `STEP_01.12` (external consumers, production signal, and acceptance criteria coverage).
+  * Additive rows in `templates/proposal.md` (`Untrusted Input → Sinks`, `Personal Data Exposure`, `External Consumers`, `Production Signal`, and `### Acceptance Criteria Coverage`) and new validation checkboxes in `templates/implementation-plan.md` & `templates/parallel-change-plan.md` (untrusted-input tests, formatter after every phase, `/security-review`, independent `/code-review`, relative link check).
+
+This release is **100% backward-compatible** — existing living docs require no changes. Any in-flight `proposal.md` under `working-on/active/` can adopt the new rows when resumed.
+
+---
+
 ## Migrating from `v0.11.0` to `v0.12.0` *(Optional)*
 
 ### What Changed

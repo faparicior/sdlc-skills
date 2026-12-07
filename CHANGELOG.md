@@ -1,5 +1,19 @@
 # sdlc-skills
 
+## 0.13.0
+
+### Minor Changes
+
+- Add `/security-review` and `/code-review` auditing skills, and add security, external-consumer and review checkpoints to `/modify-flow`:
+
+  - **New skill [`skills/auditing/security-review`](skills/auditing/security-review/SKILL.md)** (Level 3 Execution Protocol with `templates/security-review-report.md`): read-only pre-PR security review of a git diff covering untrusted input → sinks, PII/secrets exposure, auth/tenant isolation, TOCTOU/replay/abuse, trust boundaries, crypto/config, and dependencies, with `/defer-item` handoff for accepted risks.
+  - **New skill [`skills/auditing/code-review`](skills/auditing/code-review/SKILL.md)** (Level 3 Execution Protocol with `templates/code-review-report.md`): independent read-only engineering review of a git diff (avoiding proposal confirmation bias, preferring a clean subagent or fresh session) covering correctness/boundaries, external consumers/contracts, DDD architecture, test quality, observability, and diff hygiene.
+  - **`/modify-flow` STEP_01 checks 11 and 12:** untrusted-input and personal-data check (every request-derived value a change reads or newly writes, and every sink it reaches), and external-consumer, production-signal and acceptance-criteria check. Check 11 also applies in the Light tier.
+  - **`templates/proposal.md`:** new rows `Untrusted Input → Sinks` and `Personal Data Exposure` (Section 4), `External Consumers` and `Production Signal` (Section 4.1), and a `### Acceptance Criteria Coverage` table under Section 5.
+  - **`templates/implementation-plan.md` & `templates/parallel-change-plan.md`:** untrusted-input tests, formatter after every phase, `/security-review`, independent `/code-review`, and relative link check in the validation checklist.
+  - **`/modify-flow` STEP_04 and gates:** `/security-review` and independent `/code-review` before the PR (with explicit `pending human PR review` fallback); new evidence items in the Gate 1 and Gate 3 checklists.
+  - **Registration & docs:** registered `/security-review` and `/code-review` in `.claude-plugin/plugin.json`, `/sdlc-guide`, and `README.md` (catalog + lifecycle Mermaid diagram), refreshed `skills/evolution/modify-flow/README.md`, and added `v0.12.0` → `v0.13.0` notes to `MIGRATION.md`.
+
 ## 0.12.0
 
 ### Minor Changes

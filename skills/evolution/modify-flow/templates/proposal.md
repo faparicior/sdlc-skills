@@ -74,6 +74,8 @@ Remove all HTML comments (<!-- ... -->) in the delivered document.
 | **Uniqueness & Collisions** | [e.g. Concurrent duplicate creation or rename] | [e.g. Unique index / database constraint] | `UNIQUE INDEX` $\rightarrow$ `[DuplicateKeyError]` |
 | **State Transition Ordering** | [e.g. Conflicting concurrent state changes on same entity] | [e.g. Aggregate version check / optimistic concurrency] | `VersionMismatchError` |
 | **Idempotency & Replays** | [e.g. Duplicate webhook/event or double-submit] | [e.g. Idempotency key / deduplication / aggregate status check] | `[Deduplication]` $\rightarrow$ idempotent success |
+| **Untrusted Input → Sinks** | [List every request-derived value this change reads or newly writes, and every place it ends up: log message, response body, SQL, event, email. Values you newly add to a log line count as inputs. e.g. a free-form `origin` string interpolated into a log message] | [e.g. Validate, encode or strip control characters at the sink; bound the length; use bind parameters; use structured logging fields] | `[Validator / encoder / test]` |
+| **Personal Data Exposure** | [Does any new or changed log line, response, event or email carry personal data (email, phone, name, address)? Is it necessary?] | [e.g. Log only the domain; mask; omit] | `[Test or code review check]` |
 
 ### 4.1 Migration & Backward Compatibility Assessment
 
@@ -82,6 +84,8 @@ Remove all HTML comments (<!-- ... -->) in the delivered document.
 | **API Contract** | [Additive (non-breaking) / Deprecation / Breaking change] | [e.g. Optional fields with defaults / API versioning] |
 | **Database Schema** | [New column / modified constraint / enum change] | [e.g. Nullable column with default value before making non-null] |
 | **Existing Data Backfill** | [Do existing rows violate the new invariant or lack new data?] | [e.g. Migration backfill script / none required] |
+| **External Consumers** | [Who calls this contract (another team, a third-party provider, a gateway)? How will they react to the new status code, body or behaviour (retry, alert, drop)? Is there a proxy that could alter it?] | [e.g. Confirm with the consumer's owner before deploy; record the answer in Section 10] |
+| **Production Signal** | [How will we know the change works once deployed, and what would tell us it is being hit (a log line, a metric, a query)? State "none, by decision" if intentionally not observable] | [e.g. Stable log message / counter / dashboard / query] |
 
 ## 5. Why
 
@@ -89,6 +93,14 @@ Remove all HTML comments (<!-- ... -->) in the delivered document.
 | :--- | :--- |
 | Business decision | [The actual reason, even if informally sourced (branch name, verbal request, prior conversation)] |
 | Source | [Ticket / conversation / branch name — be honest if there's no formal ticket yet] |
+
+### Acceptance Criteria Coverage
+
+<!-- Fill this table when a ticket with acceptance criteria exists; otherwise write "N/A — no ticket criteria". Every criterion must appear, including those cut from this change. Cut criteria must be reported back on the ticket. -->
+
+| Criterion | Covered by | Status |
+| :--- | :--- | :--- |
+| [Criterion 1 from the ticket] | [Section 6 file / test / doc, or decision reference] | In scope / Out by decision ([who, when]) / Follow-up ([where tracked]) |
 
 ## 6. Scope of Change
 

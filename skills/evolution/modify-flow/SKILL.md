@@ -80,14 +80,14 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
 
 | Tier | Trigger Condition | Mandatory Execution Path |
 | :--- | :--- | :--- |
-| **Light** | **All 4 answers are strictly "no"** (a single behaviour tweak such as a threshold, validation, or window length) **AND the user confirms Light tier** | Do not create a proposal folder. Run **STEP_01.10 (boundary-values check)** for any new or reused input and put the result in a short PR change note, implement test-first, and edit the affected flow/entity/BR doc in the same PR (updating its `Enforced by` / `Verified by` rows). Stop after verification. |
+| **Light** | **All 4 answers are strictly "no"** (a single behaviour tweak such as a threshold, validation, or window length) **AND the user confirms Light tier** | Do not create a proposal folder. Run **STEP_01.10 (boundary-values check)** and **STEP_01.11 (untrusted-input and personal-data check)** for any new or reused input and put the result in a short PR change note, implement test-first, and edit the affected flow/entity/BR doc in the same PR (updating its `Enforced by` / `Verified by` rows). Stop after verification. |
 | **Standard** *(Default)* | One PR-sized slice, with a design choice, invariant, or migration | Execute **STEP_01 $\rightarrow$ STEP_02** (Proposal with a single slice `S1`), stop at **HARD GATE 1**, then **STEP_03 $\rightarrow$ STEP_06**. No separate feature specs. |
 | **Full** | Several slices, several repos, or a long pause expected | Execute **STEP_01 $\rightarrow$ STEP_06** in full, including feature specs (`/create-features`) saved inside `docs/product/working-on/active/[change-name]/features/` for active slices. |
 
 - **REQUIRED OUTPUT:** Explicit statement of which Tier applies and why.
 - **DO NOT:**
   - Do NOT silently self-select **Light** tier to avoid writing `proposal.md`. If any criterion is "yes" or uncertain, you **MUST** use **Standard** or **Full** tier.
-  - Even in **Light** tier, you **MUST NOT** skip **STEP_01.10 (boundary-values check)**.
+  - Even in **Light** tier, you **MUST NOT** skip **STEP_01.10 (boundary-values check)** or **STEP_01.11 (untrusted-input and personal-data check)**.
   - **Decommissioning Redirect:** If the change is a **removal, sunset, or decommissioning** of a deprecated feature, flow, persona, or product (rather than evolving living behaviour), use **`/decommission`** instead of inside-out implementation. If a `proposal.md` was already approved here, `/decommission` can adopt it directly at its `STEP_03` (`decommission-plan.md`).
 - **PASS CONDITION:** Tier is explicitly determined; if Standard or Full, proceed immediately to `STEP_01`.
 
@@ -96,7 +96,7 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
 ## STEP_01 — Ground the Change in Reality Before Writing Anything
 
 - **INPUT:** Target change description (or an existing PM/intake ticket via Jira/tracker MCP-CLI or pasted text) and STEP_00 discovery results.
-- **ACTION:** Perform all 10 grounding checks using file-reading and search tools:
+- **ACTION:** Perform all 12 grounding checks using file-reading and search tools:
   1. **Read root flow/documentation index:** Identify every flow this change affects.
   2. **Read affected derived docs:** Read the affected flow doc(s), entity doc(s), **domain-service doc(s)** (`bounded-contexts/{ctx}/domain-services/` — check every service whose behaviour the change touches), and business rule doc(s).
   3. **Verify against real source code (Code is Truth):** Grep and read the actual source files the docs point to. Docs can be stale; report the actual current logic in code, not just what the doc claims.
@@ -120,10 +120,13 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
       - Test **values on both sides of every boundary**: past / present / future, same / next period (month, year), empty / one / many, and **mixed states** in a single call (some records started, some not; some at limit, some not).
       - Ask **what a caller gains by passing an unusual value** (can it bypass a limit, permission, or uniqueness rule?).
       - Record findings in `proposal.md` Section 4 (or in the change note for Light tier). Every risky boundary value becomes a required test.
+  11. **Untrusted-input and personal-data check:** List every request-derived value the change reads **or newly writes** (a field you add to a log line is an input to that log). For each, name every sink it reaches (log message, response body, SQL, event, email, file) and what validates or encodes it there. Flag free-form strings with no validation. Flag any personal data (email, phone, name, address) added to a log, response, event or email. Record findings in `proposal.md` Section 4 (rows `Untrusted Input → Sinks` and `Personal Data Exposure`). Every unencoded sink becomes a required test or a recorded decision.
+  12. **External-consumer and production-signal check:** Identify who calls any contract this change alters (provider, gateway, another team) and how they react to a changed status code or body (retry, alert, drop). Record the answer, or an Open Question for the consumer's owner, in `proposal.md` Section 4.1 (`External Consumers`). Decide how the change will be observed in production (`Production Signal`). If a ticket with acceptance criteria exists, map every criterion in `proposal.md` Section 5 (`Acceptance Criteria Coverage`), including criteria cut from this change.
 - **REQUIRED OUTPUT:** Complete evidence set of real file paths, method names, upstream docs, invariants, test titles, and boundary cases.
 - **DO NOT:**
   - Do NOT trust markdown documentation without reading the underlying source code files.
   - Do NOT declare a side effect "intended" before completing check `10` (boundary-values check).
+  - Do NOT treat fields you add to a log line, response or event as harmless output: they are inputs to that sink (check `11`).
 - **PASS CONDITION:** Every affected doc, source file, test file, and cross-context invariant has been read and verified.
 
 ---
@@ -149,9 +152,10 @@ Your generated `proposal.md` **MUST** conform strictly to `templates/proposal.md
     - `### Known Gaps Introduced` (bullets; omit this H3 subsection only if there are zero gaps)
   - `## 2. Current Behaviour` (table: `Step | Method / Component | Behaviour` citing real classes/methods + link to enforced BR/INV doc and feature-flag check)
   - `## 3. Desired Behaviour` (table: `Aspect | Today | After This Change`; preceded by the two Appendix Mermaid diagrams if Parallel Change applies)
-  - `## 4. 🛡️ Concurrency, TOCTOU & Invariant Integrity Analysis` (table: `Concurrency / Invariant Scenario (TOCTOU) | Potential Risk in Modified Flow | Guard / Mitigation Strategy | Enforcement Mechanism` + boundary-value findings from `STEP_01.10`)
-    - `### 4.1 Migration & Backward Compatibility Assessment` (table: `Dimension | Risk / Impact | Mitigation / Strategy`)
+  - `## 4. 🛡️ Concurrency, TOCTOU & Invariant Integrity Analysis` (table: `Concurrency / Invariant Scenario (TOCTOU) | Potential Risk in Modified Flow | Guard / Mitigation Strategy | Enforcement Mechanism`, including the `Untrusted Input → Sinks` and `Personal Data Exposure` rows, + boundary-value findings from `STEP_01.10`)
+    - `### 4.1 Migration & Backward Compatibility Assessment` (table: `Dimension | Risk / Impact | Mitigation / Strategy`, including the `External Consumers` and `Production Signal` rows)
   - `## 5. Why` (table: `Driver | Detail`)
+    - `### Acceptance Criteria Coverage` (table: `Criterion | Covered by | Status`; `"N/A — no ticket criteria"` when there is no ticket)
   - `## 6. Scope of Change` (table: `File | In/Out | Change` — every real source file, test file, undecided dependency, and feature flag)
   - `## 7. Cross-Repo Dependencies` (table: `# | Repo | Role in this change | Deploy first?` + deploy order note; remove this section only for single-repo changes)
   - `## 8. Impact on Existing Documentation`
@@ -243,11 +247,12 @@ Execute **only after** user approval at **HARD GATE 2**.
   1. Implement **only the current slice's scope** phase by phase, following the repo's documented conventions (`CLAUDE.md` / `AGENTS.md`).
   2. Check off (`[x]`) tasks in the implementation plan as each phase completes.
   3. After each phase, run the repo's **full unit test suite and architecture test suite** (found in `STEP_00`), not only the test file you touched — signature changes break mocks in untouched test files.
-  4. Run the **full integration/acceptance test suite** and linter/typecheck before declaring implementation complete.
+  4. Run the **full integration/acceptance test suite** and linter/typecheck before declaring implementation complete. Run the repo's formatter after each phase so formatting failures do not surface only at the end.
+  5. Run a **security review** of the diff (`/security-review` or the repo's equivalent) and an **independent review** (`/code-review` via a clean subagent or fresh session that has not seen the proposal, or a human reviewer) before the PR is opened. Fix each finding, or record it as an accepted risk through `/defer-item`. If no automated independent reviewer is available in this environment, record `pending human PR review` explicitly rather than rubber-stamping the diff yourself.
 - **DO NOT:**
   - Do NOT implement features belonging to future slices.
   - Do NOT leave commented-out dead code or orphaned feature flags (unless in Phase 1/2 of a Parallel Change plan).
-- **PASS CONDITION:** All phases for the active slice are checked off and the full unit, architecture, integration, and lint suites pass.
+- **PASS CONDITION:** All phases for the active slice are checked off, the full unit, architecture, integration, and lint suites pass, and the security and independent reviews have run with every finding resolved or recorded.
 
 ---
 
@@ -315,6 +320,7 @@ Before producing your final response at ANY turn, verify every applicable item b
 - [ ] **`STEP_01` Grounding Evidence:** List the exact source files (`file:line`), `INV-*` invariants across bounded contexts, and tests opened via `read_file`: `<files>`
 - [ ] **Template Read Evidence:** Exact path passed to `read_file` (`templates/proposal.md`): `<path>`
 - [ ] **Output & Schema Evidence:** Exact path written (`docs/product/working-on/active/[change-name]/proposal.md`) with all sections `1`–`10` present (noting any `"N/A — [rationale]"` section): `<path, 10/10 sections>`
+- [ ] **Security & Consumer Evidence:** Section 4 rows `Untrusted Input → Sinks` and `Personal Data Exposure`, and Section 4.1 rows `External Consumers` and `Production Signal`, are filled (or `"N/A — [rationale]"`), and Section 5 `Acceptance Criteria Coverage` lists every ticket criterion: `<rows filled>`
 - [ ] **Halt Gate Evidence:** Confirm 0 `implementation-plan.md` files written and 0 production/test files modified in Turn 1: `<0 code/plan edits>`
 
 ### Gate 2 Validation (End of Turn 2 — Implementation Plan Phase)
@@ -324,6 +330,7 @@ Before producing your final response at ANY turn, verify every applicable item b
 
 ### Gate 3 Validation (Post-Implementation & Living Docs Phase)
 - [ ] **Verification Suite Evidence:** Exact test, arch, and lint commands executed and exit codes (`0`): `<commands>`
+- [ ] **Review Evidence:** Security review (`/security-review`) and independent review (`/code-review` or `pending human PR review`) of the diff run; findings fixed or recorded (`/defer-item`): `<review command/mode, finding count, outcomes>`
 - [ ] **Living Docs & Traceability Evidence:** List the exact `bounded-contexts/` files (`8.1` derived + `8.2` upstream) updated in place and verified via `grep`: `<paths>`
 - [ ] **Claim Sweep & Mechanical Checks Evidence:** List every changed claim swept across `<docs root>` (`0 remaining stale living hits`) and relative-link / reciprocity check results (`0 broken / 0 half-edges`): `<sweeps & checks>`
 </self_validation_gate>

@@ -63,7 +63,9 @@ What is your immediate goal?
 │   ├── Benchmark technology stack & 2026 standards   ──> /adr-review-alternatives
 │   └── Score ADR quality and compliance              ──> /adr-validate
 │
-└── 🔍 F. I need to explore the system, audit docs, or migrate to a newer sdlc-skills version
+└── 🔍 F. I need to review a diff, explore the system, audit docs, or migrate to a newer sdlc-skills version
+    ├── Security review of a diff (sinks, PII, auth)  ──> /security-review
+    ├── Independent code review of a diff before PR   ──> /code-review
     ├── Query flows, business rules, or events        ──> /explore-domain
     ├── Check if code has drifted from living docs     ──> /audit-docs
     ├── Audit and maintain agent instructions/rules   ──> /agents-maintainer

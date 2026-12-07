@@ -1,6 +1,6 @@
 {
   "name": "sdlc-skills",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Universal SDLC agent skills for real engineering: Lean Inception, Story Mapping, Flow & Feature Specs, Domain-Driven Design (DDD), TDD implementation, ADR governance, and Living Documentation auditing. Plug-and-play across agents.",
   "author": {
     "name": "Fernando Aparicio",
@@ -29,7 +29,9 @@
     "./skills/architecture/architecture-workshop",
     "./skills/auditing/agents-maintainer",
     "./skills/auditing/audit-docs",
+    "./skills/auditing/code-review",
     "./skills/auditing/explore-domain",
+    "./skills/auditing/security-review",
     "./skills/core/sdlc-guide",
     "./skills/core/setup-sdlc",
     "./skills/delivery/create-tickets",

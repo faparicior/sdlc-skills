@@ -141,9 +141,12 @@ Use this repo's real commands (from its contributor guide), not defaults of anot
 - [ ] `[unit test command]`, full suite
 - [ ] `[integration test command]`
 - [ ] `[architecture check command, if any]`
-- [ ] `[formatter/lint command]`
+- [ ] `[formatter/lint command]` (run formatter after every phase, not only at the end)
 - [ ] Gateway repos: their own test commands
 - [ ] Non-production end-to-end: submit through the edge and compare stored data and events with an old-path submit of the same input
+- [ ] Security review of the diff (`/security-review` or this repo's equivalent) run; every finding fixed, or recorded and accepted through `/defer-item`
+- [ ] Independent review of the diff (`/code-review` via a clean subagent/session or a human reader who has not seen the proposal) run before opening the PR
+- [ ] Relative links in every edited doc resolve (`check-links.sh` or `test -e` per link)
 
 ---
 
