@@ -89,6 +89,7 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
   - Do NOT silently self-select **Light** tier to avoid writing `proposal.md`. If any criterion is "yes" or uncertain, you **MUST** use **Standard** or **Full** tier.
   - Even in **Light** tier, you **MUST NOT** skip **STEP_01.10 (boundary-values check)** or **STEP_01.11 (untrusted-input and personal-data check)**.
   - **Decommissioning Redirect:** If the change is a **removal, sunset, or decommissioning** of a deprecated feature, flow, persona, or product (rather than evolving living behaviour), use **`/decommission`** instead of inside-out implementation. If a `proposal.md` was already approved here, `/decommission` can adopt it directly at its `STEP_03` (`decommission-plan.md`).
+  - **Bug / Hotfix Redirect:** If the request is a **confirmed defect or production regression** with a known symptom, no contract/schema change, no pending product decision, and no feature flag or cross-repo deploy order, use **`/fix-bug`** for the lightweight evidence-first, test-first hotfix flow.
 - **PASS CONDITION:** Tier is explicitly determined; if Standard or Full, proceed immediately to `STEP_01`.
 
 ---

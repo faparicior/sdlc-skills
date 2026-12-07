@@ -146,6 +146,7 @@ flowchart TD
     subgraph Evolution ["Phase 5: Evolution & Change Management"]
         Triage{"Triage Tier?\n(Light / Standard / Full)"}
         Triage -->|"Light"| LightExec["Test-First Code & Edit Living Doc in Same PR"]
+        Triage -->|"Confirmed bug / hotfix"| P5b["/fix-bug\n(Verify Facts + Red-Green + PR Note)"]
         Triage -->|"Standard / Full"| P5["/modify-flow\n(Delivery Slices + Security & Review Gates)"]
         Triage -->|"Retire / Sunset"| P5d["/decommission\n(Reverse SDLC: Outside-In + 2 Checkpoints)"]
         P5 --> D5["docs/product/working-on/active/[change-name]/"]
@@ -185,6 +186,7 @@ flowchart TD
 | **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full) with security, consumer, and pre-PR review checkpoints. |
 | **`/decommission`** | Evolution | Safely retires deprecated features, flows, modules, personas, or products (top-down blast radius, outside-in deletion in 2 checkpoints with per-layer commits, leftover grep, and bottom-up doc closure back to Inception). |
 | **`/defer-item`** | Evolution | Captures, classifies, reclassifies, or resolves deferred items cleanly under `docs/deferred/` (`accepted-risks`, `product-decisions`, `investigations`, `scheduled-cleanups`) with zero resolved zombies and synced `README.md`. |
+| **`/fix-bug`** | Evolution | Lightweight, evidence-first hotfix flow: verifies every scope claim against code and consumers, reproduces the defect with a failing test built from real data, applies the minimal fix at the root cause, and closes with a PR change note. Works without `docs/product/`; redirects to `/modify-flow` when the change grows. |
 | **`/reverse-engineer-domain`** | Evolution | Extracts business rules and invariants from brownfield/legacy code. |
 | **`/architecture-workshop`** | Architecture | Facilitates an interactive tech stack & architecture kickoff debate (drivers, pillars, trade-offs, AX) and generates foundational Structural ADRs. |
 | **`/adr-create`** | Architecture | Records new Architectural Decision Records with AI friction analysis. |

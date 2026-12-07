@@ -1,5 +1,15 @@
 # sdlc-skills
 
+## 0.14.0
+
+### Minor Changes
+
+- Add `/fix-bug`, a lightweight evidence-first hotfix skill:
+
+  - **New skill [`skills/evolution/fix-bug`](skills/evolution/fix-bug/SKILL.md)** (Level 3 Execution Protocol, no template files): verifies every scope claim against code, consumers, and logs before it reaches a ticket or plan (project docs and ticket text are leads, not evidence); triages the change with four criteria and redirects to `/modify-flow` or `/decommission` when it grows; reproduces the defect with a failing test built from real, anonymised data; applies the minimal fix at the narrowest shared change point; and closes with a PR change note and a ticket-scope sync proposal.
+  - **Works without `docs/product/`:** creates no proposal, spec, or plan files, and edits a living doc only when the fix makes a specific row of it false.
+  - **Integration & registration:** added a Bug / Hotfix redirect in `/modify-flow` (`STEP_00B`) and registered `/fix-bug` in `.claude-plugin/plugin.json`, `/sdlc-guide`, and `README.md` (catalog and Evolution diagram).
+
 ## 0.13.0
 
 ### Minor Changes

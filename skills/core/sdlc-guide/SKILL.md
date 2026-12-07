@@ -51,6 +51,7 @@ What is your immediate goal?
 │
 ├── 🟠 D. I need to modify, decommission, or evolve an existing flow or create Jira/Linear tickets
 │   ├── Draft bounded Epic / BE-FE Stories (PM & EM)  ──> /create-tickets
+│   ├── Fix a confirmed bug / hotfix (test-first)     ──> /fix-bug
 │   ├── Modify existing behaviour (Light/Std/Full)    ──> /modify-flow
 │   ├── Decommission / retire feature, flow, persona  ──> /decommission
 │   ├── Defer / reclassify / close risk or cleanup    ──> /defer-item
