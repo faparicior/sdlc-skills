@@ -176,6 +176,7 @@ flowchart TD
 | **`/setup-sdlc`** | Core | Bootstraps project settings, directories, and canonical guidelines. |
 | **`/sdlc-guide`** | Core | Interactive wayfinder to help you pick the right skill for your task. |
 | **`/inception-workshop`** | Discovery | Facilitates full 8-step Lean Inception workshops (Vision to MVP Canvas). |
+| **`/inception-board`** | Discovery | Generates a self-contained visual HTML board (`inception.html`) from `docs/inception/` covering all 8 Lean Inception steps. |
 | **`/user-story-mapping`** | Discovery | User story mapping, backbone activities, INVEST cards, and release waves. |
 | **`/prd-workshop`** | Discovery | Structured Product Requirements Document creation and validation. |
 | **`/create-flow-documentation`** | Specification | Phase 2 (What): Black-box user journeys, Mermaid diagrams (sequence & flowchart), and Business Rules (`BR-XXX`). |

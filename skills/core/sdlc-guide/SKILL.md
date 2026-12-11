@@ -37,6 +37,7 @@ What is your immediate goal?
 │
 ├── 🟢 A. I'm starting a brand new product / initiative from scratch
 │   ├── Want an 8-step product vision & MVP canvas?   ──> /inception-workshop
+│   ├── Want a visual HTML board of your Inception?   ──> /inception-board
 │   ├── Want to break down stories & release waves?   ──> /user-story-mapping
 │   └── Want a formal Product Requirements Document?  ──> /prd-workshop
 │

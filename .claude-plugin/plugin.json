@@ -36,6 +36,7 @@
     "./skills/core/setup-sdlc",
     "./skills/delivery/create-tickets",
     "./skills/delivery/status-board",
+    "./skills/discovery/inception-board",
     "./skills/discovery/inception-workshop",
     "./skills/discovery/prd-workshop",
     "./skills/discovery/user-story-mapping",

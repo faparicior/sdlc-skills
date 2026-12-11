@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lean Inception Board</title>
+  <style>
+    /* Neutral editorial-technical theme (warm olive-neutral + mint accent, 4px radius, hairlines, zero card shadows) */
+    :root,
+    [data-theme="light"] {
+      --bg: #f6f6f3;
+      --surface: #edede8;
+      --surface-strong: #e5e5e1;
+      --surface-card: #fafaf8;
+      --border: #cfcfc9;
+      --border-strong: #b8b8b0;
+      --text: #222220;
+      --prose: #3a3a36;
+      --text-secondary: #52524d;
+      --text-muted: #666660;
+      --primary: #0f6f53;
+      --primary-soft: #cdebdf;
+      --primary-high: #0c4938;
+      --primary-text: #ffffff;
+      --success: #0f6f53;
+      --warning: #9a6b1f;
+      --danger: #b85437;
+      --corner: #222220;
+      --radius: 4px;
+      --font: 'Inter', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #171714;
+      --surface: #1e1e1b;
+      --surface-strong: #252522;
+      --surface-card: #1b1b18;
+      --border: #33332e;
+      --border-strong: #4a4a43;
+      --text: #e8e8e4;
+      --prose: #cfcfc8;
+      --text-secondary: #b3b3ac;
+      --text-muted: #8f8f88;
+      --primary: #78e5c1;
+      --primary-soft: #102e25;
+      --primary-high: #c8f7e7;
+      --primary-text: #0c1713;
+      --success: #78e5c1;
+      --warning: #c9973f;
+      --danger: #d97757;
+      --corner: #7d7d76;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--prose);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 540;
+      letter-spacing: -0.025em;
+      line-height: 1.24;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-strong); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 2px 7px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-primary {
+      background: var(--primary-soft);
+      color: var(--primary-high);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
+    .badge-success {
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 38%, var(--border));
+    }
+    .badge-warning {
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 42%, var(--border));
+    }
+    .badge-danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    }
+    .badge-info {
+      background: var(--surface-strong);
+      color: var(--text);
+    }
+
+    /* 8-Phase Stepper */
+    .stepper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .stepper-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(115px, 1fr));
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 1080px) {
+      .stepper-grid { grid-template-columns: repeat(4, minmax(130px, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .stepper-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .phase-step {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 8px 10px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .phase-step:hover { border-color: var(--primary); }
+
+    .phase-step.done {
+      border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+    }
+
+    .phase-step.active {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    }
+
+    .phase-step-num {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .phase-step.done .phase-step-num { color: var(--primary); }
+    .phase-step.active .phase-step-num { color: var(--primary-high); }
+
+    .phase-step-label {
+      font-size: 0.78rem;
+      font-weight: 560;
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 170px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 5px;
+      background: var(--surface-strong);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .progress-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .tab-btn.active {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      color: var(--primary-high);
+    }
+
+    /* Cards & Section Headers */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 540;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      border-left: 2px solid var(--primary);
+      padding-left: 0.65rem;
+      line-height: 1.25;
+    }
+
+    /* Architectural Corner Brackets */
+    .vision-box,
+    .mvp-highlight {
+      position: relative;
+      overflow: visible;
+    }
+    .vision-box::after,
+    .mvp-highlight::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      background:
+        linear-gradient(to right, var(--corner) 7px, transparent 7px) 0 0 / 100% 1px no-repeat,
+        linear-gradient(to left, var(--corner) 7px, transparent 7px) 100% 0 / 100% 1px no-repeat,
+        linear-gradient(to right, var(--corner) 7px, transparent 7px) 0 100% / 100% 1px no-repeat,
+        linear-gradient(to left, var(--corner) 7px, transparent 7px) 100% 100% / 100% 1px no-repeat,
+        linear-gradient(to bottom, var(--corner) 7px, transparent 7px) 0 0 / 1px 100% no-repeat,
+        linear-gradient(to bottom, var(--corner) 7px, transparent 7px) 100% 0 / 1px 100% no-repeat,
+        linear-gradient(to top, var(--corner) 7px, transparent 7px) 0 100% / 1px 100% no-repeat,
+        linear-gradient(to top, var(--corner) 7px, transparent 7px) 100% 100% / 1px 100% no-repeat;
+    }
+
+    /* Vision Elevator Pitch */
+    .vision-box {
+      background: var(--surface-card);
+      border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      font-size: 0.96rem;
+      line-height: 1.75;
+    }
+
+    .vision-line { margin: 2px 0; }
+    .vision-key {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      display: inline-block;
+      min-width: 112px;
+    }
+    .vision-val { color: var(--text); font-weight: 480; }
+
+    /* 2x2 Matrix (Is / Is Not / Does / Does Not) */
+    .matrix-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 720px) {
+      .matrix-2x2 { grid-template-columns: 1fr; }
+    }
+
+    .matrix-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .matrix-cell.is-positive { border-top: 2px solid var(--primary); }
+    .matrix-cell.is-negative { border-top: 2px solid var(--border-strong); }
+
+    .matrix-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .matrix-cell.is-positive .matrix-label { color: var(--primary); }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.87rem;
+      color: var(--prose);
+    }
+    .clean-list li { margin-bottom: 4px; }
+
+    /* Trade-off Sliders */
+    .tradeoff-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tradeoff-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 16px;
+    }
+
+    .tradeoff-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.84rem;
+      font-weight: 560;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .tradeoff-track {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .tradeoff-pip {
+      height: 7px;
+      border-radius: 2px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+    }
+
+    .tradeoff-pip.is-active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .tradeoff-rationale {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Personas & Empathy Maps */
+    .persona-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 14px;
+    }
+
+    .persona-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .persona-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .persona-name {
+      font-size: 1rem;
+      font-weight: 560;
+      color: var(--text);
+    }
+
+    .persona-role {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .sub-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .empathy-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .empathy-cell {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* User Journeys (Horizontal Flow Boxes) */
+    .journey-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+
+    .journey-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .journey-steps {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .journey-step {
+      flex: 0 0 215px;
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .journey-arrow {
+      display: flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .journey-step-num {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .journey-step-title {
+      font-size: 0.86rem;
+      font-weight: 560;
+      color: var(--text);
+    }
+
+    .journey-step-action {
+      font-size: 0.8rem;
+      color: var(--prose);
+      line-height: 1.45;
+    }
+
+    .callout-mini {
+      font-size: 0.76rem;
+      padding: 6px 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      line-height: 1.4;
+    }
+
+    .callout-mini.pain {
+      border-left: 2px solid var(--warning);
+      color: var(--prose);
+    }
+
+    .callout-mini.opp {
+      border-left: 2px solid var(--primary);
+      color: var(--prose);
+    }
+
+    /* Sequencer Waves */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      color: var(--primary-high);
+    }
+
+    .search-input {
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 5px 4px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      min-width: 220px;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus { border-bottom-color: var(--primary); }
+
+    .wave-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .wave-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      min-width: 0;
+    }
+
+    .wave-col.is-mvp {
+      border-top: 2px solid var(--primary);
+    }
+
+    .wave-head {
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .wave-title {
+      font-size: 0.94rem;
+      font-weight: 560;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .wave-goal {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .feat-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 8px;
+    }
+
+    .feat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .feat-title {
+      font-size: 0.87rem;
+      font-weight: 560;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .feat-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin: 4px 0 8px;
+      line-height: 1.45;
+    }
+
+    .feat-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    /* MVP Canvas (7-block grid) */
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 900px) {
+      .canvas-grid { grid-template-columns: 1fr; }
+    }
+
+    .canvas-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .canvas-cell.span-2 { grid-column: span 2; }
+    .canvas-cell.span-3 { grid-column: span 3; }
+    @media (max-width: 900px) {
+      .canvas-cell.span-2, .canvas-cell.span-3 { grid-column: span 1; }
+    }
+
+    .canvas-cell.mvp-highlight {
+      background: var(--surface-card);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
+
+    details summary {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .empty-state {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .footer {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      :root, [data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #f6f6f3;
+        --surface-strong: #edede8;
+        --surface-card: #ffffff;
+        --border: #cfcfc9;
+        --text: #222220;
+        --prose: #3a3a36;
+        --text-secondary: #52524d;
+        --text-muted: #666660;
+        --primary: #0f6f53;
+        --primary-soft: #cdebdf;
+        --primary-high: #0c4938;
+      }
+      body { background: #fff; }
+      .container { max-width: 100%; padding: 0; }
+      .controls, .tabs, .filter-bar, .no-print { display: none !important; }
+      .card, .header, .stepper-card, .journey-block, .persona-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app"></div>
+
+  <script id="sdlc-inception-data" type="application/json">
+    /*__SDLC_INCEPTION_DATA__*/{}
+  </script>
+
+  <script>
+    (function () {
+      const raw = document.getElementById("sdlc-inception-data").textContent.trim();
+      const data = JSON.parse(raw.replace(/^\/\*__SDLC_INCEPTION_DATA__\*\//, "").trim() || "{}");
+
+      const state = {
+        tab: localStorage.getItem("sdlc_inception_tab") || "vision",
+        theme: localStorage.getItem("sdlc_board_theme") || "light",
+        personaFilter: "ALL",
+        search: ""
+      };
+      document.documentElement.setAttribute("data-theme", state.theme);
+
+      const esc = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const confBadge = (c) => {
+        const k = String(c || "").toLowerCase();
+        if (k === "high") return "badge-success";
+        if (k === "low") return "badge-danger";
+        return "badge-warning";
+      };
+
+      const renderVisionTab = () => {
+        const v = data.vision || {};
+        const b = data.boundaries || {};
+        const tradeoffs = data.tradeoffs || [];
+
+        return `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">1. Product Vision & Boundaries</h2>
+              <span class="badge">Lean Inception Step 1</span>
+            </div>
+            ${(v.for || v.the || v.that) ? `
+              <div class="vision-box">
+                ${v.for ? `<div class="vision-line"><span class="vision-key">For</span> <span class="vision-val">${esc(v.for)}</span></div>` : ""}
+                ${v.who ? `<div class="vision-line"><span class="vision-key">Who</span> <span class="vision-val">${esc(v.who)}</span></div>` : ""}
+                ${v.the ? `<div class="vision-line"><span class="vision-key">The</span> <span class="vision-val"><strong>${esc(v.the)}</strong></span></div>` : ""}
+                ${v.isA ? `<div class="vision-line"><span class="vision-key">Is a</span> <span class="vision-val">${esc(v.isA)}</span></div>` : ""}
+                ${v.that ? `<div class="vision-line"><span class="vision-key">That</span> <span class="vision-val">${esc(v.that)}</span></div>` : ""}
+                ${v.unlike ? `<div class="vision-line"><span class="vision-key">Unlike</span> <span class="vision-val">${esc(v.unlike)}</span></div>` : ""}
+                ${v.ourProduct ? `<div class="vision-line"><span class="vision-key">Our Product</span> <span class="vision-val">${esc(v.ourProduct)}</span></div>` : ""}
+              </div>
+            ` : `<div class="empty-state">Product vision not defined yet.</div>`}
+
+            <div class="matrix-2x2">
+              <div class="matrix-cell is-positive">
+                <div class="matrix-label">IS</div>
+                ${(b.is && b.is.length) ? `<ul class="clean-list">${b.is.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+              </div>
+              <div class="matrix-cell is-negative">
+                <div class="matrix-label">IS NOT</div>
+                ${(b.isNot && b.isNot.length) ? `<ul class="clean-list">${b.isNot.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+              </div>
+              <div class="matrix-cell is-positive">
+                <div class="matrix-label">DOES</div>
+                ${(b.does && b.does.length) ? `<ul class="clean-list">${b.does.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+              </div>
+              <div class="matrix-cell is-negative">
+                <div class="matrix-label">DOES NOT</div>
+                ${(b.doesNot && b.doesNot.length) ? `<ul class="clean-list">${b.doesNot.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">2. Strategic Trade-offs</h2>
+              <span class="badge">Lean Inception Step 2</span>
+            </div>
+            ${tradeoffs.length ? `
+              <div class="tradeoff-list">
+                ${tradeoffs.map((t) => {
+                  const score = Math.max(1, Math.min(5, Number(t.score) || 3));
+                  return `
+                    <div class="tradeoff-row">
+                      <div class="tradeoff-labels">
+                        <span>${esc(t.left || "Left")}</span>
+                        <span class="badge">${esc(t.dimension || "")} · ${score}/5</span>
+                        <span>${esc(t.right || "Right")}</span>
+                      </div>
+                      <div class="tradeoff-track">
+                        ${[1, 2, 3, 4, 5].map((n) => `<div class="tradeoff-pip ${n === score ? "is-active" : ""}"></div>`).join("")}
+                      </div>
+                      ${t.rationale ? `<div class="tradeoff-rationale">${esc(t.rationale)}</div>` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : `<div class="empty-state">No trade-off sliders recorded yet.</div>`}
+          </section>
+        `;
+      };
+
+      const renderPersonasTab = () => {
+        const personas = data.personas || [];
+        return `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">3 & 4. Personas & Empathy Maps (${personas.length})</h2>
+              <span class="badge">Lean Inception Steps 3–4</span>
+            </div>
+            ${personas.length ? `
+              <div class="persona-grid">
+                ${personas.map((p) => {
+                  const emp = p.empathy || {};
+                  const hasEmp = (emp.says && emp.says.length) || (emp.thinks && emp.thinks.length) || (emp.does && emp.does.length) || (emp.feels && emp.feels.length);
+                  return `
+                    <div class="persona-card">
+                      <div class="persona-head">
+                        <div>
+                          <div class="persona-name">${esc(p.name)}</div>
+                          ${p.role ? `<div class="persona-role">${esc(p.role)}</div>` : ""}
+                        </div>
+                        ${p.id ? `<span class="badge badge-primary">${esc(p.id)}</span>` : ""}
+                      </div>
+                      ${p.profile ? `<div style="font-size:0.86rem;color:var(--prose);">${esc(p.profile)}</div>` : ""}
+                      ${(p.goals && p.goals.length) ? `
+                        <div>
+                          <div class="sub-label">Goals</div>
+                          <ul class="clean-list">${p.goals.map((g) => `<li>${esc(g)}</li>`).join("")}</ul>
+                        </div>
+                      ` : ""}
+                      ${(p.pains && p.pains.length) ? `
+                        <div>
+                          <div class="sub-label">Pain Points</div>
+                          <ul class="clean-list">${p.pains.map((pn) => `<li>${esc(pn)}</li>`).join("")}</ul>
+                        </div>
+                      ` : ""}
+                      ${hasEmp ? `
+                        <details>
+                          <summary>Empathy Map (Says / Thinks / Does / Feels)</summary>
+                          <div class="empathy-grid">
+                            <div class="empathy-cell"><div class="sub-label">Says</div><ul class="clean-list">${(emp.says || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+                            <div class="empathy-cell"><div class="sub-label">Thinks</div><ul class="clean-list">${(emp.thinks || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+                            <div class="empathy-cell"><div class="sub-label">Does</div><ul class="clean-list">${(emp.does || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+                            <div class="empathy-cell"><div class="sub-label">Feels</div><ul class="clean-list">${(emp.feels || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+                          </div>
+                        </details>
+                      ` : ""}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : `<div class="empty-state">No personas defined yet.</div>`}
+          </section>
+        `;
+      };
+
+      const renderJourneysTab = () => {
+        const journeys = data.journeys || [];
+        const personas = data.personas || [];
+        const filtered = journeys.filter((j) => state.personaFilter === "ALL" || j.personaId === state.personaFilter);
+
+        return `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">5. User Journeys (${filtered.length})</h2>
+              <span class="badge">Lean Inception Step 5</span>
+            </div>
+            ${personas.length > 1 ? `
+              <div class="filter-bar no-print">
+                <div class="pills">
+                  <button type="button" class="pill ${state.personaFilter === "ALL" ? "active" : ""}" data-persona="ALL">All Personas</button>
+                  ${personas.map((p) => `<button type="button" class="pill ${state.personaFilter === p.id ? "active" : ""}" data-persona="${esc(p.id)}">${esc(p.id)} · ${esc(p.name)}</button>`).join("")}
+                </div>
+              </div>
+            ` : ""}
+            ${filtered.length ? filtered.map((j) => `
+              <div class="journey-block">
+                <div class="journey-head">
+                  <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      ${j.id ? `<span class="badge badge-primary">${esc(j.id)}</span>` : ""}
+                      <strong style="font-size:0.96rem;color:var(--text);">${esc(j.title)}</strong>
+                    </div>
+                    ${j.goal ? `<div style="font-size:0.83rem;color:var(--text-secondary);margin-top:4px;">Goal: ${esc(j.goal)}</div>` : ""}
+                  </div>
+                  ${j.personaName ? `<span class="badge badge-info">${esc(j.personaId ? `${j.personaId} · ` : "")}${esc(j.personaName)}</span>` : ""}
+                </div>
+                <div class="journey-steps">
+                  ${(j.steps || []).map((st, idx) => `
+                    ${idx > 0 ? `<div class="journey-arrow" aria-hidden="true">→</div>` : ""}
+                    <div class="journey-step">
+                      <div class="journey-step-num">Step ${esc(st.step || idx + 1)}</div>
+                      <div class="journey-step-title">${esc(st.title)}</div>
+                      ${st.touchpoint ? `<span class="badge">${esc(st.touchpoint)}</span>` : ""}
+                      ${st.action ? `<div class="journey-step-action">${esc(st.action)}</div>` : ""}
+                      ${st.pain ? `<div class="callout-mini pain"><strong>Pain:</strong> ${esc(st.pain)}</div>` : ""}
+                      ${st.opportunity ? `<div class="callout-mini opp"><strong>Opportunity:</strong> ${esc(st.opportunity)}</div>` : ""}
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `).join("") : `<div class="empty-state">No user journeys match the current filter.</div>`}
+          </section>
+        `;
+      };
+
+      const renderSequencerTab = () => {
+        const waves = (data.sequencer && Array.isArray(data.sequencer.waves)) ? data.sequencer.waves : [];
+        const personas = data.personas || [];
+        const q = state.search.trim().toLowerCase();
+
+        const matchesFeat = (f) => {
+          if (state.personaFilter !== "ALL" && f.personaId !== state.personaFilter) return false;
+          if (!q) return true;
+          return JSON.stringify(f).toLowerCase().includes(q);
+        };
+
+        return `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">6 & 7. Features & Release Sequencer (${waves.length} waves)</h2>
+              <span class="badge">Lean Inception Steps 6–7</span>
+            </div>
+            <div class="filter-bar no-print">
+              <div class="pills">
+                <button type="button" class="pill ${state.personaFilter === "ALL" ? "active" : ""}" data-persona="ALL">All Personas</button>
+                ${personas.map((p) => `<button type="button" class="pill ${state.personaFilter === p.id ? "active" : ""}" data-persona="${esc(p.id)}">${esc(p.id)} · ${esc(p.name)}</button>`).join("")}
+              </div>
+              <input type="search" class="search-input" id="feat-search" placeholder="Search feature, ID, epic..." value="${esc(state.search)}" />
+            </div>
+            ${waves.length ? `
+              <div class="wave-grid">
+                ${waves.map((w, wi) => {
+                  const feats = (w.features || []).filter(matchesFeat);
+                  return `
+                    <div class="wave-col ${wi === 0 ? "is-mvp" : ""}">
+                      <div class="wave-head">
+                        <div class="wave-title">
+                          <span>${esc(w.name)}</span>
+                          <span class="badge ${wi === 0 ? "badge-primary" : ""}">${feats.length}</span>
+                        </div>
+                        ${w.goal ? `<div class="wave-goal">${esc(w.goal)}</div>` : ""}
+                      </div>
+                      ${feats.length ? feats.map((f) => `
+                        <div class="feat-card">
+                          <div class="feat-top">
+                            <span class="badge badge-info">${esc(f.id || "F")}</span>
+                            ${f.confidence ? `<span class="badge ${confBadge(f.confidence)}">Conf: ${esc(f.confidence)}</span>` : ""}
+                          </div>
+                          <div class="feat-title">${esc(f.title)}</div>
+                          ${f.description ? `<div class="feat-desc">${esc(f.description)}</div>` : ""}
+                          <div class="feat-meta">
+                            ${f.effort ? `<span class="badge">Effort: ${esc(f.effort)}</span>` : ""}
+                            ${f.businessValue ? `<span class="badge">Biz: ${esc(f.businessValue)}</span>` : ""}
+                            ${f.uxValue ? `<span class="badge">UX: ${esc(f.uxValue)}</span>` : ""}
+                            ${f.personaId ? `<span class="badge">${esc(f.personaId)}</span>` : ""}
+                            ${f.journeyId ? `<span class="badge">${esc(f.journeyId)}</span>` : ""}
+                            ${f.epicKey ? `<span class="badge badge-primary">${esc(f.epicKey)}</span>` : ""}
+                          </div>
+                        </div>
+                      `).join("") : `<div class="empty-state">No matching features</div>`}
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            ` : `<div class="empty-state">No sequencer waves defined yet.</div>`}
+          </section>
+        `;
+      };
+
+      const renderMvpTab = () => {
+        const mvp = data.mvpCanvas || {};
+        const hasMvp = mvp.proposal || mvp.result || (mvp.features && mvp.features.length) || (mvp.metrics && mvp.metrics.length);
+
+        return `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">8. MVP Canvas</h2>
+              <span class="badge">Lean Inception Step 8</span>
+            </div>
+            ${hasMvp ? `
+              <div class="canvas-grid">
+                <div class="canvas-cell">
+                  <div class="sub-label">Segmented Personas</div>
+                  ${(mvp.personas && mvp.personas.length) ? `<ul class="clean-list">${mvp.personas.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+                </div>
+                <div class="canvas-cell mvp-highlight">
+                  <div class="sub-label" style="color:var(--primary);">MVP Proposal</div>
+                  <div style="font-size:0.9rem;color:var(--text);">${esc(mvp.proposal || "—")}</div>
+                </div>
+                <div class="canvas-cell">
+                  <div class="sub-label">Expected Result</div>
+                  <div style="font-size:0.88rem;color:var(--prose);">${esc(mvp.result || "—")}</div>
+                </div>
+                <div class="canvas-cell span-2">
+                  <div class="sub-label">MVP Features</div>
+                  ${(mvp.features && mvp.features.length) ? `<ul class="clean-list">${mvp.features.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+                </div>
+                <div class="canvas-cell">
+                  <div class="sub-label">Journeys Covered</div>
+                  ${(mvp.journeys && mvp.journeys.length) ? `<ul class="clean-list">${mvp.journeys.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+                </div>
+                <div class="canvas-cell">
+                  <div class="sub-label">Cost & Schedule</div>
+                  <div style="font-size:0.88rem;color:var(--text);">${esc(mvp.costAndSchedule || "—")}</div>
+                </div>
+                <div class="canvas-cell span-2">
+                  <div class="sub-label">Metrics to Validate Hypothesis</div>
+                  ${(mvp.metrics && mvp.metrics.length) ? `<ul class="clean-list">${mvp.metrics.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+                </div>
+              </div>
+            ` : `<div class="empty-state">MVP Canvas not defined yet.</div>`}
+          </section>
+        `;
+      };
+
+      const render = () => {
+        const proj = data.project || {};
+        const phases = data.phases || [];
+        const doneCount = phases.filter((p) => String(p.state).toLowerCase() === "done").length;
+        const pct = phases.length ? Math.round((doneCount / phases.length) * 100) : 0;
+
+        document.title = proj.name ? `${proj.name} — Lean Inception Board` : "Lean Inception Board";
+
+        let bodyHtml = "";
+        if (state.tab === "all") {
+          bodyHtml = renderVisionTab() + renderPersonasTab() + renderJourneysTab() + renderSequencerTab() + renderMvpTab();
+        } else if (state.tab === "vision") {
+          bodyHtml = renderVisionTab();
+        } else if (state.tab === "personas") {
+          bodyHtml = renderPersonasTab();
+        } else if (state.tab === "journeys") {
+          bodyHtml = renderJourneysTab();
+        } else if (state.tab === "sequencer") {
+          bodyHtml = renderSequencerTab();
+        } else if (state.tab === "mvp") {
+          bodyHtml = renderMvpTab();
+        }
+
+        const tabs = [
+          { id: "vision", label: "1–2 · Vision & Trade-offs" },
+          { id: "personas", label: "3–4 · Personas & Empathy" },
+          { id: "journeys", label: "5 · User Journeys" },
+          { id: "sequencer", label: "6–7 · Features & Sequencer" },
+          { id: "mvp", label: "8 · MVP Canvas" },
+          { id: "all", label: "All (Full View)" }
+        ];
+
+        document.getElementById("app").innerHTML = `
+          <header class="header">
+            <div>
+              <div class="header-meta">
+                <span class="badge badge-primary">Lean Inception</span>
+                ${proj.status ? `<span class="badge badge-info">${esc(proj.status)}</span>` : ""}
+                ${proj.owner ? `<span class="badge">${esc(proj.owner)}</span>` : ""}
+                ${proj.lastUpdated ? `<span class="badge">Updated ${esc(proj.lastUpdated)}</span>` : ""}
+              </div>
+              <h1 class="title">${esc(proj.name || "Lean Inception Board")}</h1>
+              ${proj.tagline ? `<div class="subtitle">${esc(proj.tagline)}</div>` : ""}
+            </div>
+            <div class="controls">
+              <button type="button" class="btn" id="theme-btn">${state.theme === "dark" ? "Light" : "Dark"}</button>
+              <button type="button" class="btn" id="print-btn">Print / PDF</button>
+            </div>
+          </header>
+
+          <section class="stepper-card">
+            <div class="stepper-top">
+              <span class="sub-label" style="margin:0;">Inception Progress · Click any step to jump</span>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <span class="progress-label">${doneCount}/${phases.length} phases (${pct}%)</span>
+              </div>
+            </div>
+            <div class="stepper-grid">
+              ${phases.map((ph) => {
+                const st = String(ph.state || "pending").toLowerCase();
+                const icon = st === "done" ? "✓" : st === "active" ? "●" : "○";
+                return `
+                  <button type="button" class="phase-step ${esc(st)}" data-jump-tab="${esc(ph.tab || "vision")}">
+                    <span class="phase-step-num"><span>Step ${esc(ph.step)}</span><span>${icon}</span></span>
+                    <span class="phase-step-label">${esc(ph.label)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+
+          <nav class="tabs no-print" role="tablist">
+            ${tabs.map((t) => `<button type="button" role="tab" class="tab-btn ${state.tab === t.id ? "active" : ""}" data-tab="${esc(t.id)}">${esc(t.label)}</button>`).join("")}
+          </nav>
+
+          <main>${bodyHtml}</main>
+
+          <footer class="footer">
+            SDLC Lean Inception Board · Projection generated from docs/inception/ Markdown specs${data.generatedAt ? ` · Updated ${esc(data.generatedAt)}` : ""} · Markdown remains the Single Source of Truth
+          </footer>
+        `;
+
+        document.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.tab = btn.getAttribute("data-tab");
+            localStorage.setItem("sdlc_inception_tab", state.tab);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.tab = btn.getAttribute("data-jump-tab");
+            localStorage.setItem("sdlc_inception_tab", state.tab);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-persona]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.personaFilter = btn.getAttribute("data-persona");
+            render();
+          });
+        });
+
+        const searchEl = document.getElementById("feat-search");
+        if (searchEl) {
+          searchEl.addEventListener("input", (e) => {
+            state.search = e.target.value;
+            render();
+            const next = document.getElementById("feat-search");
+            if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+          });
+        }
+
+        const themeBtn = document.getElementById("theme-btn");
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            localStorage.setItem("sdlc_board_theme", state.theme);
+            document.documentElement.setAttribute("data-theme", state.theme);
+            render();
+          });
+        }
+
+        const printBtn = document.getElementById("print-btn");
+        if (printBtn) {
+          printBtn.addEventListener("click", () => {
+            const prev = state.tab;
+            state.tab = "all";
+            render();
+            window.print();
+            state.tab = prev;
+            render();
+          });
+        }
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>

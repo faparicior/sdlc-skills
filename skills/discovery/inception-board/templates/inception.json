@@ -1,0 +1,117 @@
+{
+  "$comment": "Canonical data projection for /inception-board. Derived from docs/inception/1-* through 8-*. Markdown files remain the Single Source of Truth.",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-01-01T00:00:00Z",
+  "project": {
+    "name": "Product / Initiative Name",
+    "tagline": "One-sentence summary of what this Lean Inception defines",
+    "owner": "Product & Engineering",
+    "lastUpdated": "2026-01-01",
+    "status": "In Progress"
+  },
+  "phases": [
+    { "id": "vision", "step": 1, "label": "Vision & Boundaries", "state": "done", "tab": "vision", "artifact": "./1-product-vision-and-boundaries.md" },
+    { "id": "tradeoffs", "step": 2, "label": "Trade-offs", "state": "done", "tab": "vision", "artifact": "./2-tradeoffs.md" },
+    { "id": "personas", "step": 3, "label": "Personas", "state": "done", "tab": "personas", "artifact": "./3-personas.md" },
+    { "id": "empathy", "step": 4, "label": "Empathy Maps", "state": "done", "tab": "personas", "artifact": "./4-empathy-map.md" },
+    { "id": "journeys", "step": 5, "label": "User Journeys", "state": "active", "tab": "journeys", "artifact": "./5-user-journeys/" },
+    { "id": "brainstorming", "step": 6, "label": "Brainstorming", "state": "pending", "tab": "sequencer", "artifact": "./6-brainstorming.md" },
+    { "id": "sequencer", "step": 7, "label": "Sequencer Waves", "state": "pending", "tab": "sequencer", "artifact": "./7-features-and-sequencing.md" },
+    { "id": "mvp", "step": 8, "label": "MVP Canvas", "state": "pending", "tab": "mvp", "artifact": "./8-mvp-canvas-definition.md" }
+  ],
+  "vision": {
+    "for": "Target customer segment",
+    "who": "Core need or pain point",
+    "the": "Product Name",
+    "isA": "Product category",
+    "that": "Key benefit / compelling reason to use",
+    "unlike": "Primary alternative or status quo",
+    "ourProduct": "Primary differentiation"
+  },
+  "boundaries": {
+    "is": ["Concrete identity 1"],
+    "isNot": ["Explicit non-identity 1"],
+    "does": ["Core capability 1"],
+    "doesNot": ["Explicit non-capability 1"]
+  },
+  "tradeoffs": [
+    {
+      "dimension": "Time to Market vs Feature Completeness",
+      "left": "Feature Completeness",
+      "right": "Time to Market",
+      "score": 4,
+      "rationale": "Ship focused MVP in 6 weeks to validate demand early."
+    }
+  ],
+  "personas": [
+    {
+      "id": "P1",
+      "name": "Persona Name",
+      "role": "Role / Segment",
+      "profile": "Short 1–2 sentence demographic & behavioral context.",
+      "goals": ["Primary goal 1"],
+      "pains": ["Primary friction 1"],
+      "empathy": {
+        "says": ["Representative quote"],
+        "thinks": ["Internal worry or expectation"],
+        "does": ["Observable daily behaviour"],
+        "feels": ["Emotional state / frustration"]
+      }
+    }
+  ],
+  "journeys": [
+    {
+      "id": "J1",
+      "title": "Journey Title",
+      "personaId": "P1",
+      "personaName": "Persona Name",
+      "goal": "What the persona wants to accomplish",
+      "steps": [
+        {
+          "step": 1,
+          "title": "Step Title",
+          "action": "What the user does at this step",
+          "touchpoint": "Web App / Email / API",
+          "pain": "Friction or risk at this step (or null)",
+          "opportunity": "How our product solves or improves it (or null)"
+        }
+      ]
+    }
+  ],
+  "sequencer": {
+    "waves": [
+      {
+        "id": "W1",
+        "name": "Wave 1 · MVP",
+        "goal": "Validate core value proposition with earliest adopters",
+        "features": [
+          {
+            "id": "F01",
+            "title": "Feature Title",
+            "description": "Short 1-line outcome of the feature.",
+            "personaId": "P1",
+            "journeyId": "J1",
+            "effort": "M",
+            "businessValue": "High",
+            "uxValue": "High",
+            "confidence": "High",
+            "status": "planned",
+            "epicKey": null
+          }
+        ]
+      }
+    ]
+  },
+  "mvpCanvas": {
+    "personas": ["P1 — Persona Name"],
+    "proposal": "Clear statement of what the MVP validates.",
+    "result": "Expected business & user outcome.",
+    "features": ["F01 — Feature Title"],
+    "journeys": ["J1 — Journey Title"],
+    "costAndSchedule": "Estimated duration & team size (e.g., 6 weeks · 2 devs + 1 PM).",
+    "metrics": ["Metric 1 with target threshold"]
+  },
+  "artifacts": [
+    { "label": "1. Vision & Boundaries", "path": "./1-product-vision-and-boundaries.md", "status": "Done" }
+  ]
+}
