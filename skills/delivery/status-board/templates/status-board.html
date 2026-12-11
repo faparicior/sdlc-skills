@@ -1,39 +1,55 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SDLC Status Board</title>
   <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-muted: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --primary: #4f46e5;
-      --primary-soft: #eef2ff;
-      --primary-border: #c7d2fe;
-      --success: #059669;
-      --success-soft: #ecfdf5;
-      --success-border: #a7f3d0;
-      --warning: #d97706;
-      --warning-soft: #fffbeb;
-      --warning-border: #fde68a;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --danger-border: #fecaca;
-      --info: #0284c7;
-      --info-soft: #f0f9ff;
-      --info-border: #bae6fd;
-      --radius: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    /* Neutral editorial-technical theme (warm olive-neutral + mint accent, 4px radius, hairlines, zero card shadows) */
+    :root,
+    [data-theme="light"] {
+      --bg: #f6f6f3;
+      --surface: #edede8;
+      --surface-strong: #e5e5e1;
+      --surface-card: #fafaf8;
+      --border: #cfcfc9;
+      --border-strong: #b8b8b0;
+      --text: #222220;
+      --prose: #3a3a36;
+      --text-secondary: #52524d;
+      --text-muted: #666660;
+      --primary: #0f6f53;
+      --primary-soft: #cdebdf;
+      --primary-high: #0c4938;
+      --primary-text: #ffffff;
+      --success: #0f6f53;
+      --warning: #9a6b1f;
+      --danger: #b85437;
+      --corner: #222220;
+      --radius: 4px;
+      --font: 'Inter', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #171714;
+      --surface: #1e1e1b;
+      --surface-strong: #252522;
+      --surface-card: #1b1b18;
+      --border: #33332e;
+      --border-strong: #4a4a43;
+      --text: #e8e8e4;
+      --prose: #cfcfc8;
+      --text-secondary: #b3b3ac;
+      --text-muted: #8f8f88;
+      --primary: #78e5c1;
+      --primary-soft: #102e25;
+      --primary-high: #c8f7e7;
+      --primary-text: #0c1713;
+      --success: #78e5c1;
+      --warning: #c9973f;
+      --danger: #d97757;
+      --corner: #7d7d76;
     }
 
     * { box-sizing: border-box; }
@@ -42,15 +58,15 @@
       margin: 0;
       font-family: var(--font);
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      color: var(--prose);
+      line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 24px 20px 48px;
+      padding: 28px 24px 56px;
     }
 
     /* Header */
@@ -59,7 +75,6 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px 24px;
-      box-shadow: var(--shadow);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -72,111 +87,144 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
+      gap: 6px;
+      margin-bottom: 10px;
     }
 
     .title {
       margin: 0;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-size: 1.55rem;
+      font-weight: 540;
+      letter-spacing: -0.025em;
+      line-height: 1.24;
       color: var(--text);
     }
 
     .subtitle {
-      margin: 6px 0 0;
-      font-size: 0.875rem;
+      margin: 8px 0 0;
+      font-size: 0.82rem;
       color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 14px;
+      font-family: var(--mono);
+    }
+
+    .subtitle strong {
+      color: var(--text);
+      font-weight: 600;
     }
 
     .subtitle code {
       font-family: var(--mono);
-      font-size: 0.8rem;
-      background: var(--surface-muted);
+      font-size: 0.78rem;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
       padding: 1px 6px;
-      border-radius: 4px;
-      color: var(--text-secondary);
+      border-radius: var(--radius);
+      color: var(--text);
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .segmented {
       display: inline-flex;
-      background: var(--surface-muted);
+      background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 3px;
+      border-radius: var(--radius);
+      padding: 2px;
     }
 
     .segmented button {
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-family: var(--font);
-      font-size: 0.8125rem;
+      font-family: var(--mono);
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 6px;
+      letter-spacing: 0.02em;
+      padding: 5px 10px;
+      border-radius: 3px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: color 0.12s ease, background-color 0.12s ease;
     }
 
+    .segmented button:hover { color: var(--text); }
+
     .segmented button.active {
-      background: var(--surface);
-      color: var(--primary);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+      background: var(--primary-soft);
+      color: var(--primary-high);
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
+      border: 1px solid var(--border);
+      background: var(--bg);
       color: var(--text-secondary);
-      font-family: var(--font);
-      font-size: 0.8125rem;
+      font-family: var(--mono);
+      font-size: 0.74rem;
       font-weight: 600;
-      padding: 7px 12px;
-      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      border-radius: var(--radius);
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
     }
 
-    .btn:hover { background: var(--surface-muted); color: var(--text); }
+    .btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-strong); }
 
-    /* Badges */
+    /* Badges — whisper-quiet 4px mono chrome */
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-size: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.7rem;
       font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
+      letter-spacing: 0.03em;
+      padding: 2px 7px;
+      border-radius: var(--radius);
       border: 1px solid var(--border);
-      background: var(--surface-muted);
+      background: var(--bg);
       color: var(--text-secondary);
       text-decoration: none;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
-    .badge-success { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
-    .badge-warning { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
-    .badge-danger  { background: var(--danger-soft);  color: var(--danger);  border-color: var(--danger-border); }
-    .badge-info    { background: var(--info-soft);    color: var(--info);    border-color: var(--info-border); }
+    .badge-primary {
+      background: var(--primary-soft);
+      color: var(--primary-high);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
+    .badge-success {
+      background: var(--bg);
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 38%, var(--border));
+    }
+    .badge-warning {
+      background: var(--bg);
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 42%, var(--border));
+    }
+    .badge-danger {
+      background: var(--bg);
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    }
+    .badge-info {
+      background: var(--surface-strong);
+      color: var(--text);
+      border-color: var(--border);
+    }
 
-    a.badge:hover { filter: brightness(0.95); }
+    a.badge:hover { border-color: var(--primary); color: var(--primary); }
 
     /* Cards & Sections */
     .card {
@@ -184,8 +232,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 20px 24px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .section-header {
@@ -199,82 +246,112 @@
 
     .section-title {
       margin: 0;
-      font-size: 1rem;
-      font-weight: 700;
+      font-size: 1.05rem;
+      font-weight: 540;
+      letter-spacing: -0.015em;
       color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      border-left: 2px solid var(--primary);
+      padding-left: 0.65rem;
+      line-height: 1.25;
     }
 
     /* Stepper */
     .stepper {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
       margin-bottom: 16px;
     }
 
     .step {
       position: relative;
-      padding: 12px 14px;
-      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      border-radius: var(--radius);
       border: 1px solid var(--border);
-      background: var(--surface-muted);
+      background: var(--bg);
       display: flex;
       align-items: center;
       gap: 10px;
     }
 
     .step-icon {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
       flex-shrink: 0;
-      background: var(--border);
-      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
     }
 
     .step.done {
-      background: var(--success-soft);
-      border-color: var(--success-border);
+      border-color: var(--border);
+      background: var(--bg);
     }
     .step.done .step-icon {
-      background: var(--success);
-      color: #fff;
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      background: var(--primary-soft);
+      color: var(--primary-high);
     }
 
     .step.active {
       background: var(--primary-soft);
-      border-color: var(--primary);
-      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14);
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
     }
     .step.active .step-icon {
       background: var(--primary);
-      color: #fff;
+      border-color: var(--primary);
+      color: var(--primary-text);
     }
 
     .step.skipped {
       border-style: dashed;
-      opacity: 0.65;
+      opacity: 0.55;
     }
 
     .step-label {
-      font-size: 0.85rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 560;
       color: var(--text);
+      line-height: 1.25;
     }
 
     .step-state {
-      font-size: 0.72rem;
+      font-family: var(--mono);
+      font-size: 0.66rem;
       color: var(--text-muted);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
+      margin-top: 2px;
+    }
+
+    /* Architectural corner brackets (⌜ ⌝ ⌞ ⌟) on featured containers */
+    .focus-box.now,
+    .blocker-banner {
+      position: relative;
+      overflow: visible;
+    }
+    .focus-box.now::after,
+    .blocker-banner::after {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      pointer-events: none;
+      background:
+        linear-gradient(to right, var(--corner) 7px, transparent 7px) 0 0 / 100% 1px no-repeat,
+        linear-gradient(to left, var(--corner) 7px, transparent 7px) 100% 0 / 100% 1px no-repeat,
+        linear-gradient(to right, var(--corner) 7px, transparent 7px) 0 100% / 100% 1px no-repeat,
+        linear-gradient(to left, var(--corner) 7px, transparent 7px) 100% 100% / 100% 1px no-repeat,
+        linear-gradient(to bottom, var(--corner) 7px, transparent 7px) 0 0 / 1px 100% no-repeat,
+        linear-gradient(to bottom, var(--corner) 7px, transparent 7px) 100% 0 / 1px 100% no-repeat,
+        linear-gradient(to top, var(--corner) 7px, transparent 7px) 0 100% / 1px 100% no-repeat,
+        linear-gradient(to top, var(--corner) 7px, transparent 7px) 100% 100% / 1px 100% no-repeat;
     }
 
     /* Focus Strip */
@@ -286,50 +363,56 @@
 
     .focus-box {
       padding: 14px 16px;
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius);
       border: 1px solid var(--border);
       background: var(--bg);
     }
 
     .focus-box.now {
-      border-left: 4px solid var(--primary);
-      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+      background: var(--surface-card);
     }
 
     .focus-box.next {
-      border-left: 4px solid var(--info);
-      background: var(--info-soft);
+      background: var(--bg);
     }
 
     .focus-label {
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
     }
+
+    .focus-box.now .focus-label { color: var(--primary); }
 
     .focus-text {
       font-size: 0.92rem;
-      font-weight: 500;
+      font-weight: 480;
       color: var(--text);
+      line-height: 1.5;
     }
 
     /* Blockers */
     .blocker-banner {
-      background: var(--warning-soft);
-      border: 1px solid var(--warning-border);
-      border-left: 4px solid var(--warning);
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--warning) 42%, var(--border));
       border-radius: var(--radius);
       padding: 16px 20px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+    }
+
+    .blocker-banner .section-title {
+      border-left-color: var(--warning);
     }
 
     .blocker-item {
-      background: var(--surface);
-      border: 1px solid var(--warning-border);
-      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 12px 14px;
       margin-top: 10px;
       display: flex;
@@ -340,7 +423,7 @@
     }
 
     .blocker-question {
-      font-weight: 600;
+      font-weight: 540;
       font-size: 0.9rem;
       color: var(--text);
     }
@@ -348,33 +431,37 @@
     /* Rationale */
     .story-quote {
       background: var(--bg);
-      border-left: 3px solid var(--primary);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--primary);
       padding: 14px 16px;
-      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      border-radius: var(--radius);
       margin-bottom: 16px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+      color: var(--prose);
     }
 
-    .story-quote strong { color: var(--primary); }
+    .story-quote strong { color: var(--text); font-weight: 600; }
 
     .two-col {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
+      gap: 12px;
     }
 
     .info-box {
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius);
       padding: 14px 16px;
       background: var(--bg);
     }
 
     .info-box h4 {
       margin: 0 0 8px;
-      font-size: 0.8rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
     }
 
@@ -382,7 +469,7 @@
       margin: 0;
       padding-left: 18px;
       font-size: 0.88rem;
-      color: var(--text-secondary);
+      color: var(--prose);
     }
 
     .clean-list li { margin-bottom: 4px; }
@@ -390,23 +477,30 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.875rem;
-      margin-top: 12px;
+      font-size: 0.88rem;
+      margin-top: 14px;
     }
 
     th, td {
       text-align: left;
-      padding: 10px 12px;
+      padding: 10px 14px 10px 0;
       border-bottom: 1px solid var(--border);
+      vertical-align: top;
     }
 
+    th:last-child, td:last-child { padding-right: 0; }
+
     th {
-      font-size: 0.75rem;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
-      background: var(--surface-muted);
+      background: transparent;
     }
+
+    td strong { color: var(--text); font-weight: 560; }
 
     /* Progress Bar */
     .progress-wrap {
@@ -418,32 +512,33 @@
 
     .progress-bar {
       flex: 1;
-      height: 8px;
-      background: var(--surface-muted);
-      border-radius: 999px;
+      height: 5px;
+      background: var(--surface-strong);
+      border-radius: 2px;
       overflow: hidden;
-      border: 1px solid var(--border);
     }
 
     .progress-fill {
       height: 100%;
-      background: var(--success);
-      border-radius: 999px;
+      background: var(--primary);
+      border-radius: 2px;
       transition: width 0.25s ease;
     }
 
     .progress-label {
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     /* Kanban */
     .kanban-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(220px, 1fr));
-      gap: 14px;
+      gap: 12px;
       overflow-x: auto;
     }
 
@@ -457,9 +552,10 @@
     .kanban-col {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius);
       padding: 12px;
       min-height: 160px;
+      min-width: 0;
     }
 
     .kanban-col-header {
@@ -467,24 +563,28 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-secondary);
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
     }
 
     .slice-card {
-      background: var(--surface);
+      background: var(--surface-card);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius);
       padding: 14px;
       margin-bottom: 10px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+      overflow: hidden;
     }
 
     .slice-card.is-blocked {
-      border-left: 3px solid var(--warning);
+      border-left: 2px solid var(--warning);
     }
 
     .slice-top {
@@ -497,25 +597,27 @@
 
     .slice-id {
       font-family: var(--mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--primary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary-high);
       background: var(--primary-soft);
-      padding: 2px 7px;
-      border-radius: 5px;
+      padding: 2px 6px;
+      border-radius: var(--radius);
     }
 
     .slice-title {
       font-size: 0.92rem;
-      font-weight: 700;
+      font-weight: 560;
       margin: 4px 0;
       color: var(--text);
+      line-height: 1.35;
     }
 
     .slice-why {
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       color: var(--text-secondary);
       margin: 0 0 10px;
+      line-height: 1.5;
     }
 
     .ticket-list {
@@ -530,29 +632,30 @@
       align-items: center;
       gap: 5px;
       font-family: var(--mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 600;
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      background: var(--surface);
+      padding: 3px 7px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
       color: var(--text);
       text-decoration: none;
+      transition: border-color 0.12s ease, color 0.12s ease;
     }
 
     a.ticket-chip:hover {
       border-color: var(--primary);
       color: var(--primary);
-      background: var(--primary-soft);
     }
 
     .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
       display: inline-block;
+      flex-shrink: 0;
     }
-    .dot-todo { background: #94a3b8; }
+    .dot-todo { background: var(--text-muted); }
     .dot-in_progress { background: var(--primary); }
     .dot-in_review { background: var(--warning); }
     .dot-done { background: var(--success); }
@@ -562,30 +665,31 @@
     .milestone-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .milestone-row {
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius);
       padding: 16px;
       background: var(--bg);
     }
 
     .milestone-row.is-blocked {
-      border-left: 4px solid var(--warning);
+      border-left: 2px solid var(--warning);
     }
 
     /* Phases (Dev View) */
     .phases-wrap {
       margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px dashed var(--border);
+      border-top: 1px solid var(--border);
     }
 
     .phase-item {
-      background: var(--surface-muted);
-      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
       padding: 8px 10px;
       margin-top: 6px;
       font-size: 0.8rem;
@@ -596,11 +700,12 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      font-weight: 600;
+      font-weight: 560;
+      color: var(--text);
     }
 
     .phase-files {
-      margin-top: 4px;
+      margin-top: 5px;
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
@@ -608,46 +713,287 @@
 
     .phase-files code {
       font-family: var(--mono);
-      font-size: 0.72rem;
-      background: var(--surface);
+      font-size: 0.7rem;
+      background: var(--bg);
       border: 1px solid var(--border);
       padding: 1px 5px;
-      border-radius: 4px;
+      border-radius: var(--radius);
       color: var(--text-secondary);
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* External Systems & Cross-Repo Touchpoints */
+    .ext-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .ext-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ext-card.is-deploy-first {
+      border-left: 2px solid var(--primary);
+    }
+
+    .ext-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ext-name {
+      font-size: 0.9rem;
+      font-weight: 560;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .ext-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+
+    .ext-change {
+      font-size: 0.83rem;
+      color: var(--prose);
+      line-height: 1.48;
+    }
+
+    /* Visual Architecture Flow Canvas (Swimlanes + Compact Boxes + Curved SVG Edges) */
+    .flow-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .flow-canvas {
+      position: relative;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(175px, 1fr);
+      gap: 36px;
+      min-width: 900px;
+      padding: 14px 12px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .flow-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .flow-edge {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 1.5;
+      transition: stroke 0.14s ease, stroke-width 0.14s ease, opacity 0.14s ease;
+    }
+
+    .flow-edge.is-highlight {
+      stroke: var(--primary);
+      stroke-width: 2.2;
+      opacity: 1;
+    }
+
+    .flow-edge.is-dim {
+      opacity: 0.16;
+    }
+
+    .flow-edge-label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      fill: var(--text-muted);
+      text-anchor: middle;
+      transition: opacity 0.14s ease, fill 0.14s ease;
+    }
+
+    .flow-edge-label.is-highlight {
+      fill: var(--primary);
+      opacity: 1;
+    }
+
+    .flow-edge-label.is-dim {
+      opacity: 0.16;
+    }
+
+    .flow-lane {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .flow-lane-head {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .flow-lane.is-domain .flow-lane-head {
+      border-bottom-color: var(--primary);
+    }
+
+    .flow-lane-kicker {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .flow-lane.is-domain .flow-lane-kicker { color: var(--primary); }
+
+    .flow-lane-title {
+      font-size: 0.8rem;
+      font-weight: 560;
+      color: var(--text);
+      margin-top: 1px;
+    }
+
+    .flow-nodes {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .flow-node {
+      position: relative;
+      background: var(--surface-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 9px 10px;
+      cursor: default;
+      transition: border-color 0.14s ease, opacity 0.14s ease, background-color 0.14s ease;
+    }
+
+    .flow-node.is-external {
+      border-style: dashed;
+      background: var(--surface);
+    }
+
+    .flow-node.is-domain {
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    }
+
+    .flow-node:hover,
+    .flow-node.is-highlight {
+      border-color: var(--primary);
+      background: var(--surface-card);
+      opacity: 1;
+    }
+
+    .flow-node.is-dim {
+      opacity: 0.28;
+    }
+
+    .flow-node-title {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .flow-node-sub {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .flow-node-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .flow-node-foot .badge {
+      font-size: 0.63rem;
+      padding: 1px 5px;
+    }
+
+    .action-new {
+      color: var(--primary-high);
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
+
+    .action-modify {
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 42%, var(--border));
+    }
+
+    .action-remove {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
     }
 
     /* Risks & Artifacts */
     .kv-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+      gap: 10px;
     }
 
     .kv-item {
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+      border-radius: var(--radius);
       padding: 12px 14px;
       background: var(--bg);
     }
 
     .kv-label {
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       color: var(--text-muted);
       margin-bottom: 4px;
     }
 
     .kv-value {
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       color: var(--text);
     }
 
     .artifact-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 6px;
       margin-top: 12px;
     }
 
@@ -657,7 +1003,8 @@
 
     details summary {
       cursor: pointer;
-      font-size: 0.84rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
       font-weight: 600;
       color: var(--text-secondary);
       user-select: none;
@@ -670,23 +1017,41 @@
 
     .footer {
       text-align: center;
-      font-size: 0.78rem;
+      font-family: var(--mono);
+      font-size: 0.72rem;
       color: var(--text-muted);
       margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
     }
 
     .empty-state {
-      font-size: 0.82rem;
+      font-family: var(--mono);
+      font-size: 0.76rem;
       color: var(--text-muted);
       text-align: center;
       padding: 20px 8px;
     }
 
     @media print {
+      :root, [data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #f6f6f3;
+        --surface-strong: #edede8;
+        --surface-card: #ffffff;
+        --border: #cfcfc9;
+        --text: #222220;
+        --prose: #3a3a36;
+        --text-secondary: #52524d;
+        --text-muted: #666660;
+        --primary: #0f6f53;
+        --primary-soft: #cdebdf;
+        --primary-high: #0c4938;
+      }
       body { background: #fff; }
       .container { max-width: 100%; padding: 0; }
       .controls, .no-print { display: none !important; }
-      .card, .header, .blocker-banner { box-shadow: none; break-inside: avoid; }
+      .card, .header, .blocker-banner { break-inside: avoid; }
     }
   </style>
 </head>
@@ -704,8 +1069,11 @@
 
       const state = {
         audience: new URLSearchParams(location.search).get("view") || localStorage.getItem("sdlc_board_audience") || "pm",
-        layout: localStorage.getItem("sdlc_board_layout") || "kanban"
+        layout: localStorage.getItem("sdlc_board_layout") || "kanban",
+        theme: localStorage.getItem("sdlc_board_theme") || "light",
+        flowSlice: "ALL"
       };
+      document.documentElement.setAttribute("data-theme", state.theme);
 
       const esc = (v) => String(v ?? "")
         .replace(/&/g, "&amp;")
@@ -749,32 +1117,48 @@
         return `<span class="ticket-chip" title="${esc(t.summary || t.key)}">${inner}</span>`;
       };
 
-      const renderPhases = (phases) => {
+      const renderPhases = (phases, compact) => {
         if (!phases || !phases.length) return "";
+        const totalTasks = phases.reduce((a, p) => a + (typeof p.tasksTotal === "number" ? p.tasksTotal : 0), 0);
+        const doneTasks = phases.reduce((a, p) => a + (typeof p.tasksDone === "number" ? p.tasksDone : 0), 0);
+        const summaryText = totalTasks > 0
+          ? `${phases.length} phase${phases.length > 1 ? "s" : ""} · ${doneTasks}/${totalTasks} tasks`
+          : `${phases.length} phase${phases.length > 1 ? "s" : ""}`;
+
+        const listHtml = phases.map((p) => {
+          const st = statusMeta(p.status);
+          const count = (typeof p.tasksTotal === "number" && p.tasksTotal > 0)
+            ? `${p.tasksDone || 0}/${p.tasksTotal}`
+            : st.label;
+          return `
+            <div class="phase-item">
+              <div class="phase-head">
+                <span><span class="dot dot-${st.key}" style="margin-right:6px;"></span>${esc(p.name)}</span>
+                <span class="badge ${st.cls}">${esc(count)}</span>
+              </div>
+              ${p.goal ? `<div style="color:var(--text-secondary);margin-top:3px;">${esc(p.goal)}</div>` : ""}
+              ${(p.files && p.files.length) ? `<div class="phase-files">${p.files.map((f) => `<code>${esc(f)}</code>`).join("")}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+
+        if (compact) {
+          return `
+            <details class="phases-wrap dev-only">
+              <summary>${esc(summaryText)}</summary>
+              ${listHtml}
+            </details>
+          `;
+        }
         return `
           <div class="phases-wrap dev-only">
-            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:4px;">Implementation Phases</div>
-            ${phases.map((p) => {
-              const st = statusMeta(p.status);
-              const count = (typeof p.tasksTotal === "number" && p.tasksTotal > 0)
-                ? `${p.tasksDone || 0}/${p.tasksTotal} tasks`
-                : st.label;
-              return `
-                <div class="phase-item">
-                  <div class="phase-head">
-                    <span><span class="dot dot-${st.key}" style="margin-right:6px;"></span>${esc(p.name)}</span>
-                    <span class="badge ${st.cls}">${esc(count)}</span>
-                  </div>
-                  ${p.goal ? `<div style="color:var(--text-secondary);margin-top:3px;">${esc(p.goal)}</div>` : ""}
-                  ${(p.files && p.files.length) ? `<div class="phase-files">${p.files.map((f) => `<code>${esc(f)}</code>`).join("")}</div>` : ""}
-                </div>
-              `;
-            }).join("")}
+            <div style="font-family:var(--mono);font-size:0.68rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);margin-bottom:4px;">Implementation Phases · ${esc(summaryText)}</div>
+            ${listHtml}
           </div>
         `;
       };
 
-      const renderSliceCard = (s) => {
+      const renderSliceCard = (s, compact) => {
         const isBlocked = (s.blockedBy && s.blockedBy.length > 0) || statusMeta(s.status).key === "blocked";
         const st = statusMeta(s.status);
         return `
@@ -788,7 +1172,7 @@
             ${(s.blockedBy && s.blockedBy.length) ? `<div style="font-size:0.76rem;color:var(--warning);font-weight:600;margin-bottom:6px;">Blocked by: ${esc(s.blockedBy.join(", "))}</div>` : ""}
             ${(s.dependencies && s.dependencies.length) ? `<div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:6px;">Deps: ${esc(s.dependencies.join(" · "))}</div>` : ""}
             ${(s.tickets && s.tickets.length) ? `<div class="ticket-list">${s.tickets.map(renderTicketChip).join("")}</div>` : ""}
-            ${renderPhases(s.phases)}
+            ${renderPhases(s.phases, compact)}
           </div>
         `;
       };
@@ -844,11 +1228,298 @@
                   <span>${esc(col.label)}</span>
                   <span class="badge">${col.items.length}</span>
                 </div>
-                ${col.items.length ? col.items.map(renderSliceCard).join("") : `<div class="empty-state">—</div>`}
+                ${col.items.length ? col.items.map((s) => renderSliceCard(s, true)).join("") : `<div class="empty-state">—</div>`}
               </div>
             `).join("")}
           </div>
         `;
+      };
+
+      const renderArchitectureSection = (arch) => {
+        if (!arch) return "";
+        const externals = Array.isArray(arch.externalTouchpoints) ? arch.externalTouchpoints : [];
+        const layers = arch.dddLayers || {};
+        const primary = Array.isArray(layers.primaryAdapters) ? layers.primaryAdapters : [];
+        const app = Array.isArray(layers.application) ? layers.application : [];
+        const domain = Array.isArray(layers.domain) ? layers.domain : [];
+        const secondary = Array.isArray(layers.secondaryAdapters) ? layers.secondaryAdapters : [];
+        const hasDdd = primary.length + app.length + domain.length + secondary.length > 0;
+
+        if (!externals.length && !hasDdd) return "";
+
+        const kindLabel = (k) => {
+          const map = {
+            gateway: "Gateway",
+            microservice: "Microservice",
+            messaging: "Messaging",
+            "shared-repo": "Shared Repo",
+            "external-api": "External API"
+          };
+          return map[String(k || "").toLowerCase()] || (k || "External");
+        };
+
+        const actionTag = (a) => {
+          const k = String(a || "modify").toLowerCase();
+          if (k === "new" || k === "add") return { cls: "action-new", label: "+ NEW" };
+          if (k === "remove" || k === "delete") return { cls: "action-remove", label: "- DEL" };
+          return { cls: "action-modify", label: "~ MOD" };
+        };
+
+        const upstreamExt = externals.filter((e) => String(e.direction || "").toLowerCase() === "upstream");
+        const downstreamExt = externals.filter((e) => String(e.direction || "").toLowerCase() !== "upstream");
+
+        const sliceSet = new Set();
+        [...primary, ...app, ...domain, ...secondary].forEach((it) => { if (it.slice) sliceSet.add(it.slice); });
+        const availableSlices = ["ALL", ...Array.from(sliceSet).sort()];
+
+        const matchesSlice = (it) => state.flowSlice === "ALL" || !it.slice || it.slice === state.flowSlice;
+
+        const makeDddNode = (it, isDomain) => {
+          const act = actionTag(it.action);
+          const dim = !matchesSlice(it) ? "is-dim" : "";
+          const nid = it.id || it.name;
+          return `
+            <div class="flow-node ${isDomain ? "is-domain" : ""} ${dim}" data-node-id="${esc(nid)}" title="${esc(it.note || it.name)}">
+              <div class="flow-node-title">${esc(it.name)}</div>
+              ${it.note ? `<div class="flow-node-sub">${esc(it.note)}</div>` : ""}
+              <div class="flow-node-foot">
+                <span class="badge ${act.cls}">${act.label}</span>
+                ${it.slice ? `<span class="badge">${esc(it.slice)}</span>` : ""}
+              </div>
+            </div>
+          `;
+        };
+
+        const makeExtNode = (ext) => {
+          const st = statusMeta(ext.status || "todo");
+          const nid = ext.id || ext.name;
+          const dep = typeof ext.deployOrder === "number" ? `#${ext.deployOrder}` : null;
+          return `
+            <div class="flow-node is-external" data-node-id="${esc(nid)}" title="${esc(ext.change || ext.name)}">
+              <div class="flow-node-title">${esc(ext.name)}</div>
+              ${ext.change ? `<div class="flow-node-sub">${esc(ext.change)}</div>` : ""}
+              <div class="flow-node-foot">
+                <span class="badge badge-info">${esc(kindLabel(ext.kind))}</span>
+                ${dep ? `<span class="badge ${ext.deployOrder === 1 ? "badge-primary" : ""}">Deploy ${dep}</span>` : ""}
+                <span class="badge ${st.cls}"><span class="dot dot-${st.key}"></span>${esc(st.label)}</span>
+              </div>
+            </div>
+          `;
+        };
+
+        const lanes = [];
+        if (upstreamExt.length) {
+          lanes.push({ kicker: "External · In", title: "Upstream Systems", isDomain: false, html: upstreamExt.map(makeExtNode).join("") });
+        }
+        if (hasDdd) {
+          lanes.push({ kicker: "01 · Inbound", title: "Primary Adapters", isDomain: false, html: primary.length ? primary.map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "02 · Orchestration", title: "Application Layer", isDomain: false, html: app.length ? app.map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "03 · Core", title: "Domain Model", isDomain: true, html: domain.length ? domain.map((i) => makeDddNode(i, true)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "04 · Outbound", title: "Secondary Adapters", isDomain: false, html: secondary.length ? secondary.map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
+        }
+        if (downstreamExt.length) {
+          lanes.push({ kicker: "External · Out", title: "Downstream & Repos", isDomain: false, html: downstreamExt.map(makeExtNode).join("") });
+        }
+
+        const sortedExternals = [...externals].sort((a, b) => {
+          const ao = typeof a.deployOrder === "number" ? a.deployOrder : 99;
+          const bo = typeof b.deployOrder === "number" ? b.deployOrder : 99;
+          return ao - bo;
+        });
+
+        const flowMapHtml = lanes.length ? `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">Architecture & Flow Impact Map</h2>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                ${availableSlices.length > 2 ? `
+                  <div class="segmented no-print" role="group" aria-label="Filter Flow by Slice">
+                    ${availableSlices.map((sl) => `<button type="button" data-flow-slice="${esc(sl)}" class="${state.flowSlice === sl ? "active" : ""}">${sl === "ALL" ? "All Slices" : esc(sl)}</button>`).join("")}
+                  </div>
+                ` : ""}
+                <span class="badge">Hover any box to trace path</span>
+              </div>
+            </div>
+            <div class="flow-scroll">
+              <div class="flow-canvas" id="flow-canvas">
+                <svg class="flow-svg" id="flow-svg" aria-hidden="true"></svg>
+                ${lanes.map((lane) => `
+                  <div class="flow-lane ${lane.isDomain ? "is-domain" : ""}">
+                    <div class="flow-lane-head">
+                      <div class="flow-lane-kicker">${esc(lane.kicker)}</div>
+                      <div class="flow-lane-title">${esc(lane.title)}</div>
+                    </div>
+                    <div class="flow-nodes">${lane.html}</div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+            ${externals.length ? `
+              <details style="margin-top:14px;">
+                <summary>External deploy sequence & tickets (${externals.length})</summary>
+                <div class="ext-grid" style="margin-top:10px;">
+                  ${sortedExternals.map((ext) => {
+                    const st = statusMeta(ext.status || "todo");
+                    const deployLabel = typeof ext.deployOrder === "number"
+                      ? (ext.deployOrder === 1 ? "Deploy #1 (First)" : `Deploy #${ext.deployOrder}`)
+                      : "Independent";
+                    const tHref = ext.url || (ext.ticket && data.change && data.change.ticketBaseUrl && !/pending/i.test(ext.ticket)
+                      ? data.change.ticketBaseUrl.replace(/\/?$/, "/") + encodeURIComponent(ext.ticket)
+                      : null);
+                    return `
+                      <div class="ext-card ${ext.deployOrder === 1 ? "is-deploy-first" : ""}">
+                        <div class="ext-head">
+                          <span class="ext-name">${esc(ext.name)}</span>
+                          <span class="badge ${st.cls}"><span class="dot dot-${st.key}"></span>${esc(st.label)}</span>
+                        </div>
+                        <div class="ext-meta">
+                          <span class="badge badge-info">${esc(kindLabel(ext.kind))}</span>
+                          ${ext.direction ? `<span class="badge">${esc(ext.direction)}</span>` : ""}
+                          <span class="badge ${ext.deployOrder === 1 ? "badge-primary" : ""}">${esc(deployLabel)}</span>
+                          ${ext.ticket ? (tHref
+                            ? `<a class="ticket-chip" href="${esc(tHref)}" target="_blank" rel="noopener noreferrer">${esc(ext.ticket)} ↗</a>`
+                            : `<span class="ticket-chip">${esc(ext.ticket)}</span>`) : ""}
+                        </div>
+                        ${ext.change ? `<div class="ext-change">${esc(ext.change)}</div>` : ""}
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </details>
+            ` : ""}
+          </section>
+        ` : "";
+
+        return flowMapHtml;
+      };
+
+      const drawFlowEdges = () => {
+        const canvas = document.getElementById("flow-canvas");
+        const svg = document.getElementById("flow-svg");
+        const edges = (data.architectureImpact && Array.isArray(data.architectureImpact.edges))
+          ? data.architectureImpact.edges
+          : [];
+        if (!canvas || !svg) return;
+
+        const cRect = canvas.getBoundingClientRect();
+        const w = canvas.scrollWidth;
+        const h = canvas.scrollHeight;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        svg.setAttribute("width", String(w));
+        svg.setAttribute("height", String(h));
+
+        const nodeEls = new Map();
+        canvas.querySelectorAll("[data-node-id]").forEach((el) => {
+          nodeEls.set(el.getAttribute("data-node-id"), el);
+        });
+
+        let defs = `
+          <defs>
+            <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="currentColor" />
+            </marker>
+          </defs>
+        `;
+
+        const paths = [];
+        edges.forEach((edge, idx) => {
+          const fromEl = nodeEls.get(edge.from);
+          const toEl = nodeEls.get(edge.to);
+          if (!fromEl || !toEl) return;
+          const r1 = fromEl.getBoundingClientRect();
+          const r2 = toEl.getBoundingClientRect();
+          const sameLane = Math.abs(r1.left - r2.left) < 24;
+          let d, mx, my;
+          if (sameLane) {
+            const goingDown = r2.top >= r1.top;
+            const x1 = r1.left - cRect.left + r1.width / 2 + canvas.scrollLeft;
+            const y1 = (goingDown ? r1.bottom : r1.top) - cRect.top + canvas.scrollTop;
+            const x2 = r2.left - cRect.left + r2.width / 2 + canvas.scrollLeft;
+            const y2 = (goingDown ? r2.top - 2 : r2.bottom + 2) - cRect.top + canvas.scrollTop;
+            d = `M ${x1} ${y1} L ${x2} ${y2}`;
+            mx = x1 + 14;
+            my = (y1 + y2) / 2;
+          } else {
+            const x1 = r1.right - cRect.left + canvas.scrollLeft;
+            const y1 = r1.top - cRect.top + r1.height / 2 + canvas.scrollTop;
+            const x2 = r2.left - cRect.left + canvas.scrollLeft;
+            const y2 = r2.top - cRect.top + r2.height / 2 + canvas.scrollTop;
+            const dx = Math.max(24, Math.abs(x2 - x1) * 0.45);
+            d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2 - 2} ${y2}`;
+            mx = (x1 + x2) / 2;
+            my = (y1 + y2) / 2 - 6;
+          }
+          const dim = fromEl.classList.contains("is-dim") || toEl.classList.contains("is-dim");
+          paths.push(`<path class="flow-edge ${dim ? "is-dim" : ""}" data-from="${esc(edge.from)}" data-to="${esc(edge.to)}" data-edge-idx="${idx}" d="${d}" marker-end="url(#flow-arrow)" style="color:var(--border-strong);" />`);
+          if (edge.label) {
+            paths.push(`<text class="flow-edge-label ${dim ? "is-dim" : ""}" data-from="${esc(edge.from)}" data-to="${esc(edge.to)}" x="${mx}" y="${my}">${esc(edge.label)}</text>`);
+          }
+        });
+
+        svg.innerHTML = defs + paths.join("");
+
+        // Interactive hover path tracing (BFS upstream + downstream)
+        const adjacencyOut = new Map();
+        const adjacencyIn = new Map();
+        edges.forEach((e) => {
+          if (!adjacencyOut.has(e.from)) adjacencyOut.set(e.from, []);
+          adjacencyOut.get(e.from).push(e.to);
+          if (!adjacencyIn.has(e.to)) adjacencyIn.set(e.to, []);
+          adjacencyIn.get(e.to).push(e.from);
+        });
+
+        const traceConnected = (startId) => {
+          const visited = new Set([startId]);
+          const walk = (adj) => {
+            const q = [startId];
+            while (q.length) {
+              const cur = q.shift();
+              (adj.get(cur) || []).forEach((nxt) => {
+                if (!visited.has(nxt)) { visited.add(nxt); q.push(nxt); }
+              });
+            }
+          };
+          walk(adjacencyOut);
+          walk(adjacencyIn);
+          return visited;
+        };
+
+        nodeEls.forEach((el, nid) => {
+          el.onmouseenter = () => {
+            const connected = traceConnected(nid);
+            nodeEls.forEach((nEl, id) => {
+              nEl.classList.toggle("is-highlight", connected.has(id));
+              nEl.classList.toggle("is-dim", !connected.has(id));
+            });
+            svg.querySelectorAll(".flow-edge, .flow-edge-label").forEach((edgeEl) => {
+              const f = edgeEl.getAttribute("data-from");
+              const t = edgeEl.getAttribute("data-to");
+              const hit = connected.has(f) && connected.has(t);
+              edgeEl.classList.toggle("is-highlight", hit);
+              edgeEl.classList.toggle("is-dim", !hit);
+              if (edgeEl.classList.contains("flow-edge")) {
+                edgeEl.style.color = hit ? "var(--primary)" : "var(--border-strong)";
+              }
+            });
+          };
+          el.onmouseleave = () => {
+            nodeEls.forEach((nEl) => {
+              nEl.classList.remove("is-highlight");
+              const sl = state.flowSlice;
+              if (sl === "ALL") nEl.classList.remove("is-dim");
+            });
+            if (state.flowSlice !== "ALL") {
+              render();
+              return;
+            }
+            svg.querySelectorAll(".flow-edge, .flow-edge-label").forEach((edgeEl) => {
+              edgeEl.classList.remove("is-highlight", "is-dim");
+              if (edgeEl.classList.contains("flow-edge")) {
+                edgeEl.style.color = "var(--border-strong)";
+              }
+            });
+          };
+        });
       };
 
       const render = () => {
@@ -894,6 +1565,7 @@
                 <button type="button" data-audience="pm" class="${state.audience === "pm" ? "active" : ""}">PM View</button>
                 <button type="button" data-audience="dev" class="${state.audience === "dev" ? "active" : ""}">Dev View</button>
               </div>
+              <button type="button" class="btn" id="theme-btn" aria-label="Toggle color theme">${state.theme === "dark" ? "Light" : "Dark"}</button>
               <button type="button" class="btn" id="print-btn">Print / PDF</button>
             </div>
           </header>
@@ -990,6 +1662,8 @@
             ${renderSlicesSection(slices)}
           </section>
 
+          ${renderArchitectureSection(data.architectureImpact)}
+
           <section class="card">
             <div class="section-header">
               <h2 class="section-title">Why We Are Doing This (Product Rationale)</h2>
@@ -1073,10 +1747,30 @@
           });
         });
 
+        const themeBtn = document.getElementById("theme-btn");
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            localStorage.setItem("sdlc_board_theme", state.theme);
+            document.documentElement.setAttribute("data-theme", state.theme);
+            render();
+          });
+        }
+
+        document.querySelectorAll("[data-flow-slice]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.flowSlice = btn.getAttribute("data-flow-slice");
+            render();
+          });
+        });
+
         const printBtn = document.getElementById("print-btn");
         if (printBtn) printBtn.addEventListener("click", () => window.print());
+
+        requestAnimationFrame(drawFlowEdges);
       };
 
+      window.addEventListener("resize", () => requestAnimationFrame(drawFlowEdges));
       render();
     })();
   </script>

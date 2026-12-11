@@ -120,6 +120,53 @@
     "keyInvariants": ["BR-001", "INV-001"],
     "productionSignal": "Log event or metric confirming rollout"
   },
+  "architectureImpact": {
+    "externalTouchpoints": [
+      {
+        "id": "krakend",
+        "name": "KrakenD API Gateway",
+        "kind": "gateway",
+        "direction": "upstream",
+        "deployOrder": 2,
+        "change": "Expose new endpoint route and rate-limit policy",
+        "status": "todo",
+        "ticket": "INFRA-101",
+        "url": null
+      },
+      {
+        "id": "event-contracts",
+        "name": "event-contracts-repo",
+        "kind": "shared-repo",
+        "direction": "downstream",
+        "deployOrder": 1,
+        "change": "Register ExampleCompleted v1 event schema and topic mapping",
+        "status": "done",
+        "ticket": "PLAT-42",
+        "url": null
+      }
+    ],
+    "dddLayers": {
+      "primaryAdapters": [
+        { "id": "http-example", "name": "POST /v1/example", "action": "new", "slice": "S1", "note": "HTTP Controller + DTO validation" }
+      ],
+      "application": [
+        { "id": "cmd-example", "name": "HandleExampleCommand", "action": "new", "slice": "S1", "note": "Use case orchestrator + outbox" }
+      ],
+      "domain": [
+        { "id": "agg-example", "name": "ExampleAggregate / INV-001", "action": "modify", "slice": "S1", "note": "Enforce state invariant" }
+      ],
+      "secondaryAdapters": [
+        { "id": "repo-example", "name": "ExampleRepository / Outbox", "action": "modify", "slice": "S1", "note": "Persistence + event dispatch" }
+      ]
+    },
+    "edges": [
+      { "from": "krakend", "to": "http-example", "label": "HTTP" },
+      { "from": "http-example", "to": "cmd-example" },
+      { "from": "cmd-example", "to": "agg-example" },
+      { "from": "cmd-example", "to": "repo-example" },
+      { "from": "repo-example", "to": "event-contracts", "label": "Event" }
+    ]
+  },
   "artifacts": [
     { "label": "Proposal", "path": "./proposal.md", "status": "Approved" },
     { "label": "Tickets", "path": "./tickets.md", "status": "Synced" },

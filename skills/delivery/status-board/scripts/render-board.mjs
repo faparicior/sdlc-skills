@@ -122,6 +122,48 @@ function parseDeferredReadme(readmePath) {
   return items;
 }
 
+function validateStatusPayload(parsed, dataPath) {
+  for (const key of ["change", "stage", "slices"]) {
+    if (!(key in parsed)) {
+      fail(`Missing required top-level key "${key}" in ${dataPath}`);
+    }
+  }
+
+  const arch = parsed.architectureImpact;
+  if (!arch) return;
+
+  const nodeIds = new Set();
+  const externals = Array.isArray(arch.externalTouchpoints) ? arch.externalTouchpoints : [];
+  externals.forEach((e) => {
+    if (e && (e.id || e.name)) nodeIds.add(e.id || e.name);
+  });
+
+  const layers = arch.dddLayers || {};
+  for (const layerKey of ["primaryAdapters", "application", "domain", "secondaryAdapters"]) {
+    const items = Array.isArray(layers[layerKey]) ? layers[layerKey] : [];
+    items.forEach((it) => {
+      if (it && (it.id || it.name)) nodeIds.add(it.id || it.name);
+    });
+  }
+
+  const edges = Array.isArray(arch.edges) ? arch.edges : [];
+  const broken = [];
+  edges.forEach((edge, idx) => {
+    if (!edge || !edge.from || !edge.to) {
+      broken.push(`edges[${idx}]: missing "from" or "to"`);
+      return;
+    }
+    if (!nodeIds.has(edge.from)) broken.push(`edges[${idx}].from="${edge.from}" not found in any node id/name`);
+    if (!nodeIds.has(edge.to)) broken.push(`edges[${idx}].to="${edge.to}" not found in any node id/name`);
+  });
+
+  if (broken.length) {
+    fail(
+      `Invalid architectureImpact.edges in ${dataPath}:\n  - ${broken.join("\n  - ")}\n  Known node IDs: ${Array.from(nodeIds).join(", ")}`
+    );
+  }
+}
+
 const args = parseArgs(process.argv.slice(2));
 
 if (args.help) {
@@ -196,11 +238,7 @@ try {
   fail(`Invalid JSON in ${dataPath}: ${err.message}`);
 }
 
-for (const key of ["change", "stage", "slices"]) {
-  if (!(key in parsed)) {
-    fail(`Missing required top-level key "${key}" in ${dataPath}`);
-  }
-}
+validateStatusPayload(parsed, dataPath);
 
 if (!parsed.generatedAt) {
   parsed.generatedAt = new Date().toISOString();

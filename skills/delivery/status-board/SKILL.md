@@ -26,9 +26,10 @@ Step 4: Report         -> summarize stage(s), Now/Next, blockers, and share path
 2. PROJECTION, NOT DUPLICATION: Living docs (`docs/product/bounded-contexts/`) and change specs (`proposal.md`, `tickets.md`, `implementation-plan*.md`, `features/*.md`, `docs/deferred/README.md`) remain the Single Source of Truth. `status.json`, `status.html`, and `board.html` are disposable, regenerable visual projections — never edit Markdown specs to match the board; always update the board from the Markdown specs.
 3. TEMPLATE & RENDERER LOCK: Reconstructing `status.json` keys from memory or hand-writing HTML/CSS is strictly forbidden. You MUST call `read_file` on `templates/status.json` before writing any `status.json`, and you MUST execute `scripts/render-board.mjs` against `templates/status-board.html` (Level 1) and/or `templates/portfolio-board.html` (Level 2) to produce HTML.
 4. NO INVENTED STATE: Never fabricate ticket keys, tracker URLs, completed checkboxes, or decision resolutions. If a ticket key is not synced yet, write `"Pending"` and `url: null`. If a section has no source yet (e.g. `implementation-plan.md` does not exist during Proposal stage), leave `phases: []` and mark the `plan` step `"pending"`.
-5. STRICT OUTPUT LOCATION:
+5. STRICT OUTPUT LOCATION & GIT HYGIENE:
    - **Level 1 (`change` mode):** Write exclusively to `<productDocsDir>/working-on/active/[change-name]/status.json` and `status.html`.
    - **Level 2 (`portfolio` mode):** Refresh any missing/stale `status.json` under `working-on/active/*/` (and optionally `grace-period/*/`), then write `<productDocsDir>/working-on/board.html`.
+   - **Git hygiene recommendation:** Commit `status.json` alongside each slice so change state travels cleanly in git with minimal diffs; keep generated `status.html` and `board.html` out of git (add `**/working-on/**/status.html` and `**/working-on/board.html` to `.gitignore`) and regenerate them on demand in milliseconds via `render-board.mjs` (unless the team explicitly wants committed HTMLs for static hosting).
    - Never write inside `docs/product/bounded-contexts/`.
 6. ESCAPE HATCH: If the repository does not have Node.js available or the change directory does not fit the standard layout, do not silently improvise and do not force-fit: declare the deviation in one line and ask.
 </execution_invariants>
@@ -37,7 +38,7 @@ Step 4: Report         -> summarize stage(s), Now/Next, blockers, and share path
 - DATA PROJECTION (`Step 2`):
   - TARGET_PATH: `<productDocsDir>/working-on/active/[change-name]/status.json`
   - SOURCE_TEMPLATE: `templates/status.json` (MUST call `read_file` first)
-  - SCHEMA_INVARIANCE: Preserve all top-level keys (`schemaVersion`, `generatedAt`, `change`, `stage`, `focus`, `rationale`, `blockers`, `slices`, `risksAndRollout`, `artifacts`) verbatim. Remove the `$comment` key in generated output.
+  - SCHEMA_INVARIANCE: Preserve all top-level keys (`schemaVersion`, `generatedAt`, `change`, `stage`, `focus`, `rationale`, `blockers`, `slices`, `risksAndRollout`, `architectureImpact`, `artifacts`) verbatim. Remove the `$comment` key in generated output.
 - LEVEL 1 HTML ARTIFACT (`Step 3 — change mode`):
   - TARGET_PATH: `<productDocsDir>/working-on/active/[change-name]/status.html`
   - SOURCE_TEMPLATE: `templates/status-board.html` (rendered exclusively via `scripts/render-board.mjs`)
@@ -94,9 +95,9 @@ For each target change folder (one folder in `change` mode; every folder under `
 
 | Source Artifact | What to Extract |
 | :--- | :--- |
-| `proposal.md` | Metadata (`Status`, `Epic / Ticket`, `Branch`, `Bounded Context`, `Last checked against code`), §1 Product Rationale (`As a / I want / So that`, Personas table, Business Driver, Trade-off), §4.1 Migration/Rollout, §7 Cross-Repo, §9 Delivery Slices, §10 Open Questions (`blockers`). |
+| `proposal.md` | Metadata (`Status`, `Epic / Ticket`, `Branch`, `Bounded Context`, `Last checked against code`), §1 Product Rationale (`As a / I want / So that`, Personas table, Business Driver, Trade-off), §4.1 Migration/Rollout, §6 Scope of Change (feeds `architectureImpact.dddLayers`), §7 Cross-Repo (feeds `architectureImpact.externalTouchpoints`), §9 Delivery Slices, §10 Open Questions (`blockers`). |
 | `tickets.md` | Epic key/URL, In Scope / Out of Scope, Slice-to-Ticket mapping (`PROJ-XXX`, `BE`/`FE` layer, ticket summary, `Blocked By`, ticket status), Open Decisions & Blockers (§5). |
-| `implementation-plan*.md` *(or `decommission-plan.md`)* | Resolved Open Questions, §2 Phases (`name`, `goal`, real checked `[x]` vs unchecked `[ ]` task counts, touched files), §3 Validation status, §4 Documentation Update status. |
+| `implementation-plan*.md` *(or `decommission-plan.md`)* | Resolved Open Questions, §0 Cross-Repo Dependencies (`externalTouchpoints` deploy order), §2 Phases (`name`, `goal`, real checked `[x]` vs unchecked `[ ]` task counts, touched files -> `dddLayers`), §3 Validation status, §4 Documentation Update status. |
 | `features/*.md` *(if Full tier)* | Vertical feature slices (`F01..Fn`) and their statuses (`📋 Planned`, `🔄 In Progress`, `✅ Implemented`). |
 | Existing `status.json` *(if refreshing)* | Preserve any user-provided `epicUrl` / `ticketBaseUrl` / ticket `url` values that are not in Markdown. |
 
