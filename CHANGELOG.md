@@ -1,5 +1,14 @@
 # sdlc-skills
 
+## 0.19.3
+
+### Patch Changes
+
+- Refine `/adr-board` Lineage Graph readability:
+
+  - Switch hover highlighting from undirected BFS to **directed ancestry + descendants tracing** so hovering an ADR highlights only its direct lineage (`← ancestors` and `→ descendants`) and dims unrelated sibling branches in shared chains.
+  - Soften resting edge opacity and reveal `superseded` / `amended` edge labels only on hover for a cleaner, clutter-free graph at rest.
+
 ## 0.19.2
 
 ### Patch Changes

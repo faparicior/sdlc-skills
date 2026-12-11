@@ -464,23 +464,27 @@
 
     .lineage-edge {
       fill: none;
-      stroke-width: 1.6;
-      transition: opacity 0.12s ease, stroke-width 0.12s ease;
+      stroke-width: 1.5;
+      opacity: 0.42;
+      transition: opacity 0.14s ease, stroke-width 0.14s ease;
     }
 
     .lineage-edge.superseded_by { stroke: var(--warning); }
     .lineage-edge.amended_by { stroke: var(--primary); stroke-dasharray: 5 3; }
     .lineage-edge.is-highlight { stroke-width: 2.4; opacity: 1; }
-    .lineage-edge.is-dim { opacity: 0.14; }
+    .lineage-edge.is-dim { opacity: 0.06; }
 
     .lineage-label {
       font-family: var(--mono);
       font-size: 9px;
       font-weight: 600;
-      fill: var(--text-muted);
+      fill: var(--text);
       text-anchor: middle;
+      opacity: 0;
+      transition: opacity 0.14s ease;
     }
-    .lineage-label.is-dim { opacity: 0.14; }
+    .lineage-label.is-highlight { opacity: 1; }
+    .lineage-label.is-dim { opacity: 0; }
 
     .lineage-col {
       position: relative;
@@ -951,30 +955,56 @@
 
           svg.innerHTML = defs + parts.join("");
 
-          const adj = new Map();
+          // Directed ancestry (upstream) + descendants (downstream) — never bleeds into unrelated sibling branches
+          const adjOut = new Map();
+          const adjIn = new Map();
           chainEdges.forEach((e) => {
-            if (!adj.has(e.from)) adj.set(e.from, []);
-            if (!adj.has(e.to)) adj.set(e.to, []);
-            adj.get(e.from).push(e.to);
-            adj.get(e.to).push(e.from);
+            if (!adjOut.has(e.from)) adjOut.set(e.from, []);
+            adjOut.get(e.from).push(e.to);
+            if (!adjIn.has(e.to)) adjIn.set(e.to, []);
+            adjIn.get(e.to).push(e.from);
           });
+
+          const traceDirected = (startId) => {
+            const activeNodes = new Set([startId]);
+            const activeEdgeKeys = new Set();
+
+            // Walk downstream (descendants)
+            const qDown = [startId];
+            const seenDown = new Set([startId]);
+            while (qDown.length) {
+              const cur = qDown.shift();
+              (adjOut.get(cur) || []).forEach((nxt) => {
+                activeNodes.add(nxt);
+                activeEdgeKeys.add(`${cur}=>${nxt}`);
+                if (!seenDown.has(nxt)) { seenDown.add(nxt); qDown.push(nxt); }
+              });
+            }
+
+            // Walk upstream (ancestors)
+            const qUp = [startId];
+            const seenUp = new Set([startId]);
+            while (qUp.length) {
+              const cur = qUp.shift();
+              (adjIn.get(cur) || []).forEach((prev) => {
+                activeNodes.add(prev);
+                activeEdgeKeys.add(`${prev}=>${cur}`);
+                if (!seenUp.has(prev)) { seenUp.add(prev); qUp.push(prev); }
+              });
+            }
+            return { activeNodes, activeEdgeKeys };
+          };
 
           nodeEls.forEach((el, id) => {
             el.onmouseenter = () => {
-              const visited = new Set([id]);
-              const q = [id];
-              while (q.length) {
-                const cur = q.shift();
-                (adj.get(cur) || []).forEach((nxt) => {
-                  if (!visited.has(nxt)) { visited.add(nxt); q.push(nxt); }
-                });
-              }
+              const { activeNodes, activeEdgeKeys } = traceDirected(id);
               nodeEls.forEach((nEl, nid) => {
-                nEl.classList.toggle("is-highlight", visited.has(nid));
-                nEl.classList.toggle("is-dim", !visited.has(nid));
+                nEl.classList.toggle("is-highlight", activeNodes.has(nid));
+                nEl.classList.toggle("is-dim", !activeNodes.has(nid));
               });
               svg.querySelectorAll(".lineage-edge, .lineage-label").forEach((pe) => {
-                const hit = visited.has(pe.getAttribute("data-from")) && visited.has(pe.getAttribute("data-to"));
+                const key = `${pe.getAttribute("data-from")}=>${pe.getAttribute("data-to")}`;
+                const hit = activeEdgeKeys.has(key);
                 pe.classList.toggle("is-highlight", hit);
                 pe.classList.toggle("is-dim", !hit);
               });
