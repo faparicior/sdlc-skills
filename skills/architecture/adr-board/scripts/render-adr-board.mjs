@@ -62,18 +62,48 @@ function extractAdrId(filename) {
   };
 }
 
+const ACRONYMS = {
+  nextjs: "Next.js",
+  typescript: "TypeScript",
+  javascript: "JavaScript",
+  github: "GitHub",
+  css: "CSS",
+  ui: "UI",
+  ux: "UX",
+  ddd: "DDD",
+  cqrs: "CQRS",
+  api: "API",
+  restful: "RESTful",
+  orm: "ORM",
+  di: "DI",
+  sql: "SQL",
+  postgresql: "PostgreSQL",
+  shadcn: "shadcn/ui",
+  archunit: "ArchUnit",
+  ts: "ts",
+  ci: "CI",
+  cd: "CD"
+};
+
 function extractTitle(content, filename) {
   const m = content.match(/^#\s+(.+)$/m);
   let raw = m
     ? m[1].replace(/^(?:ADR[-_]?)?\d{3,4}(?:-\d{2})?\s*[:–—-]\s*/i, "").replace(/[*_`]/g, "").trim()
     : filename.replace(/\.md$/i, "").replace(/^(?:ADR[-_]?)?\d{3,4}(?:-\d{2})?[-_]/i, "");
-  // Humanize pure kebab-case titles like "use-nextjs-as-frontend-framework"
   if (/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(raw)) {
     raw = raw
+      .replace(/\bci-cd\b/g, "CI/CD")
+      .replace(/\bshadcn-ui\b/g, "shadcn/ui")
+      .replace(/\bts-archunit\b/g, "ts-archunit")
       .split("-")
-      .map((w) => (w.length <= 2 ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1)))
+      .map((w, idx) => {
+        if (w.includes("/") || w === "ts-archunit") return w;
+        const lower = w.toLowerCase();
+        if (ACRONYMS[lower]) return ACRONYMS[lower];
+        if (idx > 0 && ["as", "for", "and", "of", "in", "to", "with", "the", "a", "an"].includes(lower)) return lower;
+        return w[0].toUpperCase() + w.slice(1);
+      })
       .join(" ");
-    raw = raw[0].toUpperCase() + raw.slice(1);
   }
   return raw;
 }
@@ -273,15 +303,17 @@ function detectAdrType(content, summary) {
 }
 
 function inferCategory(title, summary, chosenOption) {
-  const hay = `${title} ${summary.scope || ""} ${summary.decision || ""} ${chosenOption || ""}`.toLowerCase();
-  if (/postgres|sql|drizzle|prisma|mongo|redis|database|persistence|schema|storage|orm|s3/.test(hay)) return "Data & Persistence";
-  if (/kafka|rabbit|outbox|event|queue|messaging|webhook|pubsub|sqs/.test(hay)) return "Messaging & Events";
-  if (/krakend|gateway|rest|graphql|grpc|http|api|openapi|trpc/.test(hay)) return "API & Gateway";
-  if (/auth|jwt|oauth|rbac|security|pii|encryption|secret|sso/.test(hay)) return "Security & Auth";
-  if (/ddd|hexagonal|cqrs|monorepo|turborepo|module|bounded context|clean architecture|layer/.test(hay)) return "Architecture & DDD";
-  if (/react|next|vue|astro|css|ui|frontend|tailwind|design system/.test(hay)) return "Frontend & UI";
-  if (/test|vitest|jest|playwright|archunit|lint|ci|cd|docker|k8s|deploy|observability|otel/.test(hay)) return "Quality & Infra";
-  return "General";
+  const match = (hay) => {
+    if (/test|vitest|jest|playwright|archunit|lint|ci\/cd|ci-cd|github actions|docker|k8s|deploy|observability|otel/.test(hay)) return "Quality & Infra";
+    if (/postgres|sql|drizzle|prisma|mongo|redis|database|persistence|schema|storage|orm|s3|supabase/.test(hay)) return "Data & Persistence";
+    if (/kafka|rabbit|outbox|event|queue|messaging|webhook|pubsub|sqs|resend|email/.test(hay)) return "Messaging & Events";
+    if (/auth|jwt|oauth|rbac|security|pii|encryption|secret|sso|magic link|better auth/.test(hay)) return "Security & Auth";
+    if (/krakend|gateway|rest|graphql|grpc|http|api|openapi|trpc|zod|validation|contract/.test(hay)) return "API & Gateway";
+    if (/ddd|hexagonal|cqrs|monorepo|turborepo|module|bounded context|clean architecture|layer|dependency injection/.test(hay)) return "Architecture & DDD";
+    if (/react|next\.js|nextjs|vue|astro|css|ui|frontend|tailwind|shadcn|typescript|design system/.test(hay)) return "Frontend & UI";
+    return null;
+  };
+  return match(`${title} ${chosenOption || ""}`.toLowerCase()) || match(`${summary.scope || ""} ${summary.decision || ""}`.toLowerCase()) || "General";
 }
 
 function parseReadmeCategories(readmePath) {
@@ -341,15 +373,17 @@ function parseAdrDirectory(adrDir) {
 
     const title = extractTitle(content, entry.name);
     const summary = extractSummaryTable(content);
-    if (!summary.decision) {
-      const fb = extractFallbackSummary(content);
-      if (fb) summary.decision = fb;
-    }
     const { chosenOption, consideredOptions } = extractOptions(content);
     const drivers = extractDrivers(content);
     const justification = extractJustification(content);
     const consequences = extractConsequences(content);
     const ax = extractAxSection(content);
+    if (!summary.decision) {
+      const meaningfulJust = justification.find((j) => j.length > 25 && !j.endsWith(":"));
+      const meaningfulDriver = drivers.find((d) => d.length > 20);
+      const fb = meaningfulJust || meaningfulDriver || extractFallbackSummary(content);
+      if (fb) summary.decision = fb.length > 170 ? fb.slice(0, 167) + "..." : fb;
+    }
     const type = detectAdrType(content, summary);
     const category = inferCategory(title, summary, chosenOption);
 

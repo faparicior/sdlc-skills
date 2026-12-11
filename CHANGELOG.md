@@ -1,5 +1,14 @@
 # sdlc-skills
 
+## 0.19.1
+
+### Patch Changes
+
+- Visual & parser polish for `/adr-board` verified against real ADR repositories:
+
+  - **Per-chain Lineage Graph:** groups connected ADR evolution chains into independent horizontal tracks with zero cross-card arrow collisions, moving standalone ADRs to a collapsible section below.
+  - **Overflow & Typography:** truncates long `Chosen Option` badges cleanly inside lineage cards, humanizes kebab-case titles with an acronym map (`Next.js`, `CI/CD`, `GitHub`, `CSS`, `UI`, `TypeScript`, `DDD`, `ts-archunit`), prioritizes real `Justification` lines over intro colons for card summaries, and matches category keywords on title/chosen option first.
+
 ## 0.19.0
 
 ### Minor Changes

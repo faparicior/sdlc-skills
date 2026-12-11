@@ -200,6 +200,9 @@
       background: var(--bg);
       color: var(--text-secondary);
       white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       font-variant-numeric: tabular-nums;
     }
 
@@ -370,24 +373,48 @@
       border-top: 1px solid var(--border);
     }
 
-    /* Lineage Graph Canvas */
-    .flow-scroll { overflow-x: auto; padding-bottom: 8px; }
+    /* Lineage Graph — Per-Chain Horizontal Swimlanes (zero cross-chain arrow collisions) */
+    .lineage-chains {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .lineage-chain-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 30%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 30%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .lineage-chain-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
 
     .lineage-canvas {
       position: relative;
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: minmax(240px, 1fr);
-      gap: 48px;
-      min-width: 780px;
-      padding: 16px 14px 18px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      background-image:
-        linear-gradient(to right, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px),
-        linear-gradient(to bottom, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px);
-      background-size: 24px 24px;
+      grid-auto-columns: minmax(230px, 280px);
+      gap: 64px;
+      align-items: center;
+      padding: 6px 4px;
     }
 
     .lineage-svg {
@@ -413,7 +440,7 @@
 
     .lineage-label {
       font-family: var(--mono);
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 600;
       fill: var(--text-muted);
       text-anchor: middle;
@@ -426,17 +453,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
-    }
-
-    .lineage-col-head {
-      font-family: var(--mono);
-      font-size: 0.68rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
+      min-width: 0;
     }
 
     .lineage-node {
@@ -445,6 +462,8 @@
       border-radius: var(--radius);
       padding: 10px 12px;
       cursor: pointer;
+      min-width: 0;
+      overflow: hidden;
       transition: border-color 0.12s ease, opacity 0.12s ease;
     }
     .lineage-node.is-retired { opacity: 0.65; border-style: dashed; }
@@ -832,89 +851,104 @@
       });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
 
-      const drawLineageEdges = (visibleIds) => {
-        const canvas = document.getElementById("lineage-canvas");
-        const svg = document.getElementById("lineage-svg");
-        if (!canvas || !svg) return;
+      const drawLineageEdges = () => {
+        document.querySelectorAll("[data-chain-canvas]").forEach((canvas, ci) => {
+          const svg = canvas.querySelector(".lineage-svg");
+          if (!svg) return;
 
-        const cRect = canvas.getBoundingClientRect();
-        const w = canvas.scrollWidth;
-        const h = canvas.scrollHeight;
-        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-        svg.setAttribute("width", String(w));
-        svg.setAttribute("height", String(h));
+          const cRect = canvas.getBoundingClientRect();
+          const w = canvas.scrollWidth;
+          const h = canvas.scrollHeight;
+          svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+          svg.setAttribute("width", String(w));
+          svg.setAttribute("height", String(h));
 
-        const nodeEls = new Map();
-        canvas.querySelectorAll("[data-adr-id]").forEach((el) => {
-          nodeEls.set(el.getAttribute("data-adr-id"), el);
-        });
+          const nodeEls = new Map();
+          canvas.querySelectorAll("[data-adr-id]").forEach((el) => {
+            nodeEls.set(el.getAttribute("data-adr-id"), el);
+          });
 
-        const visibleEdges = allEdges.filter((e) => visibleIds.has(e.from) && visibleIds.has(e.to));
+          const chainEdges = allEdges.filter((e) => nodeEls.has(e.from) && nodeEls.has(e.to));
+          const defs = `
+            <defs>
+              <marker id="adr-arrow-sup-${ci}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--warning)" />
+              </marker>
+              <marker id="adr-arrow-amd-${ci}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--primary)" />
+              </marker>
+            </defs>
+          `;
 
-        const defs = `
-          <defs>
-            <marker id="adr-arrow-sup" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--warning)" />
-            </marker>
-            <marker id="adr-arrow-amd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--primary)" />
-            </marker>
-          </defs>
-        `;
-
-        const parts = [];
-        visibleEdges.forEach((e) => {
-          const fromEl = nodeEls.get(e.from);
-          const toEl = nodeEls.get(e.to);
-          if (!fromEl || !toEl) return;
-          const r1 = fromEl.getBoundingClientRect();
-          const r2 = toEl.getBoundingClientRect();
-          const x1 = r1.right - cRect.left + canvas.scrollLeft;
-          const y1 = r1.top - cRect.top + r1.height / 2 + canvas.scrollTop;
-          const x2 = r2.left - cRect.left + canvas.scrollLeft;
-          const y2 = r2.top - cRect.top + r2.height / 2 + canvas.scrollTop;
-          const dx = Math.max(28, Math.abs(x2 - x1) * 0.45);
-          const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2 - 2} ${y2}`;
-          const marker = e.relation === "superseded_by" ? "url(#adr-arrow-sup)" : "url(#adr-arrow-amd)";
-          const label = e.relation === "superseded_by" ? "superseded by" : "amended by";
-          parts.push(`<path class="lineage-edge ${esc(e.relation)}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${d}" marker-end="${marker}" />`);
-          parts.push(`<text class="lineage-label" data-from="${esc(e.from)}" data-to="${esc(e.to)}" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 6}">${label}</text>`);
-        });
-
-        svg.innerHTML = defs + parts.join("");
-
-        const adj = new Map();
-        visibleEdges.forEach((e) => {
-          if (!adj.has(e.from)) adj.set(e.from, []);
-          if (!adj.has(e.to)) adj.set(e.to, []);
-          adj.get(e.from).push(e.to);
-          adj.get(e.to).push(e.from);
-        });
-
-        nodeEls.forEach((el, id) => {
-          el.onmouseenter = () => {
-            const visited = new Set([id]);
-            const q = [id];
-            while (q.length) {
-              const cur = q.shift();
-              (adj.get(cur) || []).forEach((nxt) => {
-                if (!visited.has(nxt)) { visited.add(nxt); q.push(nxt); }
-              });
+          const parts = [];
+          chainEdges.forEach((e) => {
+            const fromEl = nodeEls.get(e.from);
+            const toEl = nodeEls.get(e.to);
+            if (!fromEl || !toEl) return;
+            const r1 = fromEl.getBoundingClientRect();
+            const r2 = toEl.getBoundingClientRect();
+            const sameCol = Math.abs(r1.left - r2.left) < 24;
+            let d, mx, my;
+            if (sameCol) {
+              const goingDown = r2.top >= r1.top;
+              const x1 = r1.left - cRect.left + r1.width / 2 + canvas.scrollLeft;
+              const y1 = (goingDown ? r1.bottom : r1.top) - cRect.top + canvas.scrollTop;
+              const x2 = r2.left - cRect.left + r2.width / 2 + canvas.scrollLeft;
+              const y2 = (goingDown ? r2.top - 2 : r2.bottom + 2) - cRect.top + canvas.scrollTop;
+              d = `M ${x1} ${y1} L ${x2} ${y2}`;
+              mx = x1 + 28;
+              my = (y1 + y2) / 2;
+            } else {
+              const x1 = r1.right - cRect.left + canvas.scrollLeft;
+              const y1 = r1.top - cRect.top + r1.height / 2 + canvas.scrollTop;
+              const x2 = r2.left - cRect.left + canvas.scrollLeft;
+              const y2 = r2.top - cRect.top + r2.height / 2 + canvas.scrollTop;
+              const dx = Math.max(24, Math.abs(x2 - x1) * 0.45);
+              d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2 - 2} ${y2}`;
+              mx = (x1 + x2) / 2;
+              my = (y1 + y2) / 2 - 6;
             }
-            nodeEls.forEach((nEl, nid) => {
-              nEl.classList.toggle("is-highlight", visited.has(nid));
-              nEl.classList.toggle("is-dim", !visited.has(nid));
-            });
-            svg.querySelectorAll(".lineage-edge, .lineage-label").forEach((pe) => {
-              const hit = visited.has(pe.getAttribute("data-from")) && visited.has(pe.getAttribute("data-to"));
-              pe.classList.toggle("is-highlight", hit);
-              pe.classList.toggle("is-dim", !hit);
-            });
-          };
-          el.onmouseleave = () => {
-            nodeEls.forEach((nEl) => nEl.classList.remove("is-highlight", "is-dim"));
-            svg.querySelectorAll(".lineage-edge, .lineage-label").forEach((pe) => pe.classList.remove("is-highlight", "is-dim"));
-          };
+            const marker = e.relation === "superseded_by" ? `url(#adr-arrow-sup-${ci})` : `url(#adr-arrow-amd-${ci})`;
+            const label = e.relation === "superseded_by" ? "superseded" : "amended";
+            parts.push(`<path class="lineage-edge ${esc(e.relation)}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${d}" marker-end="${marker}" />`);
+            parts.push(`<text class="lineage-label" data-from="${esc(e.from)}" data-to="${esc(e.to)}" x="${mx}" y="${my}">${label}</text>`);
+          });
+
+          svg.innerHTML = defs + parts.join("");
+
+          const adj = new Map();
+          chainEdges.forEach((e) => {
+            if (!adj.has(e.from)) adj.set(e.from, []);
+            if (!adj.has(e.to)) adj.set(e.to, []);
+            adj.get(e.from).push(e.to);
+            adj.get(e.to).push(e.from);
+          });
+
+          nodeEls.forEach((el, id) => {
+            el.onmouseenter = () => {
+              const visited = new Set([id]);
+              const q = [id];
+              while (q.length) {
+                const cur = q.shift();
+                (adj.get(cur) || []).forEach((nxt) => {
+                  if (!visited.has(nxt)) { visited.add(nxt); q.push(nxt); }
+                });
+              }
+              nodeEls.forEach((nEl, nid) => {
+                nEl.classList.toggle("is-highlight", visited.has(nid));
+                nEl.classList.toggle("is-dim", !visited.has(nid));
+              });
+              svg.querySelectorAll(".lineage-edge, .lineage-label").forEach((pe) => {
+                const hit = visited.has(pe.getAttribute("data-from")) && visited.has(pe.getAttribute("data-to"));
+                pe.classList.toggle("is-highlight", hit);
+                pe.classList.toggle("is-dim", !hit);
+              });
+            };
+            el.onmouseleave = () => {
+              nodeEls.forEach((nEl) => nEl.classList.remove("is-highlight", "is-dim"));
+              svg.querySelectorAll(".lineage-edge, .lineage-label").forEach((pe) => pe.classList.remove("is-highlight", "is-dim"));
+            };
+          });
         });
       };
 
@@ -977,52 +1011,110 @@
             </section>
           `).join("") : `<div class="card"><div class="empty-state">No ADRs match the current filter.</div></div>`;
         } else if (state.view === "lineage") {
-          // Topological depth assignment (0 = roots / standalone, 1 = 1st evolution, 2 = 2nd evolution...)
-          const depth = new Map(visible.map((a) => [a.id, 0]));
-          for (let pass = 0; pass < visible.length; pass += 1) {
-            allEdges.forEach((e) => {
-              if (!visibleIds.has(e.from) || !visibleIds.has(e.to)) return;
-              const nextD = (depth.get(e.from) || 0) + 1;
-              if (nextD > (depth.get(e.to) || 0)) depth.set(e.to, nextD);
-            });
-          }
-          const maxDepth = Math.max(0, ...Array.from(depth.values()));
-          const cols = Array.from({ length: maxDepth + 1 }, (_, d) => ({
-            label: d === 0 ? "Foundational / Original" : `Evolution Gen ${d}`,
-            items: visible.filter((a) => (depth.get(a.id) || 0) === d)
-          }));
+          // Group connected ADR evolution chains into separate horizontal tracks (zero cross-chain collisions)
+          const visibleEdges = allEdges.filter((e) => visibleIds.has(e.from) && visibleIds.has(e.to));
+          const undir = new Map();
+          visibleEdges.forEach((e) => {
+            if (!undir.has(e.from)) undir.set(e.from, []);
+            if (!undir.has(e.to)) undir.set(e.to, []);
+            undir.get(e.from).push(e.to);
+            undir.get(e.to).push(e.from);
+          });
+
+          const visitedComp = new Set();
+          const chains = [];
+          const standalone = [];
+
+          visible.forEach((a) => {
+            if (visitedComp.has(a.id)) return;
+            if (!undir.has(a.id)) {
+              standalone.push(a);
+              return;
+            }
+            const comp = [];
+            const q = [a.id];
+            visitedComp.add(a.id);
+            while (q.length) {
+              const cur = q.shift();
+              const obj = adrById.get(cur);
+              if (obj && visibleIds.has(cur)) comp.push(obj);
+              (undir.get(cur) || []).forEach((nxt) => {
+                if (!visitedComp.has(nxt)) { visitedComp.add(nxt); q.push(nxt); }
+              });
+            }
+            const compIds = new Set(comp.map((x) => x.id));
+            const depth = new Map(comp.map((x) => [x.id, 0]));
+            for (let pass = 0; pass < comp.length; pass += 1) {
+              visibleEdges.forEach((e) => {
+                if (!compIds.has(e.from) || !compIds.has(e.to)) return;
+                const nd = (depth.get(e.from) || 0) + 1;
+                if (nd > (depth.get(e.to) || 0)) depth.set(e.to, nd);
+              });
+            }
+            const maxD = Math.max(0, ...Array.from(depth.values()));
+            const cols = Array.from({ length: maxD + 1 }, (_, d) => comp.filter((x) => (depth.get(x.id) || 0) === d));
+            const rootTitle = (cols[0] && cols[0][0] && cols[0][0].category) || "Evolution Chain";
+            chains.push({ label: rootTitle, count: comp.length, cols });
+          });
 
           mainHtml = `
             <section class="card">
               <div class="section-header">
-                <h2 class="section-title">ADR Lineage & Evolution Graph</h2>
-                <span class="badge">Solid amber = Superseded by · Dashed mint = Amended by · Hover to trace</span>
+                <h2 class="section-title">ADR Lineage & Evolution Chains (${chains.length} chains)</h2>
+                <span class="badge">Solid amber = Superseded · Dashed mint = Amended · Hover to trace</span>
               </div>
-              ${visible.length ? `
-                <div class="flow-scroll">
-                  <div class="lineage-canvas" id="lineage-canvas">
-                    <svg class="lineage-svg" id="lineage-svg" aria-hidden="true"></svg>
-                    ${cols.map((col) => `
-                      <div class="lineage-col">
-                        <div class="lineage-col-head">${esc(col.label)} (${col.items.length})</div>
-                        ${col.items.map((a) => `
-                          <div class="lineage-node ${isRetired(a.status) ? "is-retired" : ""}" data-adr-id="${esc(a.id)}">
-                            <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
-                              <span class="badge badge-info">${esc(a.id)}</span>
-                              ${statusBadge(a.status)}
+              ${chains.length ? `
+                <div class="lineage-chains">
+                  ${chains.map((ch, idx) => `
+                    <div class="lineage-chain-box">
+                      <div class="lineage-chain-head">
+                        <span>Chain ${idx + 1} · ${esc(ch.label)}</span>
+                        <span>${ch.count} ADRs</span>
+                      </div>
+                      <div class="flow-scroll">
+                        <div class="lineage-canvas" data-chain-canvas="${idx}">
+                          <svg class="lineage-svg" aria-hidden="true"></svg>
+                          ${ch.cols.map((colItems) => `
+                            <div class="lineage-col">
+                              ${colItems.map((a) => `
+                                <div class="lineage-node ${isRetired(a.status) ? "is-retired" : ""}" data-adr-id="${esc(a.id)}">
+                                  <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                                    <span class="badge badge-info">${esc(a.id)}</span>
+                                    ${statusBadge(a.status)}
+                                  </div>
+                                  <div style="font-size:0.83rem;font-weight:560;color:var(--text);line-height:1.3;">${esc(a.title)}</div>
+                                  <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+                                    <span class="badge">${esc(a.category)}</span>
+                                    ${a.chosenOption ? `<span class="badge badge-primary" title="${esc(a.chosenOption)}">${esc(a.chosenOption)}</span>` : ""}
+                                  </div>
+                                </div>
+                              `).join("")}
                             </div>
-                            <div style="font-size:0.84rem;font-weight:560;color:var(--text);line-height:1.3;">${esc(a.title)}</div>
-                            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
-                              <span class="badge">${esc(a.category)}</span>
-                              ${a.chosenOption ? `<span class="badge badge-primary">${esc(a.chosenOption)}</span>` : ""}
-                            </div>
-                          </div>
-                        `).join("")}
+                          `).join("")}
+                        </div>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `<div class="empty-state">No ADR evolution chains match the current filter.</div>`}
+
+              ${standalone.length ? `
+                <details style="margin-top:16px;">
+                  <summary style="cursor:pointer;font-family:var(--mono);font-size:0.74rem;font-weight:600;color:var(--text-secondary);">Standalone ADRs with no supersessions/amendments (${standalone.length})</summary>
+                  <div class="adr-grid" style="margin-top:12px;">
+                    ${standalone.map((a) => `
+                      <div class="adr-card ${isRetired(a.status) ? "is-retired" : ""}" data-adr-id="${esc(a.id)}">
+                        <div class="adr-card-top">
+                          <span class="badge badge-info">${esc(a.id)}</span>
+                          ${statusBadge(a.status)}
+                        </div>
+                        <div class="adr-card-title">${esc(a.title)}</div>
+                        ${a.chosenOption ? `<div class="adr-chosen">${esc(a.chosenOption)}</div>` : ""}
                       </div>
                     `).join("")}
                   </div>
-                </div>
-              ` : `<div class="empty-state">No ADRs match the current filter.</div>`}
+                </details>
+              ` : ""}
             </section>
           `;
         } else {
@@ -1139,7 +1231,7 @@
         if (printBtn) printBtn.addEventListener("click", () => window.print());
 
         if (state.view === "lineage") {
-          requestAnimationFrame(() => drawLineageEdges(visibleIds));
+          requestAnimationFrame(() => drawLineageEdges());
         }
       };
 
