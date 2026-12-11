@@ -304,6 +304,41 @@
       padding-left: 0.65rem;
     }
 
+    .cat-details summary {
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cat-details summary::-webkit-details-marker { display: none; }
+    .cat-chevron {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      transition: transform 0.14s ease;
+      display: inline-block;
+    }
+    .cat-details:not([open]) .cat-chevron { transform: rotate(-90deg); }
+    .cat-details:not([open]) .section-header { margin-bottom: 0; }
+
+    .cat-jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .cat-jump-link {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+    .cat-jump-link:hover { border-color: var(--primary); color: var(--primary); }
+
     .adr-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -666,7 +701,7 @@
       const state = {
         view: localStorage.getItem("sdlc_adr_view") || "categories",
         theme: localStorage.getItem("sdlc_board_theme") || "light",
-        statusFilter: "ALL",
+        statusFilter: (localStorage.getItem("sdlc_adr_view") || "categories") === "lineage" ? "ALL" : "ACTIVE",
         typeFilter: "ALL",
         search: ""
       };
@@ -978,36 +1013,48 @@
             if (!grouped.has(a.category)) grouped.set(a.category, []);
             grouped.get(a.category).push(a);
           });
-          mainHtml = grouped.size ? Array.from(grouped.entries()).map(([cat, list]) => `
-            <section class="card">
-              <div class="section-header">
-                <h2 class="section-title">${esc(cat)}</h2>
-                <span class="badge">${list.length} ADR${list.length > 1 ? "s" : ""}</span>
-              </div>
-              <div class="adr-grid">
-                ${list.map((a) => `
-                  <div class="adr-card ${isRetired(a.status) ? "is-retired" : ""} ${(a.warnings && a.warnings.length) ? "has-warn" : ""}" data-adr-id="${esc(a.id)}">
-                    <div class="adr-card-top">
-                      <span class="badge badge-info">${esc(a.id)}</span>
-                      <div style="display:flex;gap:4px;">
-                        <span class="badge">${esc(a.type)}</span>
-                        ${statusBadge(a.status)}
+          const catEntries = Array.from(grouped.entries());
+          const slugify = (s) => "cat-" + String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-");
+          const jumpBar = catEntries.length > 1 ? `
+            <div class="cat-jump-bar no-print">
+              ${catEntries.map(([cat, list]) => `<a class="cat-jump-link" href="#${slugify(cat)}">${esc(cat)} (${list.length})</a>`).join("")}
+            </div>
+          ` : "";
+          mainHtml = catEntries.length ? jumpBar + catEntries.map(([cat, list]) => `
+            <section class="card" id="${slugify(cat)}">
+              <details class="cat-details" open>
+                <summary class="section-header">
+                  <h2 class="section-title">${esc(cat)}</h2>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span class="badge">${list.length} ADR${list.length > 1 ? "s" : ""}</span>
+                    <span class="cat-chevron">▾</span>
+                  </div>
+                </summary>
+                <div class="adr-grid">
+                  ${list.map((a) => `
+                    <div class="adr-card ${isRetired(a.status) ? "is-retired" : ""} ${(a.warnings && a.warnings.length) ? "has-warn" : ""}" data-adr-id="${esc(a.id)}">
+                      <div class="adr-card-top">
+                        <span class="badge badge-info">${esc(a.id)}</span>
+                        <div style="display:flex;gap:4px;">
+                          <span class="badge">${esc(a.type)}</span>
+                          ${statusBadge(a.status)}
+                        </div>
+                      </div>
+                      <div class="adr-card-title">${esc(a.title)}</div>
+                      ${a.chosenOption ? `<div class="adr-chosen">Chosen: ${esc(a.chosenOption)}</div>` : ""}
+                      ${(a.summary && a.summary.decision) ? `<div class="adr-summary">${esc(a.summary.decision)}</div>` : ""}
+                      <div class="adr-foot">
+                        ${a.date ? `<span class="badge">${esc(a.date)}</span>` : ""}
+                        ${(a.consequences && (a.consequences.positive.length || a.consequences.negative.length)) ? `<span class="badge">+${a.consequences.positive.length} / −${a.consequences.negative.length}</span>` : ""}
+                        ${a.ax ? `<span class="badge badge-info">AX</span>` : ""}
+                        ${(a.supersedes && a.supersedes.length) ? `<span class="badge badge-warning">Supersedes ${esc(a.supersedes.join(", "))}</span>` : ""}
+                        ${(a.amendedBy && a.amendedBy.length) ? `<span class="badge badge-primary">Amended by ${esc(a.amendedBy.join(", "))}</span>` : ""}
+                        ${(a.warnings && a.warnings.length) ? `<span class="badge badge-warning">⚠ ${a.warnings.length} warn</span>` : ""}
                       </div>
                     </div>
-                    <div class="adr-card-title">${esc(a.title)}</div>
-                    ${a.chosenOption ? `<div class="adr-chosen">Chosen: ${esc(a.chosenOption)}</div>` : ""}
-                    ${(a.summary && a.summary.decision) ? `<div class="adr-summary">${esc(a.summary.decision)}</div>` : ""}
-                    <div class="adr-foot">
-                      ${a.date ? `<span class="badge">${esc(a.date)}</span>` : ""}
-                      ${(a.consequences && (a.consequences.positive.length || a.consequences.negative.length)) ? `<span class="badge">+${a.consequences.positive.length} / −${a.consequences.negative.length}</span>` : ""}
-                      ${a.ax ? `<span class="badge badge-info">AX</span>` : ""}
-                      ${(a.supersedes && a.supersedes.length) ? `<span class="badge badge-warning">Supersedes ${esc(a.supersedes.join(", "))}</span>` : ""}
-                      ${(a.amendedBy && a.amendedBy.length) ? `<span class="badge badge-primary">Amended by ${esc(a.amendedBy.join(", "))}</span>` : ""}
-                      ${(a.warnings && a.warnings.length) ? `<span class="badge badge-warning">⚠ ${a.warnings.length} warn</span>` : ""}
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
+                  `).join("")}
+                </div>
+              </details>
             </section>
           `).join("") : `<div class="card"><div class="empty-state">No ADRs match the current filter.</div></div>`;
         } else if (state.view === "lineage") {
@@ -1195,7 +1242,9 @@
 
         document.querySelectorAll("[data-view]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            state.view = btn.getAttribute("data-view");
+            const nextView = btn.getAttribute("data-view");
+            state.view = nextView;
+            if (nextView === "lineage") state.statusFilter = "ALL";
             localStorage.setItem("sdlc_adr_view", state.view);
             render();
           });

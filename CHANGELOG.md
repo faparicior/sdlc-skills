@@ -1,5 +1,14 @@
 # sdlc-skills
 
+## 0.19.2
+
+### Patch Changes
+
+- Add ergonomic defaults to `/adr-board`:
+
+  - Default `By Category` view to `Active Only` (auto-switching to `All` when entering `Lineage Graph` so full evolution history is always visible).
+  - Add quick-jump category pills and collapsible `<details open>` sections in `By Category` view for fast navigation in large ADR repositories.
+
 ## 0.19.1
 
 ### Patch Changes
