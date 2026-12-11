@@ -39,6 +39,7 @@ What is your immediate goal?
 │   ├── Want an 8-step product vision & MVP canvas?   ──> /inception-workshop
 │   ├── Want a visual HTML board of your Inception?   ──> /inception-board
 │   ├── Want to break down stories & release waves?   ──> /user-story-mapping
+│   ├── Want an interactive 2D HTML Story Map?        ──> /story-map-board
 │   └── Want a formal Product Requirements Document?  ──> /prd-workshop
 │
 ├── 🔵 B. I have user stories/journeys and need specifications & domain models

@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Story Map Board</title>
+  <style>
+    /* Neutral editorial-technical theme (warm olive-neutral + mint accent, 4px radius, hairlines, zero card shadows) */
+    :root,
+    [data-theme="light"] {
+      --bg: #f6f6f3;
+      --surface: #edede8;
+      --surface-strong: #e5e5e1;
+      --surface-card: #fafaf8;
+      --border: #cfcfc9;
+      --border-strong: #b8b8b0;
+      --text: #222220;
+      --prose: #3a3a36;
+      --text-secondary: #52524d;
+      --text-muted: #666660;
+      --primary: #0f6f53;
+      --primary-soft: #cdebdf;
+      --primary-high: #0c4938;
+      --primary-text: #ffffff;
+      --success: #0f6f53;
+      --warning: #9a6b1f;
+      --danger: #b85437;
+      --corner: #222220;
+      --backdrop: rgba(23, 23, 20, 0.45);
+      --shadow-drawer: -12px 0 32px rgba(23, 23, 20, 0.12);
+      --radius: 4px;
+      --font: 'Inter', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #171714;
+      --surface: #1e1e1b;
+      --surface-strong: #252522;
+      --surface-card: #1b1b18;
+      --border: #33332e;
+      --border-strong: #4a4a43;
+      --text: #e8e8e4;
+      --prose: #cfcfc8;
+      --text-secondary: #b3b3ac;
+      --text-muted: #8f8f88;
+      --primary: #78e5c1;
+      --primary-soft: #102e25;
+      --primary-high: #c8f7e7;
+      --primary-text: #0c1713;
+      --success: #78e5c1;
+      --warning: #c9973f;
+      --danger: #d97757;
+      --corner: #7d7d76;
+      --backdrop: rgba(0, 0, 0, 0.6);
+      --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--prose);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 540;
+      letter-spacing: -0.025em;
+      line-height: 1.24;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.12s ease, color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-strong); }
+    .btn.active {
+      background: var(--surface-strong);
+      border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+      color: var(--warning);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 2px 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-primary {
+      background: var(--primary-soft);
+      color: var(--primary-high);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
+    .badge-success {
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 38%, var(--border));
+    }
+    .badge-warning {
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 42%, var(--border));
+    }
+    .badge-danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    }
+    .badge-info {
+      background: var(--surface-strong);
+      color: var(--text);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot-todo { background: var(--text-muted); }
+    .dot-in_progress { background: var(--primary); }
+    .dot-done { background: var(--success); }
+    .dot-blocked { background: var(--danger); }
+
+    /* 6-Phase Stepper */
+    .stepper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+    }
+
+    .stepper-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(130px, 1fr));
+      gap: 6px;
+      overflow-x: auto;
+    }
+    @media (max-width: 900px) {
+      .stepper-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .stepper-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .phase-step {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg);
+      padding: 8px 10px;
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: border-color 0.12s ease;
+    }
+
+    .phase-step:hover { border-color: var(--primary); }
+    .phase-step.done { border-color: color-mix(in srgb, var(--primary) 30%, var(--border)); }
+    .phase-step.active {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
+    }
+
+    .phase-step-num {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .phase-step.done .phase-step-num { color: var(--primary); }
+    .phase-step.active .phase-step-num { color: var(--primary-high); }
+
+    .phase-step-label {
+      font-size: 0.78rem;
+      font-weight: 560;
+      color: var(--text);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 170px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 5px;
+      background: var(--surface-strong);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .progress-label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .tab-btn:hover { border-color: var(--border-strong); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      color: var(--primary-high);
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 540;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      border-left: 2px solid var(--primary);
+      padding-left: 0.65rem;
+      line-height: 1.25;
+    }
+
+    .sub-label {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      color: var(--primary-high);
+    }
+
+    .search-input {
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 5px 4px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      min-width: 230px;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus { border-bottom-color: var(--primary); }
+
+    /* 2D User Story Map Matrix */
+    .map-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .story-map-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 8px 6px;
+      table-layout: fixed;
+    }
+
+    .story-map-table th,
+    .story-map-table td {
+      vertical-align: top;
+      text-align: left;
+      min-width: 215px;
+      width: 225px;
+    }
+
+    .backbone-activity {
+      background: var(--surface-card);
+      border: 1px solid color-mix(in srgb, var(--primary) 45%, var(--border));
+      border-top: 2px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+    }
+
+    .backbone-activity-kicker {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .backbone-activity-title {
+      font-size: 0.92rem;
+      font-weight: 560;
+      color: var(--text);
+      margin-top: 3px;
+    }
+
+    .backbone-step {
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+    }
+
+    .backbone-step-kicker {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .backbone-step-title {
+      font-size: 0.84rem;
+      font-weight: 560;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .backbone-step-summary {
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      line-height: 1.38;
+    }
+
+    .release-banner-cell {
+      padding: 10px 12px 6px !important;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .release-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 7px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--primary);
+      border-radius: var(--radius);
+    }
+
+    .release-banner-title {
+      font-size: 0.86rem;
+      font-weight: 560;
+      color: var(--text);
+    }
+
+    .release-banner-goal {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .story-cell {
+      padding: 2px 0;
+    }
+
+    .story-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color 0.12s ease;
+    }
+
+    .story-card:hover { border-color: var(--primary); }
+    .story-card.is-high-risk { border-left: 2px solid var(--warning); }
+
+    .story-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .story-card-title {
+      font-size: 0.82rem;
+      font-weight: 560;
+      color: var(--text);
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .story-card-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .cell-empty {
+      border: 1px dashed color-mix(in srgb, var(--border) 60%, transparent);
+      border-radius: var(--radius);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      opacity: 0.5;
+    }
+
+    /* Framing, Learning & Dev Strategy Grids */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .info-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.87rem;
+      color: var(--prose);
+    }
+    .clean-list li { margin-bottom: 4px; }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 10px 14px 10px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.data-table th {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    /* Slide-over Story Detail Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(640px, 96vw);
+      height: 100%;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      overflow-y: auto;
+      padding: 24px 28px 44px;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .drawer-section { margin-bottom: 18px; }
+    .drawer-section h3 {
+      margin: 0 0 8px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-left: 2px solid var(--primary);
+      padding-left: 0.55rem;
+    }
+
+    .empty-state {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .footer {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      :root, [data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #f6f6f3;
+        --surface-strong: #edede8;
+        --surface-card: #ffffff;
+        --border: #cfcfc9;
+        --text: #222220;
+        --prose: #3a3a36;
+        --text-secondary: #52524d;
+        --text-muted: #666660;
+        --primary: #0f6f53;
+        --primary-soft: #cdebdf;
+        --primary-high: #0c4938;
+      }
+      body { background: #fff; }
+      .container { max-width: 100%; padding: 0; }
+      .controls, .tabs, .filter-bar, .drawer-backdrop, .no-print { display: none !important; }
+      .card, .header, .stepper-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app"></div>
+  <div class="drawer-backdrop" id="drawer-backdrop">
+    <div class="drawer" id="drawer-content" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script id="sdlc-story-map-data" type="application/json">
+    /*__SDLC_STORY_MAP_DATA__*/{}
+  </script>
+
+  <script>
+    (function () {
+      const raw = document.getElementById("sdlc-story-map-data").textContent.trim();
+      const data = JSON.parse(raw.replace(/^\/\*__SDLC_STORY_MAP_DATA__\*\//, "").trim() || "{}");
+
+      const state = {
+        tab: localStorage.getItem("sdlc_storymap_tab") || "map",
+        theme: localStorage.getItem("sdlc_board_theme") || "light",
+        persona: "ALL",
+        onlyHighRisk: false,
+        search: ""
+      };
+      document.documentElement.setAttribute("data-theme", state.theme);
+
+      const esc = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const statusMeta = (s) => {
+        const k = String(s || "todo").toLowerCase();
+        if (k === "done" || k === "validated") return { key: "done", label: k === "validated" ? "Validated" : "Done", cls: "badge-success" };
+        if (k === "in_progress" || k === "running") return { key: "in_progress", label: k === "running" ? "Running" : "In Progress", cls: "badge-primary" };
+        if (k === "blocked" || k === "invalidated") return { key: "blocked", label: k === "invalidated" ? "Invalidated" : "Blocked", cls: "badge-danger" };
+        return { key: "todo", label: "Planned", cls: "" };
+      };
+
+      const riskBadge = (r) => {
+        const k = String(r || "low").toLowerCase();
+        if (k === "high") return `<span class="badge badge-warning">High Risk</span>`;
+        if (k === "medium" || k === "med") return `<span class="badge">Med Risk</span>`;
+        return "";
+      };
+
+      const openDrawer = (storyId) => {
+        const story = (data.stories || []).find((s) => s.id === storyId);
+        if (!story) return;
+        const st = statusMeta(story.status);
+        const rel = (data.releases || []).find((r) => r.id === story.releaseId);
+        let stepObj = null;
+        let actObj = null;
+        (data.backbone || []).forEach((a) => {
+          (a.steps || []).forEach((stp) => {
+            if (stp.id === story.stepId) { stepObj = stp; actObj = a; }
+          });
+        });
+
+        document.getElementById("drawer-content").innerHTML = `
+          <div class="drawer-header">
+            <div>
+              <div class="header-meta">
+                <span class="badge badge-primary">${esc(story.id)}</span>
+                <span class="badge ${st.cls}"><span class="dot dot-${st.key}"></span>${esc(st.label)}</span>
+                ${story.effort ? `<span class="badge">Effort: ${esc(story.effort)}</span>` : ""}
+                ${story.priority ? `<span class="badge badge-info">${esc(story.priority)}</span>` : ""}
+                ${riskBadge(story.risk)}
+                ${story.ticketKey ? (story.ticketUrl ? `<a class="badge badge-primary" href="${esc(story.ticketUrl)}" target="_blank" rel="noopener noreferrer">${esc(story.ticketKey)} ↗</a>` : `<span class="badge badge-primary">${esc(story.ticketKey)}</span>`) : ""}
+              </div>
+              <h2 style="margin:6px 0 4px;font-size:1.2rem;font-weight:540;color:var(--text);">${esc(story.title)}</h2>
+              <div style="font-family:var(--mono);font-size:0.72rem;color:var(--text-muted);">
+                ${actObj ? `${esc(actObj.title)} → ` : ""}${stepObj ? esc(stepObj.title) : ""}${rel ? ` · ${esc(rel.name)}` : ""}
+              </div>
+            </div>
+            <button type="button" class="btn" id="close-drawer">Close ✕</button>
+          </div>
+
+          ${(story.asA || story.iWant || story.soThat) ? `
+            <div class="drawer-section">
+              <h3>User Story</h3>
+              <div class="info-box">
+                ${story.asA ? `<div><strong style="color:var(--text);">As a</strong> ${esc(story.asA)}</div>` : ""}
+                ${story.iWant ? `<div><strong style="color:var(--text);">I want to</strong> ${esc(story.iWant)}</div>` : ""}
+                ${story.soThat ? `<div><strong style="color:var(--text);">So that</strong> ${esc(story.soThat)}</div>` : ""}
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="drawer-section">
+            <h3>Acceptance Criteria</h3>
+            ${(story.acceptanceCriteria && story.acceptanceCriteria.length) ? `
+              <div class="info-box">
+                <ul class="clean-list">${story.acceptanceCriteria.map((ac) => `<li>${esc(ac)}</li>`).join("")}</ul>
+              </div>
+            ` : `<div class="empty-state">No acceptance criteria recorded yet.</div>`}
+          </div>
+
+          ${story.notes ? `
+            <div class="drawer-section">
+              <h3>Notes & Assumptions</h3>
+              <div class="info-box" style="font-size:0.86rem;">${esc(story.notes)}</div>
+            </div>
+          ` : ""}
+        `;
+
+        document.getElementById("drawer-backdrop").classList.add("open");
+        document.getElementById("close-drawer").addEventListener("click", closeDrawer);
+      };
+
+      const closeDrawer = () => {
+        document.getElementById("drawer-backdrop").classList.remove("open");
+      };
+      document.getElementById("drawer-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "drawer-backdrop") closeDrawer();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDrawer();
+      });
+
+      const renderMapTab = () => {
+        const backbone = data.backbone || [];
+        const releases = data.releases || [];
+        const stories = data.stories || [];
+        const personas = (data.framing && data.framing.personas) || [];
+        const q = state.search.trim().toLowerCase();
+
+        const allSteps = [];
+        backbone.forEach((act) => {
+          (act.steps || []).forEach((stp) => allSteps.push({ ...stp, activityId: act.id }));
+        });
+
+        const matchesStory = (s) => {
+          if (state.persona !== "ALL" && s.personaId !== state.persona) return false;
+          if (state.onlyHighRisk && String(s.risk || "").toLowerCase() !== "high") return false;
+          if (q && !JSON.stringify(s).toLowerCase().includes(q)) return false;
+          return true;
+        };
+
+        const visibleStories = stories.filter(matchesStory);
+
+        return `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">2D User Story Map (Backbone × Release Slices)</h2>
+              <span class="badge">${visibleStories.length}/${stories.length} stories · Click any card for details</span>
+            </div>
+            <div class="filter-bar no-print">
+              <div class="pills">
+                <button type="button" class="pill ${state.persona === "ALL" ? "active" : ""}" data-persona="ALL">All Personas</button>
+                ${personas.map((p) => `<button type="button" class="pill ${state.persona === p.id ? "active" : ""}" data-persona="${esc(p.id)}">${esc(p.id)} · ${esc(p.name)}</button>`).join("")}
+                <button type="button" class="btn ${state.onlyHighRisk ? "active" : ""}" id="toggle-risk">Only High Risk</button>
+              </div>
+              <input type="search" class="search-input" id="story-search" placeholder="Search story, ID, ticket..." value="${esc(state.search)}" />
+            </div>
+
+            ${allSteps.length ? `
+              <div class="map-scroll">
+                <table class="story-map-table">
+                  <thead>
+                    <tr>
+                      ${backbone.map((act) => `
+                        <th colspan="${Math.max(1, (act.steps || []).length)}">
+                          <div class="backbone-activity">
+                            <div class="backbone-activity-kicker">
+                              <span>${esc(act.id)} · Activity</span>
+                              ${act.personaId ? `<span class="badge">${esc(act.personaId)}</span>` : ""}
+                            </div>
+                            <div class="backbone-activity-title">${esc(act.title)}</div>
+                          </div>
+                        </th>
+                      `).join("")}
+                    </tr>
+                    <tr>
+                      ${allSteps.map((stp) => `
+                        <th>
+                          <div class="backbone-step">
+                            <div class="backbone-step-kicker">${esc(stp.id)} · Step</div>
+                            <div class="backbone-step-title">${esc(stp.title)}</div>
+                            ${stp.summary ? `<div class="backbone-step-summary">${esc(stp.summary)}</div>` : ""}
+                          </div>
+                        </th>
+                      `).join("")}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${releases.map((rel) => {
+                      const relStories = visibleStories.filter((s) => s.releaseId === rel.id);
+                      return `
+                        <tr>
+                          <td colspan="${allSteps.length}" class="release-banner-cell">
+                            <div class="release-banner">
+                              <div>
+                                <span class="release-banner-title">${esc(rel.name)}</span>
+                                ${rel.goal ? `<span class="release-banner-goal"> — ${esc(rel.goal)}</span>` : ""}
+                              </div>
+                              <div style="display:flex;gap:6px;align-items:center;">
+                                ${rel.target ? `<span class="badge">${esc(rel.target)}</span>` : ""}
+                                <span class="badge badge-primary">${relStories.length} stor${relStories.length === 1 ? "y" : "ies"}</span>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          ${allSteps.map((stp) => {
+                            const cellStories = relStories.filter((s) => s.stepId === stp.id);
+                            return `
+                              <td class="story-cell">
+                                ${cellStories.length ? cellStories.map((s) => {
+                                  const st = statusMeta(s.status);
+                                  const isHighRisk = String(s.risk || "").toLowerCase() === "high";
+                                  return `
+                                    <div class="story-card ${isHighRisk ? "is-high-risk" : ""}" data-story-id="${esc(s.id)}">
+                                      <div class="story-card-top">
+                                        <span class="badge badge-info">${esc(s.id)}</span>
+                                        <span class="badge ${st.cls}"><span class="dot dot-${st.key}"></span>${esc(st.label)}</span>
+                                      </div>
+                                      <div class="story-card-title">${esc(s.title)}</div>
+                                      <div class="story-card-foot">
+                                        ${s.effort ? `<span class="badge">${esc(s.effort)}</span>` : ""}
+                                        ${s.personaId ? `<span class="badge">${esc(s.personaId)}</span>` : ""}
+                                        ${isHighRisk ? `<span class="badge badge-warning">Risk</span>` : ""}
+                                        ${s.ticketKey ? `<span class="badge badge-primary">${esc(s.ticketKey)}</span>` : ""}
+                                      </div>
+                                    </div>
+                                  `;
+                                }).join("") : `<div class="cell-empty">—</div>`}
+                              </td>
+                            `;
+                          }).join("")}
+                        </tr>
+                      `;
+                    }).join("")}
+                  </tbody>
+                </table>
+              </div>
+            ` : `<div class="empty-state">No backbone activities or steps defined yet.</div>`}
+          </section>
+        `;
+      };
+
+      const renderFrameTab = () => {
+        const f = data.framing || {};
+        return `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">1. Problem Framing, Outcomes & Personas</h2>
+              <span class="badge">Story Mapping Step 1</span>
+            </div>
+            ${f.problem ? `<div class="info-box" style="margin-bottom:14px;border-left:2px solid var(--primary);"><div class="sub-label" style="color:var(--primary);">Problem Statement</div><div style="font-size:0.94rem;color:var(--text);">${esc(f.problem)}</div></div>` : ""}
+            <div class="two-col" style="margin-bottom:14px;">
+              <div class="info-box">
+                <div class="sub-label">Target Outcomes</div>
+                ${(f.outcomes && f.outcomes.length) ? `<ul class="clean-list">${f.outcomes.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+              </div>
+              <div class="info-box">
+                <div class="sub-label">Constraints & Boundaries</div>
+                ${(f.constraints && f.constraints.length) ? `<ul class="clean-list">${f.constraints.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : `<div class="empty-state">—</div>`}
+              </div>
+            </div>
+            ${(f.personas && f.personas.length) ? `
+              <div class="info-box">
+                <div class="sub-label">Target Personas (${f.personas.length})</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;">
+                  ${f.personas.map((p) => `<span class="badge badge-info">${esc(p.id)} · ${esc(p.name)}${p.role ? ` (${esc(p.role)})` : ""}</span>`).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </section>
+        `;
+      };
+
+      const renderLearningTab = () => {
+        const exps = data.learningExperiments || [];
+        return `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">5. Learning & Validation Strategy (${exps.length})</h2>
+              <span class="badge">Story Mapping Step 5</span>
+            </div>
+            ${exps.length ? `
+              <table class="data-table">
+                <thead>
+                  <tr><th>ID</th><th>Risky Assumption & Hypothesis</th><th>Method</th><th>Success Metric</th><th>Stories</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  ${exps.map((e) => {
+                    const st = statusMeta(e.status);
+                    return `
+                      <tr>
+                        <td><span class="badge badge-info">${esc(e.id)}</span></td>
+                        <td>
+                          <strong style="color:var(--text);">${esc(e.assumption)}</strong>
+                          ${e.hypothesis ? `<div style="font-size:0.8rem;color:var(--text-secondary);margin-top:3px;">${esc(e.hypothesis)}</div>` : ""}
+                        </td>
+                        <td>${esc(e.method || "—")}</td>
+                        <td>${esc(e.metric || "—")}</td>
+                        <td>${(e.relatedStories || []).map((id) => `<span class="badge" style="margin-right:3px;">${esc(id)}</span>`).join("") || "—"}</td>
+                        <td><span class="badge ${st.cls}"><span class="dot dot-${st.key}"></span>${esc(st.label)}</span></td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            ` : `<div class="empty-state">No learning experiments recorded yet.</div>`}
+          </section>
+        `;
+      };
+
+      const renderDevTab = () => {
+        const dev = data.devStrategy || {};
+        const sprints = dev.sprints || [];
+        const risks = dev.technicalRisks || [];
+        return `
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">6. Development Strategy & Sprint Sequencing</h2>
+              <span class="badge">Story Mapping Step 6</span>
+            </div>
+            ${sprints.length ? `
+              <div class="two-col" style="margin-bottom:14px;">
+                ${sprints.map((sp) => `
+                  <div class="info-box">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                      <strong style="color:var(--text);font-size:0.92rem;">${esc(sp.name)}</strong>
+                      <span class="badge badge-primary">${(sp.storyIds || []).length} stories</span>
+                    </div>
+                    ${sp.goal ? `<div style="font-size:0.84rem;color:var(--prose);margin-bottom:8px;">${esc(sp.goal)}</div>` : ""}
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;">
+                      ${(sp.storyIds || []).map((id) => `<span class="badge badge-info" style="cursor:pointer;" data-story-id="${esc(id)}">${esc(id)}</span>`).join("")}
+                    </div>
+                    ${(sp.dependencies && sp.dependencies.length) ? `<div style="font-size:0.78rem;color:var(--text-muted);">Deps: ${esc(sp.dependencies.join(" · "))}</div>` : ""}
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="empty-state">No sprint sequencing defined yet.</div>`}
+            ${risks.length ? `
+              <div class="info-box" style="border-left:2px solid var(--warning);">
+                <div class="sub-label" style="color:var(--warning);">Technical Risks & Guardrails</div>
+                <ul class="clean-list">${risks.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>
+              </div>
+            ` : ""}
+          </section>
+        `;
+      };
+
+      const render = () => {
+        const proj = data.project || {};
+        const phases = data.phases || [];
+        const doneCount = phases.filter((p) => String(p.state).toLowerCase() === "done").length;
+        const pct = phases.length ? Math.round((doneCount / phases.length) * 100) : 0;
+
+        document.title = proj.name ? `${proj.name} — User Story Map` : "User Story Map Board";
+
+        let bodyHtml = "";
+        if (state.tab === "all") {
+          bodyHtml = renderFrameTab() + renderMapTab() + renderLearningTab() + renderDevTab();
+        } else if (state.tab === "map") {
+          bodyHtml = renderMapTab();
+        } else if (state.tab === "frame") {
+          bodyHtml = renderFrameTab();
+        } else if (state.tab === "learning") {
+          bodyHtml = renderLearningTab();
+        } else if (state.tab === "dev") {
+          bodyHtml = renderDevTab();
+        }
+
+        const tabs = [
+          { id: "map", label: "2–4 · 2D Story Map" },
+          { id: "frame", label: "1 · Frame & Goals" },
+          { id: "learning", label: "5 · Learning Strategy" },
+          { id: "dev", label: "6 · Dev Strategy" },
+          { id: "all", label: "All (Full View)" }
+        ];
+
+        document.getElementById("app").innerHTML = `
+          <header class="header">
+            <div>
+              <div class="header-meta">
+                <span class="badge badge-primary">User Story Mapping</span>
+                ${proj.status ? `<span class="badge badge-info">${esc(proj.status)}</span>` : ""}
+                ${proj.owner ? `<span class="badge">${esc(proj.owner)}</span>` : ""}
+                ${proj.lastUpdated ? `<span class="badge">Updated ${esc(proj.lastUpdated)}</span>` : ""}
+              </div>
+              <h1 class="title">${esc(proj.name || "User Story Map")}</h1>
+              ${proj.tagline ? `<div class="subtitle">${esc(proj.tagline)}</div>` : ""}
+            </div>
+            <div class="controls">
+              <button type="button" class="btn" id="theme-btn">${state.theme === "dark" ? "Light" : "Dark"}</button>
+              <button type="button" class="btn" id="print-btn">Print / PDF</button>
+            </div>
+          </header>
+
+          <section class="stepper-card">
+            <div class="stepper-top">
+              <span class="sub-label" style="margin:0;">Story Mapping Progress · Click any step to jump</span>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+                <span class="progress-label">${doneCount}/${phases.length} phases (${pct}%)</span>
+              </div>
+            </div>
+            <div class="stepper-grid">
+              ${phases.map((ph) => {
+                const st = String(ph.state || "pending").toLowerCase();
+                const icon = st === "done" ? "✓" : st === "active" ? "●" : "○";
+                return `
+                  <button type="button" class="phase-step ${esc(st)}" data-jump-tab="${esc(ph.tab || "map")}">
+                    <span class="phase-step-num"><span>Step ${esc(ph.step)}</span><span>${icon}</span></span>
+                    <span class="phase-step-label">${esc(ph.label)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </section>
+
+          <nav class="tabs no-print" role="tablist">
+            ${tabs.map((t) => `<button type="button" role="tab" class="tab-btn ${state.tab === t.id ? "active" : ""}" data-tab="${esc(t.id)}">${esc(t.label)}</button>`).join("")}
+          </nav>
+
+          <main>${bodyHtml}</main>
+
+          <footer class="footer">
+            SDLC User Story Map Board · Projection generated from docs/user-story-mapping/ Markdown specs${data.generatedAt ? ` · Updated ${esc(data.generatedAt)}` : ""} · Markdown remains the Single Source of Truth
+          </footer>
+        `;
+
+        document.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.tab = btn.getAttribute("data-tab");
+            localStorage.setItem("sdlc_storymap_tab", state.tab);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-jump-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.tab = btn.getAttribute("data-jump-tab");
+            localStorage.setItem("sdlc_storymap_tab", state.tab);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-persona]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.persona = btn.getAttribute("data-persona");
+            render();
+          });
+        });
+
+        const riskBtn = document.getElementById("toggle-risk");
+        if (riskBtn) riskBtn.addEventListener("click", () => { state.onlyHighRisk = !state.onlyHighRisk; render(); });
+
+        const searchEl = document.getElementById("story-search");
+        if (searchEl) {
+          searchEl.addEventListener("input", (e) => {
+            state.search = e.target.value;
+            render();
+            const next = document.getElementById("story-search");
+            if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+          });
+        }
+
+        document.querySelectorAll("[data-story-id]").forEach((el) => {
+          el.addEventListener("click", () => openDrawer(el.getAttribute("data-story-id")));
+        });
+
+        const themeBtn = document.getElementById("theme-btn");
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            localStorage.setItem("sdlc_board_theme", state.theme);
+            document.documentElement.setAttribute("data-theme", state.theme);
+            render();
+          });
+        }
+
+        const printBtn = document.getElementById("print-btn");
+        if (printBtn) {
+          printBtn.addEventListener("click", () => {
+            const prev = state.tab;
+            state.tab = "all";
+            render();
+            window.print();
+            state.tab = prev;
+            render();
+          });
+        }
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -39,6 +39,7 @@
     "./skills/discovery/inception-board",
     "./skills/discovery/inception-workshop",
     "./skills/discovery/prd-workshop",
+    "./skills/discovery/story-map-board",
     "./skills/discovery/user-story-mapping",
     "./skills/evolution/decommission",
     "./skills/evolution/defer-item",

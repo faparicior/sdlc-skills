@@ -178,6 +178,7 @@ flowchart TD
 | **`/inception-workshop`** | Discovery | Facilitates full 8-step Lean Inception workshops (Vision to MVP Canvas). |
 | **`/inception-board`** | Discovery | Generates a self-contained visual HTML board (`inception.html`) from `docs/inception/` covering all 8 Lean Inception steps. |
 | **`/user-story-mapping`** | Discovery | User story mapping, backbone activities, INVEST cards, and release waves. |
+| **`/story-map-board`** | Discovery | Generates an interactive 2D User Story Map HTML board (`story-map.html`) with release slices, story detail drawer, and learning experiments. |
 | **`/prd-workshop`** | Discovery | Structured Product Requirements Document creation and validation. |
 | **`/create-flow-documentation`** | Specification | Phase 2 (What): Black-box user journeys, Mermaid diagrams (sequence & flowchart), and Business Rules (`BR-XXX`). |
 | **`/create-entity-lifecycle`** | Specification | Phase 3 (How): State machines, entities, value objects, domain services, and Domain Invariants (`INV-XXX`). |

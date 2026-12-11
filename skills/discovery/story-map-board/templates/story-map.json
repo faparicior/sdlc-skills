@@ -1,0 +1,95 @@
+{
+  "$comment": "Canonical data projection for /story-map-board. Derived from docs/user-story-mapping/1-* through 6-*. Markdown remains the Single Source of Truth.",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-01-01T00:00:00Z",
+  "project": {
+    "name": "Product / Initiative Name",
+    "tagline": "One-sentence summary of this User Story Map",
+    "owner": "Product & Engineering",
+    "lastUpdated": "2026-01-01",
+    "status": "In Progress"
+  },
+  "phases": [
+    { "id": "frame", "step": 1, "label": "Frame Problem", "state": "done", "tab": "frame", "artifact": "./1-frame-the-problem.md" },
+    { "id": "backbone", "step": 2, "label": "Big Picture", "state": "done", "tab": "map", "artifact": "./2-map-the-big-picture.md" },
+    { "id": "body", "step": 3, "label": "Explore Body", "state": "done", "tab": "map", "artifact": "./3-explore-to-fill-the-body.md" },
+    { "id": "release", "step": 4, "label": "Release Slices", "state": "active", "tab": "map", "artifact": "./4-slice-out-a-release-strategy.md" },
+    { "id": "learning", "step": 5, "label": "Learning Plan", "state": "pending", "tab": "learning", "artifact": "./5-slice-out-a-learning-strategy.md" },
+    { "id": "dev", "step": 6, "label": "Dev Strategy", "state": "pending", "tab": "dev", "artifact": "./6-slice-out-a-development-strategy.md" }
+  ],
+  "framing": {
+    "problem": "Concise statement of the user & business problem being solved.",
+    "outcomes": ["Measurable user/business outcome 1"],
+    "constraints": ["Key scope, timeline, or technical constraint 1"],
+    "personas": [
+      { "id": "P1", "name": "Persona Name", "role": "Role / Segment" }
+    ]
+  },
+  "backbone": [
+    {
+      "id": "A1",
+      "title": "Activity 1 (High-level Goal)",
+      "personaId": "P1",
+      "steps": [
+        { "id": "ST1", "title": "User Step 1.1", "summary": "Short step description" },
+        { "id": "ST2", "title": "User Step 1.2", "summary": "Short step description" }
+      ]
+    }
+  ],
+  "releases": [
+    {
+      "id": "R1",
+      "name": "Release 1 · MVP (Walking Skeleton)",
+      "goal": "Validate core end-to-end value with first users",
+      "target": "Sprint 1–3"
+    },
+    {
+      "id": "R2",
+      "name": "Release 2 · Scale & Polish",
+      "goal": "Automation and edge-case coverage",
+      "target": "Sprint 4–5"
+    }
+  ],
+  "stories": [
+    {
+      "id": "US-01",
+      "title": "Short actionable story title",
+      "stepId": "ST1",
+      "releaseId": "R1",
+      "personaId": "P1",
+      "asA": "Persona role",
+      "iWant": "Action or capability",
+      "soThat": "User or business outcome",
+      "acceptanceCriteria": ["Given X, When Y, Then Z"],
+      "effort": "S",
+      "priority": "Must",
+      "risk": "low",
+      "status": "todo",
+      "ticketKey": null,
+      "ticketUrl": null,
+      "notes": null
+    }
+  ],
+  "learningExperiments": [
+    {
+      "id": "EXP-1",
+      "assumption": "Risky assumption to validate before building",
+      "hypothesis": "If we do X, then Y% of users will Z",
+      "method": "Clickable prototype / Fake door / User interviews",
+      "metric": "Success threshold",
+      "relatedStories": ["US-01"],
+      "status": "planned"
+    }
+  ],
+  "devStrategy": {
+    "sprints": [
+      {
+        "name": "Sprint 1",
+        "goal": "Walking skeleton & core domain invariants",
+        "storyIds": ["US-01"],
+        "dependencies": ["None"]
+      }
+    ],
+    "technicalRisks": ["Key architectural or integration risk to monitor"]
+  }
+}
