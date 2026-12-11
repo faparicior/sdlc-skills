@@ -169,6 +169,61 @@ flowchart TD
 
 ---
 
+## 🖥️ Visual Living Boards (Zero-Build HTML)
+
+Markdown stays the single source of truth — and whenever you want to inspect progress, trace domain rules, or share an executive view with PMs/EMs, these skills compile your repository docs into **self-contained, offline-shareable HTML boards** (Light/Dark mode, Print/PDF, zero runtime dependencies):
+
+### Living Domain Map (`/domain-map`)
+Deterministically compiles `docs/product/bounded-contexts/` directly from Markdown (**zero intermediate JSON, zero drift**) into an interactive 6-lane architecture graph (`Personas → Flows → Entities & VOs → Domain Services → BR/INV → Domain Events`) with traceability health audit and live Mermaid diagrams in the detail drawer.
+
+![Living Domain Map](assets/boards/domain-map.png)
+
+<details>
+<summary><strong>Delivery Status & Architecture Impact Board (<code>/status-board</code>)</strong> — PM/Dev views, Slice Kanban & 6-lane DDD Flow Impact Map</summary>
+
+<br/>
+
+Tracks active changes end-to-end (Lifecycle Stage, Open Blockers, Slice Kanban with BE/FE ticket links, and an interactive SVG **Architecture & Flow Impact Map** from Upstream Systems through Primary/Application/Domain/Secondary layers to Downstream Repos).
+
+![Status Board](assets/boards/status-board.png)
+
+</details>
+
+<details>
+<summary><strong>Architecture Decision Records Board (<code>/adr-board</code>)</strong> — Compiled directly from <code>docs/adr/</code> with Lineage Graph</summary>
+
+<br/>
+
+Deterministically parses your ADR Markdown files into a filterable catalog grouped by category (`Active Only`, `Structural` vs `Problem-Driven`), a `Supersedes` / `Amends` **Lineage Graph** with directed ancestry highlighting, and an audit ledger.
+
+![ADR Board](assets/boards/adr-board.png)
+
+</details>
+
+<details>
+<summary><strong>2D User Story Map Board (<code>/story-map-board</code>)</strong> — Backbone × Release Slices with Story Detail Drawer</summary>
+
+<br/>
+
+Interactive 2D Story Map grid aligning Personas, Backbone Activities, Steps, and Release Waves (Walking Skeleton / MVP / Follow-up) with risk/persona filters, story detail drawer, and learning experiments.
+
+![User Story Map Board](assets/boards/story-map-board.png)
+
+</details>
+
+<details>
+<summary><strong>Lean Inception Board (<code>/inception-board</code>)</strong> — All 8 Lean Inception steps in one navigable board</summary>
+
+<br/>
+
+Presents Vision & Boundaries (`IS / IS NOT / DOES / DOES NOT`), Trade-off Sliders, Personas, Empathy Maps, User Journeys, Feature Brainstorming, Sequencer Waves, and the MVP Canvas in a clean shareable HTML board.
+
+![Lean Inception Board](assets/boards/inception-board.png)
+
+</details>
+
+---
+
 ## 📦 Skills Catalog
 
 | Command | Category | Purpose |
