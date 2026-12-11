@@ -30,6 +30,7 @@
     "./skills/auditing/agents-maintainer",
     "./skills/auditing/audit-docs",
     "./skills/auditing/code-review",
+    "./skills/auditing/domain-map",
     "./skills/auditing/explore-domain",
     "./skills/auditing/security-review",
     "./skills/core/sdlc-guide",

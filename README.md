@@ -201,6 +201,7 @@ flowchart TD
 | **`/security-review`** | Auditing | Read-only pre-PR security audit of a git diff (untrusted input → sinks, PII/secrets, auth/tenant isolation, TOCTOU/abuse) with `/defer-item` handoff. |
 | **`/code-review`** | Auditing | Independent read-only engineering review of a git diff before PR (correctness, boundaries, contracts, DDD architecture, test quality, observability). |
 | **`/explore-domain`** | Auditing | Read-only exploration of domain rules, events, and entity lifecycles. |
+| **`/domain-map`** | Auditing | Deterministically compiles `docs/product/bounded-contexts/` Markdowns directly into an interactive HTML Living Domain Map (`domain-map.html`) with zero JSON and zero drift. |
 | **`/agents-maintainer`** | Auditing | Audits and updates agent instructions (`AGENTS.md`) and project conventions. |
 
 ---

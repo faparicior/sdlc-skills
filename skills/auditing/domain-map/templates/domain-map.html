@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Living Domain Map</title>
+  <style>
+    /* Neutral editorial-technical theme (warm olive-neutral + mint accent, 4px radius, hairlines, zero card shadows) */
+    :root,
+    [data-theme="light"] {
+      --bg: #f6f6f3;
+      --surface: #edede8;
+      --surface-strong: #e5e5e1;
+      --surface-card: #fafaf8;
+      --border: #cfcfc9;
+      --border-strong: #b8b8b0;
+      --text: #222220;
+      --prose: #3a3a36;
+      --text-secondary: #52524d;
+      --text-muted: #666660;
+      --primary: #0f6f53;
+      --primary-soft: #cdebdf;
+      --primary-high: #0c4938;
+      --primary-text: #ffffff;
+      --success: #0f6f53;
+      --warning: #9a6b1f;
+      --danger: #b85437;
+      --backdrop: rgba(23, 23, 20, 0.45);
+      --shadow-drawer: -12px 0 32px rgba(23, 23, 20, 0.12);
+      --radius: 4px;
+      --font: 'Inter', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #171714;
+      --surface: #1e1e1b;
+      --surface-strong: #252522;
+      --surface-card: #1b1b18;
+      --border: #33332e;
+      --border-strong: #4a4a43;
+      --text: #e8e8e4;
+      --prose: #cfcfc8;
+      --text-secondary: #b3b3ac;
+      --text-muted: #8f8f88;
+      --primary: #78e5c1;
+      --primary-soft: #102e25;
+      --primary-high: #c8f7e7;
+      --primary-text: #0c1713;
+      --success: #78e5c1;
+      --warning: #c9973f;
+      --danger: #d97757;
+      --backdrop: rgba(0, 0, 0, 0.6);
+      --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--prose);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 540;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--primary-soft);
+      color: var(--primary-high);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-strong); }
+    .btn.active {
+      background: var(--surface-strong);
+      border-color: color-mix(in srgb, var(--warning) 55%, var(--border));
+      color: var(--warning);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin-top: 4px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi.warn { border-left: 2px solid var(--warning); }
+    .kpi.warn .kpi-value { color: var(--warning); }
+    .kpi.ok .kpi-value { color: var(--primary); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 2px 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-primary {
+      background: var(--primary-soft);
+      color: var(--primary-high);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
+    .badge-success {
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 38%, var(--border));
+    }
+    .badge-warning {
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 42%, var(--border));
+    }
+    .badge-danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    }
+    .badge-info {
+      background: var(--surface-strong);
+      color: var(--text);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      color: var(--primary-high);
+    }
+
+    .search-input {
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 6px 4px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      min-width: 240px;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus { border-bottom-color: var(--primary); }
+
+    /* Cards & Section Headers */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 540;
+      color: var(--text);
+      border-left: 2px solid var(--primary);
+      padding-left: 0.65rem;
+    }
+
+    /* Visual Domain Flow Canvas */
+    .flow-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .flow-canvas {
+      position: relative;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(210px, 1fr);
+      gap: 44px;
+      min-width: 1080px;
+      padding: 16px 14px 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .flow-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .flow-edge {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 1.4;
+      transition: stroke 0.12s ease, stroke-width 0.12s ease, opacity 0.12s ease;
+    }
+
+    .flow-edge.is-oneway {
+      stroke-dasharray: 4 3;
+      stroke: var(--warning);
+    }
+
+    .flow-edge.is-highlight {
+      stroke: var(--primary);
+      stroke-width: 2.2;
+      opacity: 1;
+    }
+
+    .flow-edge.is-dim {
+      opacity: 0.12;
+    }
+
+    .flow-lane {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .flow-lane-head {
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--surface) 90%, transparent);
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+
+    .flow-lane.is-core .flow-lane-head { border-bottom-color: var(--primary); }
+
+    .flow-lane-kicker {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .flow-lane.is-core .flow-lane-kicker { color: var(--primary); }
+
+    .flow-lane-title {
+      font-size: 0.82rem;
+      font-weight: 560;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .flow-nodes {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .flow-node {
+      background: var(--surface-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .flow-node.is-event { border-style: dashed; background: var(--surface); }
+    .flow-node.is-issue { border-left: 2px solid var(--warning); }
+    .flow-node:hover,
+    .flow-node.is-highlight { border-color: var(--primary); opacity: 1; }
+    .flow-node.is-dim { opacity: 0.24; }
+
+    .flow-node-title {
+      font-size: 0.82rem;
+      font-weight: 560;
+      color: var(--text);
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .flow-node-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    /* Table View */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 10px 14px 10px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.data-table th {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    table.data-table tbody tr { cursor: pointer; }
+    table.data-table tbody tr:hover { background: var(--surface-strong); }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(760px, 96vw);
+      height: 100%;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      overflow-y: auto;
+      padding: 24px 28px 44px;
+    }
+
+    .mermaid-box {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+    }
+
+    .mermaid-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mermaid-box-title {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .mermaid-render {
+      display: flex;
+      justify-content: center;
+      min-height: 60px;
+    }
+
+    .mermaid-render svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .mermaid-fallback {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      line-height: 1.5;
+      color: var(--prose);
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .drawer-section { margin-bottom: 18px; }
+    .drawer-section h3 {
+      margin: 0 0 8px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-left: 2px solid var(--primary);
+      padding-left: 0.55rem;
+    }
+
+    .link-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .link-row:hover { border-color: var(--primary); }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: var(--surface-strong);
+      padding: 1px 5px;
+      border-radius: var(--radius);
+      color: var(--text);
+    }
+
+    .empty-state {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 18px 8px;
+    }
+
+    .footer {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      :root, [data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #f6f6f3;
+        --surface-strong: #edede8;
+        --surface-card: #ffffff;
+        --border: #cfcfc9;
+        --text: #222220;
+        --prose: #3a3a36;
+        --text-secondary: #52524d;
+        --text-muted: #666660;
+        --primary: #0f6f53;
+        --primary-soft: #cdebdf;
+        --primary-high: #0c4938;
+      }
+      body { background: #fff; }
+      .controls, .filter-bar, .drawer-backdrop, .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app"></div>
+  <div class="drawer-backdrop" id="drawer-backdrop">
+    <div class="drawer" id="drawer-content" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+  <script id="sdlc-domain-map-data" type="application/json">
+    /*__SDLC_DOMAIN_MAP_DATA__*/{}
+  </script>
+
+  <script>
+    (function () {
+      const raw = document.getElementById("sdlc-domain-map-data").textContent.trim();
+      const data = JSON.parse(raw.replace(/^\/\*__SDLC_DOMAIN_MAP_DATA__\*\//, "").trim() || "{}");
+      const allNodes = data.nodes || [];
+      const allEdges = data.edges || [];
+      const contexts = data.contexts || [];
+
+      const state = {
+        view: localStorage.getItem("sdlc_domain_view") || "map",
+        theme: localStorage.getItem("sdlc_board_theme") || "light",
+        context: "ALL",
+        onlyIssues: false,
+        search: ""
+      };
+      document.documentElement.setAttribute("data-theme", state.theme);
+
+      const esc = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const nodeById = new Map(allNodes.map((n) => [n.id, n]));
+
+      const kindLabel = (k) => ({
+        persona: "Persona",
+        flow: "Flow",
+        entity: "Entity",
+        "value-object": "Value Object",
+        "domain-service": "Domain Service",
+        "business-rule": "Business Rule",
+        invariant: "Invariant",
+        event: "Domain Event"
+      }[k] || k);
+
+      const healthBadge = (enf) => {
+        if (!enf) return "";
+        if (enf.status === "verified") return `<span class="badge badge-success">✓ Verified</span>`;
+        if (enf.status === "unverified") return `<span class="badge badge-warning">⚠ Unverified</span>`;
+        if (enf.status === "planned") return `<span class="badge">⏳ Planned</span>`;
+        return "";
+      };
+
+      const nodeHasIssue = (node) => {
+        if (node.brokenLinks && node.brokenLinks.length > 0) return true;
+        if (node.enforcement && node.enforcement.status === "unverified") return true;
+        return allEdges.some((e) => !e.bidirectional && (e.from === node.id || e.to === node.id));
+      };
+
+      const renderDrawerDiagrams = async (diagrams) => {
+        if (!diagrams || !diagrams.length) return;
+        if (typeof window.mermaid === "undefined") return;
+        const isDark = state.theme === "dark";
+        window.mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: "loose",
+          theme: "base",
+          themeVariables: isDark
+            ? {
+                background: "#1b1b18",
+                primaryColor: "#1e1e1b",
+                primaryTextColor: "#e8e8e4",
+                primaryBorderColor: "#78e5c1",
+                lineColor: "#8f8f88",
+                secondaryColor: "#252522",
+                tertiaryColor: "#171714",
+                fontFamily: "IBM Plex Mono, ui-monospace, monospace",
+                fontSize: "12px"
+              }
+            : {
+                background: "#fafaf8",
+                primaryColor: "#edede8",
+                primaryTextColor: "#222220",
+                primaryBorderColor: "#0f6f53",
+                lineColor: "#52524d",
+                secondaryColor: "#e5e5e1",
+                tertiaryColor: "#f6f6f3",
+                fontFamily: "IBM Plex Mono, ui-monospace, monospace",
+                fontSize: "12px"
+              }
+        });
+        for (let i = 0; i < diagrams.length; i += 1) {
+          const el = document.getElementById(`mermaid-slot-${i}`);
+          if (!el) continue;
+          try {
+            const { svg } = await window.mermaid.render(`mmd_${Date.now()}_${i}`, diagrams[i].code);
+            el.innerHTML = svg;
+          } catch (err) {
+            el.innerHTML = `<pre class="mermaid-fallback">${esc(diagrams[i].code)}</pre>`;
+          }
+        }
+      };
+
+      const openDrawer = (id) => {
+        const node = nodeById.get(id);
+        if (!node) return;
+        const outgoing = allEdges.filter((e) => e.from === id);
+        const incoming = allEdges.filter((e) => e.to === id);
+        const diagrams = Array.isArray(node.diagrams) ? node.diagrams : [];
+
+        document.getElementById("drawer-content").innerHTML = `
+          <div class="drawer-header">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+                <span class="badge badge-info">${esc(node.context)}</span>
+                <span class="badge badge-primary">${esc(kindLabel(node.kind))}</span>
+                ${node.code ? `<span class="badge">${esc(node.code)}</span>` : ""}
+                ${healthBadge(node.enforcement)}
+              </div>
+              <h2 style="margin:4px 0 4px;font-size:1.2rem;font-weight:540;color:var(--text);">${esc(node.title)}</h2>
+              <div style="font-size:0.76rem;color:var(--text-muted);"><code>${esc(node.filePath)}</code></div>
+            </div>
+            <button type="button" class="btn" id="close-drawer">Close ✕</button>
+          </div>
+
+          ${node.summary ? `
+            <div class="drawer-section">
+              <h3>Summary</h3>
+              <div style="font-size:0.88rem;color:var(--prose);">${esc(node.summary)}</div>
+            </div>
+          ` : ""}
+
+          ${diagrams.length ? `
+            <div class="drawer-section">
+              <h3>Diagrams (${diagrams.length})</h3>
+              ${diagrams.map((dg, idx) => `
+                <div class="mermaid-box">
+                  <div class="mermaid-box-head">
+                    <span class="mermaid-box-title">${esc(dg.title)}</span>
+                    <div style="display:flex;gap:6px;align-items:center;">
+                      <span class="badge badge-info">${esc(dg.kind)}</span>
+                      <button type="button" class="btn" data-copy-mmd="${idx}" style="padding:3px 7px;font-size:0.68rem;">Copy</button>
+                    </div>
+                  </div>
+                  <div class="mermaid-render" id="mermaid-slot-${idx}">
+                    <pre class="mermaid-fallback">${esc(dg.code)}</pre>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          ${(node.brokenLinks && node.brokenLinks.length) ? `
+            <div class="drawer-section">
+              <h3 style="color:var(--danger);border-left-color:var(--danger);">Broken Links (${node.brokenLinks.length})</h3>
+              ${node.brokenLinks.map((bl) => `
+                <div class="link-row" style="border-left:2px solid var(--danger);cursor:default;">
+                  <span>${esc(bl.label)}</span>
+                  <code>${esc(bl.target)}</code>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          <div class="drawer-section">
+            <h3>References / Downstream (${outgoing.length})</h3>
+            ${outgoing.length ? outgoing.map((e) => {
+              const target = nodeById.get(e.to);
+              if (!target) return "";
+              return `
+                <div class="link-row" data-jump-node="${esc(target.id)}">
+                  <div>
+                    <strong style="color:var(--text);font-size:0.84rem;">${esc(target.title)}</strong>
+                    <div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-muted);">${esc(target.context)} · ${esc(kindLabel(target.kind))}</div>
+                  </div>
+                  ${e.bidirectional ? `<span class="badge badge-success">⇄ Reciprocal</span>` : `<span class="badge badge-warning">→ One-way</span>`}
+                </div>
+              `;
+            }).join("") : `<div class="empty-state">No outgoing links</div>`}
+          </div>
+
+          <div class="drawer-section">
+            <h3>Referenced By / Upstream (${incoming.length})</h3>
+            ${incoming.length ? incoming.map((e) => {
+              const src = nodeById.get(e.from);
+              if (!src) return "";
+              return `
+                <div class="link-row" data-jump-node="${esc(src.id)}">
+                  <div>
+                    <strong style="color:var(--text);font-size:0.84rem;">${esc(src.title)}</strong>
+                    <div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-muted);">${esc(src.context)} · ${esc(kindLabel(src.kind))}</div>
+                  </div>
+                  ${e.bidirectional ? `<span class="badge badge-success">⇄ Reciprocal</span>` : `<span class="badge badge-warning">← One-way</span>`}
+                </div>
+              `;
+            }).join("") : `<div class="empty-state">No incoming links</div>`}
+          </div>
+        `;
+
+        document.getElementById("drawer-backdrop").classList.add("open");
+        document.getElementById("close-drawer").addEventListener("click", closeDrawer);
+        document.querySelectorAll("[data-jump-node]").forEach((el) => {
+          el.addEventListener("click", () => openDrawer(el.getAttribute("data-jump-node")));
+        });
+        document.querySelectorAll("[data-copy-mmd]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-copy-mmd"));
+            if (diagrams[idx] && navigator.clipboard) {
+              navigator.clipboard.writeText(diagrams[idx].code);
+              btn.textContent = "Copied";
+              setTimeout(() => { btn.textContent = "Copy"; }, 1200);
+            }
+          });
+        });
+        renderDrawerDiagrams(diagrams);
+      };
+
+      const closeDrawer = () => document.getElementById("drawer-backdrop").classList.remove("open");
+      document.getElementById("drawer-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "drawer-backdrop") closeDrawer();
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+      const drawEdges = (visibleIds) => {
+        const canvas = document.getElementById("domain-canvas");
+        const svg = document.getElementById("domain-svg");
+        if (!canvas || !svg) return;
+
+        const cRect = canvas.getBoundingClientRect();
+        const w = canvas.scrollWidth;
+        const h = canvas.scrollHeight;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        svg.setAttribute("width", String(w));
+        svg.setAttribute("height", String(h));
+
+        const nodeEls = new Map();
+        canvas.querySelectorAll("[data-node-id]").forEach((el) => {
+          nodeEls.set(el.getAttribute("data-node-id"), el);
+        });
+
+        // Deduplicate reciprocal edges visually into a single clean curve
+        const drawnPairs = new Set();
+        const visibleEdges = [];
+        allEdges.forEach((e) => {
+          if (!visibleIds.has(e.from) || !visibleIds.has(e.to)) return;
+          const pairKey = [e.from, e.to].sort().join("<=>");
+          if (e.bidirectional && drawnPairs.has(pairKey)) return;
+          drawnPairs.add(pairKey);
+          visibleEdges.push(e);
+        });
+
+        const paths = [];
+        visibleEdges.forEach((e) => {
+          let fromEl = nodeEls.get(e.from);
+          let toEl = nodeEls.get(e.to);
+          if (!fromEl || !toEl) return;
+          let r1 = fromEl.getBoundingClientRect();
+          let r2 = toEl.getBoundingClientRect();
+          if (r1.left > r2.left) {
+            [r1, r2] = [r2, r1];
+          }
+          const sameLane = Math.abs(r1.left - r2.left) < 24;
+          let d;
+          if (sameLane) {
+            const goingDown = r2.top >= r1.top;
+            const x1 = r1.left - cRect.left + r1.width / 2 + canvas.scrollLeft;
+            const y1 = (goingDown ? r1.bottom : r1.top) - cRect.top + canvas.scrollTop;
+            const x2 = r2.left - cRect.left + r2.width / 2 + canvas.scrollLeft;
+            const y2 = (goingDown ? r2.top : r2.bottom) - cRect.top + canvas.scrollTop;
+            d = `M ${x1} ${y1} L ${x2} ${y2}`;
+          } else {
+            const x1 = r1.right - cRect.left + canvas.scrollLeft;
+            const y1 = r1.top - cRect.top + r1.height / 2 + canvas.scrollTop;
+            const x2 = r2.left - cRect.left + canvas.scrollLeft;
+            const y2 = r2.top - cRect.top + r2.height / 2 + canvas.scrollTop;
+            const dx = Math.max(26, Math.abs(x2 - x1) * 0.42);
+            d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+          }
+          paths.push(`<path class="flow-edge ${e.bidirectional ? "" : "is-oneway"}" data-a="${esc(e.from)}" data-b="${esc(e.to)}" d="${d}" />`);
+        });
+
+        svg.innerHTML = paths.join("");
+
+        // Interactive hover tracing (BFS undirected across visible edges)
+        const adj = new Map();
+        visibleEdges.forEach((e) => {
+          if (!adj.has(e.from)) adj.set(e.from, []);
+          if (!adj.has(e.to)) adj.set(e.to, []);
+          adj.get(e.from).push(e.to);
+          adj.get(e.to).push(e.from);
+        });
+
+        nodeEls.forEach((el, nid) => {
+          el.onmouseenter = () => {
+            const visited = new Set([nid]);
+            const q = [nid];
+            while (q.length) {
+              const cur = q.shift();
+              (adj.get(cur) || []).forEach((nxt) => {
+                if (!visited.has(nxt)) { visited.add(nxt); q.push(nxt); }
+              });
+            }
+            nodeEls.forEach((nEl, id) => {
+              nEl.classList.toggle("is-highlight", visited.has(id));
+              nEl.classList.toggle("is-dim", !visited.has(id));
+            });
+            svg.querySelectorAll(".flow-edge").forEach((pe) => {
+              const a = pe.getAttribute("data-a");
+              const b = pe.getAttribute("data-b");
+              const hit = visited.has(a) && visited.has(b);
+              pe.classList.toggle("is-highlight", hit);
+              pe.classList.toggle("is-dim", !hit);
+            });
+          };
+          el.onmouseleave = () => {
+            nodeEls.forEach((nEl) => nEl.classList.remove("is-highlight", "is-dim"));
+            svg.querySelectorAll(".flow-edge").forEach((pe) => pe.classList.remove("is-highlight", "is-dim"));
+          };
+        });
+      };
+
+      const render = () => {
+        const q = state.search.trim().toLowerCase();
+        const visibleNodes = allNodes.filter((n) => {
+          if (state.context !== "ALL" && n.context !== state.context) return false;
+          if (state.onlyIssues && !nodeHasIssue(n)) return false;
+          if (q && !JSON.stringify(n).toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const visibleIds = new Set(visibleNodes.map((n) => n.id));
+
+        const personas = visibleNodes.filter((n) => n.kind === "persona");
+        const flows = visibleNodes.filter((n) => n.kind === "flow");
+        const entities = visibleNodes.filter((n) => n.kind === "entity" || n.kind === "value-object");
+        const services = visibleNodes.filter((n) => n.kind === "domain-service");
+        const rules = visibleNodes.filter((n) => n.kind === "business-rule" || n.kind === "invariant");
+        const events = visibleNodes.filter((n) => n.kind === "event");
+
+        const oneWayCount = allEdges.filter((e) => !e.bidirectional).length;
+        const brokenCount = allNodes.reduce((a, n) => a + (n.brokenLinks ? n.brokenLinks.length : 0), 0);
+        const unverifiedCount = allNodes.filter((n) => n.enforcement && n.enforcement.status === "unverified").length;
+        const issueCount = oneWayCount + brokenCount + unverifiedCount;
+
+        document.title = data.projectName ? `${data.projectName} — Living Domain Map` : "Living Domain Map";
+
+        const renderNodeBox = (n) => {
+          const isIssue = nodeHasIssue(n);
+          const dCount = (n.diagrams && n.diagrams.length) || 0;
+          const diagLabel = dCount === 1 && n.diagrams[0].kind === "state" ? "◇ State Machine" : dCount > 0 ? `◇ ${dCount} diagram${dCount > 1 ? "s" : ""}` : "";
+          return `
+            <div class="flow-node ${n.kind === "event" ? "is-event" : ""} ${isIssue ? "is-issue" : ""}" data-node-id="${esc(n.id)}">
+              <div class="flow-node-title">${n.code ? `<span style="font-family:var(--mono);color:var(--primary);margin-right:5px;">${esc(n.code)}</span>` : ""}${esc(n.title)}</div>
+              <div class="flow-node-foot">
+                ${state.context === "ALL" ? `<span class="badge badge-info">${esc(n.context)}</span>` : ""}
+                <span class="badge">${esc(kindLabel(n.kind))}</span>
+                ${diagLabel ? `<span class="badge badge-primary">${esc(diagLabel)}</span>` : ""}
+                ${healthBadge(n.enforcement)}
+                ${(n.brokenLinks && n.brokenLinks.length) ? `<span class="badge badge-danger">${n.brokenLinks.length} broken</span>` : ""}
+              </div>
+            </div>
+          `;
+        };
+
+        const lanes = [
+          { kicker: "00 · Actors", title: "Personas", items: personas, core: false },
+          { kicker: "01 · Behavioral", title: "Flows", items: flows, core: false },
+          { kicker: "02 · Core Model", title: "Entities & Value Objects", items: entities, core: true },
+          { kicker: "03 · Coordination", title: "Domain Services", items: services, core: false },
+          { kicker: "04 · Constraints", title: "Rules (BR) & Invariants (INV)", items: rules, core: false },
+          { kicker: "05 · Signals", title: "Domain Events", items: events, core: false }
+        ].filter((l) => l.items.length > 0);
+
+        const mainHtml = state.view === "table"
+          ? `
+            <section class="card">
+              <div class="section-header">
+                <h2 class="section-title">Traceability & Rules Health (${rules.length} rules/invariants)</h2>
+                <span class="badge">Click any row to inspect links</span>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr><th>ID / Title</th><th>Context</th><th>Type</th><th>Enforcement</th><th>Links (Out / In)</th><th>Health</th></tr>
+                </thead>
+                <tbody>
+                  ${visibleNodes.map((n) => {
+                    const outC = allEdges.filter((e) => e.from === n.id).length;
+                    const inC = allEdges.filter((e) => e.to === n.id).length;
+                    const ow = allEdges.filter((e) => !e.bidirectional && (e.from === n.id || e.to === n.id)).length;
+                    return `
+                      <tr data-node-id="${esc(n.id)}">
+                        <td><strong style="color:var(--text);">${n.code ? `${esc(n.code)} · ` : ""}${esc(n.title)}</strong></td>
+                        <td><span class="badge badge-info">${esc(n.context)}</span></td>
+                        <td><span class="badge">${esc(kindLabel(n.kind))}</span></td>
+                        <td>${healthBadge(n.enforcement) || "—"}</td>
+                        <td style="font-family:var(--mono);font-size:0.78rem;">${outC} ↓ / ${inC} ↑</td>
+                        <td>${(n.brokenLinks && n.brokenLinks.length) ? `<span class="badge badge-danger">${n.brokenLinks.length} broken</span>` : ow ? `<span class="badge badge-warning">${ow} one-way</span>` : `<span class="badge badge-success">Clean</span>`}</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </section>
+          `
+          : `
+            <section class="card">
+              <div class="section-header">
+                <h2 class="section-title">Living Domain Architecture Graph</h2>
+                <span class="badge">Hover to trace · Click for details · Dashed = One-way link</span>
+              </div>
+              ${lanes.length ? `
+                <div class="flow-scroll">
+                  <div class="flow-canvas" id="domain-canvas">
+                    <svg class="flow-svg" id="domain-svg" aria-hidden="true"></svg>
+                    ${lanes.map((l) => `
+                      <div class="flow-lane ${l.core ? "is-core" : ""}">
+                        <div class="flow-lane-head">
+                          <div class="flow-lane-kicker"><span>${esc(l.kicker)}</span><span>${l.items.length}</span></div>
+                          <div class="flow-lane-title">${esc(l.title)}</div>
+                        </div>
+                        <div class="flow-nodes">${l.items.map(renderNodeBox).join("")}</div>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              ` : `<div class="empty-state">No domain artifacts match the current filter.</div>`}
+            </section>
+          `;
+
+        document.getElementById("app").innerHTML = `
+          <header class="header">
+            <div>
+              <h1 class="title">${esc(data.projectName || "Living Domain Map")}</h1>
+              <div class="subtitle">Compiled directly from living Markdown docs (${esc(data.sourceDir || "bounded-contexts")}) · Zero intermediate JSON · Zero drift</div>
+            </div>
+            <div class="controls">
+              <div class="segmented" role="group" aria-label="View Mode">
+                <button type="button" data-view="map" class="${state.view === "map" ? "active" : ""}">Graph Map</button>
+                <button type="button" data-view="table" class="${state.view === "table" ? "active" : ""}">Audit Table</button>
+              </div>
+              <button type="button" class="btn" id="theme-btn">${state.theme === "dark" ? "Light" : "Dark"}</button>
+              <button type="button" class="btn" id="print-btn">Print / PDF</button>
+            </div>
+          </header>
+
+          <section class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Bounded Contexts</div><div class="kpi-value">${contexts.length}</div></div>
+            <div class="kpi"><div class="kpi-label">Flows</div><div class="kpi-value">${allNodes.filter((n) => n.kind === "flow").length}</div></div>
+            <div class="kpi"><div class="kpi-label">Entities · VOs · Svcs</div><div class="kpi-value">${allNodes.filter((n) => ["entity", "value-object", "domain-service"].includes(n.kind)).length}</div></div>
+            <div class="kpi ok"><div class="kpi-label">Rules & Invariants</div><div class="kpi-value">${allNodes.filter((n) => ["business-rule", "invariant"].includes(n.kind)).length}</div></div>
+            <div class="kpi"><div class="kpi-label">Domain Events</div><div class="kpi-value">${allNodes.filter((n) => n.kind === "event").length}</div></div>
+            <div class="kpi ${issueCount ? "warn" : "ok"}"><div class="kpi-label">Traceability Issues</div><div class="kpi-value">${issueCount}</div></div>
+          </section>
+
+          <div class="filter-bar no-print">
+            <div class="pills">
+              <button type="button" class="pill ${state.context === "ALL" ? "active" : ""}" data-ctx="ALL">All Contexts</button>
+              ${contexts.map((c) => `<button type="button" class="pill ${state.context === c ? "active" : ""}" data-ctx="${esc(c)}">${esc(c)}</button>`).join("")}
+              <button type="button" class="btn ${state.onlyIssues ? "active" : ""}" id="toggle-issues">Only Issues (${issueCount})</button>
+            </div>
+            <input type="search" class="search-input" id="search-box" placeholder="Search flow, entity, BR-..., INV-..." value="${esc(state.search)}" />
+          </div>
+
+          <main>${mainHtml}</main>
+
+          <footer class="footer">
+            SDLC Living Domain Map · Deterministically parsed from Markdown${data.generatedAt ? ` · Built ${esc(data.generatedAt)}` : ""} · Markdown is the Single Source of Truth
+          </footer>
+        `;
+
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.view = btn.getAttribute("data-view");
+            localStorage.setItem("sdlc_domain_view", state.view);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-ctx]").forEach((btn) => {
+          btn.addEventListener("click", () => { state.context = btn.getAttribute("data-ctx"); render(); });
+        });
+
+        const issBtn = document.getElementById("toggle-issues");
+        if (issBtn) issBtn.addEventListener("click", () => { state.onlyIssues = !state.onlyIssues; render(); });
+
+        const searchEl = document.getElementById("search-box");
+        if (searchEl) {
+          searchEl.addEventListener("input", (e) => {
+            state.search = e.target.value;
+            render();
+            const next = document.getElementById("search-box");
+            if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+          });
+        }
+
+        document.querySelectorAll("[data-node-id]").forEach((el) => {
+          el.addEventListener("click", () => openDrawer(el.getAttribute("data-node-id")));
+        });
+
+        const themeBtn = document.getElementById("theme-btn");
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            localStorage.setItem("sdlc_board_theme", state.theme);
+            document.documentElement.setAttribute("data-theme", state.theme);
+            render();
+          });
+        }
+
+        const printBtn = document.getElementById("print-btn");
+        if (printBtn) printBtn.addEventListener("click", () => window.print());
+
+        if (state.view === "map") {
+          requestAnimationFrame(() => drawEdges(visibleIds));
+        }
+      };
+
+      window.addEventListener("resize", () => {
+        if (state.view === "map") render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

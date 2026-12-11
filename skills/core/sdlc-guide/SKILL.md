@@ -71,6 +71,7 @@ What is your immediate goal?
     ├── Security review of a diff (sinks, PII, auth)  ──> /security-review
     ├── Independent code review of a diff before PR   ──> /code-review
     ├── Query flows, business rules, or events        ──> /explore-domain
+    ├── Compile visual HTML Living Domain Map         ──> /domain-map
     ├── Check if code has drifted from living docs     ──> /audit-docs
     ├── Audit and maintain agent instructions/rules   ──> /agents-maintainer
     └── Upgrade existing docs to a new pack version   ──> Read `MIGRATION.md` (lossless prompts)
