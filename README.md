@@ -197,6 +197,7 @@ flowchart TD
 | **`/adr-amend`** | Architecture | Amends existing ADRs non-destructively with reciprocal links. |
 | **`/adr-review-alternatives`** | Architecture | Evaluates technology stack currency against modern engineering standards. |
 | **`/adr-validate`** | Architecture | Scores ADR quality, consequences, and trade-off rigor. |
+| **`/adr-board`** | Architecture | Deterministically compiles `docs/adr/` Markdowns into an interactive HTML ADR Board (`adr-board.html`) grouped by category with Supersedes/Amends lineage graph. |
 | **`/audit-docs`** | Auditing | Health check detecting drift between living documentation and actual code. |
 | **`/security-review`** | Auditing | Read-only pre-PR security audit of a git diff (untrusted input → sinks, PII/secrets, auth/tenant isolation, TOCTOU/abuse) with `/defer-item` handoff. |
 | **`/code-review`** | Auditing | Independent read-only engineering review of a git diff before PR (correctness, boundaries, contracts, DDD architecture, test quality, observability). |

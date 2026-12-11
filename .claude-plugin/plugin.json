@@ -23,6 +23,7 @@
   ],
   "skills": [
     "./skills/architecture/adr-amend",
+    "./skills/architecture/adr-board",
     "./skills/architecture/adr-create",
     "./skills/architecture/adr-review-alternatives",
     "./skills/architecture/adr-validate",

@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ADR Architecture Board</title>
+  <style>
+    /* Neutral editorial-technical theme (warm olive-neutral + mint accent, 4px radius, hairlines, zero card shadows) */
+    :root,
+    [data-theme="light"] {
+      --bg: #f6f6f3;
+      --surface: #edede8;
+      --surface-strong: #e5e5e1;
+      --surface-card: #fafaf8;
+      --border: #cfcfc9;
+      --border-strong: #b8b8b0;
+      --text: #222220;
+      --prose: #3a3a36;
+      --text-secondary: #52524d;
+      --text-muted: #666660;
+      --primary: #0f6f53;
+      --primary-soft: #cdebdf;
+      --primary-high: #0c4938;
+      --primary-text: #ffffff;
+      --success: #0f6f53;
+      --warning: #9a6b1f;
+      --danger: #b85437;
+      --backdrop: rgba(23, 23, 20, 0.45);
+      --shadow-drawer: -12px 0 32px rgba(23, 23, 20, 0.12);
+      --radius: 4px;
+      --font: 'Inter', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: 'IBM Plex Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #171714;
+      --surface: #1e1e1b;
+      --surface-strong: #252522;
+      --surface-card: #1b1b18;
+      --border: #33332e;
+      --border-strong: #4a4a43;
+      --text: #e8e8e4;
+      --prose: #cfcfc8;
+      --text-secondary: #b3b3ac;
+      --text-muted: #8f8f88;
+      --primary: #78e5c1;
+      --primary-soft: #102e25;
+      --primary-high: #c8f7e7;
+      --primary-text: #0c1713;
+      --success: #78e5c1;
+      --warning: #c9973f;
+      --danger: #d97757;
+      --backdrop: rgba(0, 0, 0, 0.6);
+      --shadow-drawer: -12px 0 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--prose);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 28px 24px 56px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 540;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--primary-soft);
+      color: var(--primary-high);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .btn:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-strong); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--mono);
+      font-size: 1.45rem;
+      font-weight: 600;
+      margin-top: 4px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi.ok .kpi-value { color: var(--primary); }
+    .kpi.warn { border-left: 2px solid var(--warning); }
+    .kpi.warn .kpi-value { color: var(--warning); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 0.67rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 2px 6px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge-primary {
+      background: var(--primary-soft);
+      color: var(--primary-high);
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+    }
+    .badge-success {
+      color: var(--success);
+      border-color: color-mix(in srgb, var(--success) 38%, var(--border));
+    }
+    .badge-warning {
+      color: var(--warning);
+      border-color: color-mix(in srgb, var(--warning) 42%, var(--border));
+    }
+    .badge-danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
+    }
+    .badge-info {
+      background: var(--surface-strong);
+      color: var(--text);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary-soft);
+      border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+      color: var(--primary-high);
+    }
+
+    .search-input {
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      padding: 6px 4px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      min-width: 240px;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+    }
+    .search-input:focus { border-bottom-color: var(--primary); }
+
+    /* Cards & Categories */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 18px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 540;
+      color: var(--text);
+      border-left: 2px solid var(--primary);
+      padding-left: 0.65rem;
+    }
+
+    .adr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .adr-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.12s ease;
+    }
+
+    .adr-card:hover { border-color: var(--primary); }
+    .adr-card.is-retired { opacity: 0.66; border-style: dashed; }
+    .adr-card.has-warn { border-left: 2px solid var(--warning); }
+
+    .adr-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .adr-card-title {
+      font-size: 0.94rem;
+      font-weight: 560;
+      color: var(--text);
+      line-height: 1.32;
+    }
+
+    .adr-card.is-retired .adr-card-title {
+      text-decoration: line-through;
+      text-decoration-color: var(--text-muted);
+    }
+
+    .adr-chosen {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--primary-high);
+      background: var(--primary-soft);
+      border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+      border-radius: var(--radius);
+      padding: 4px 8px;
+      display: inline-block;
+      align-self: flex-start;
+    }
+
+    .adr-summary {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+    }
+
+    .adr-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Lineage Graph Canvas */
+    .flow-scroll { overflow-x: auto; padding-bottom: 8px; }
+
+    .lineage-canvas {
+      position: relative;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(240px, 1fr);
+      gap: 48px;
+      min-width: 780px;
+      padding: 16px 14px 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--border) 35%, transparent) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .lineage-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .lineage-edge {
+      fill: none;
+      stroke-width: 1.6;
+      transition: opacity 0.12s ease, stroke-width 0.12s ease;
+    }
+
+    .lineage-edge.superseded_by { stroke: var(--warning); }
+    .lineage-edge.amended_by { stroke: var(--primary); stroke-dasharray: 5 3; }
+    .lineage-edge.is-highlight { stroke-width: 2.4; opacity: 1; }
+    .lineage-edge.is-dim { opacity: 0.14; }
+
+    .lineage-label {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      fill: var(--text-muted);
+      text-anchor: middle;
+    }
+    .lineage-label.is-dim { opacity: 0.14; }
+
+    .lineage-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lineage-col-head {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lineage-node {
+      background: var(--surface-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.12s ease, opacity 0.12s ease;
+    }
+    .lineage-node.is-retired { opacity: 0.65; border-style: dashed; }
+    .lineage-node:hover,
+    .lineage-node.is-highlight { border-color: var(--primary); opacity: 1; }
+    .lineage-node.is-dim { opacity: 0.22; }
+
+    /* Table View */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+    table.data-table th,
+    table.data-table td {
+      text-align: left;
+      padding: 10px 14px 10px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.data-table th {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    table.data-table tbody tr { cursor: pointer; }
+    table.data-table tbody tr:hover { background: var(--surface-strong); }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--backdrop);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(680px, 96vw);
+      height: 100%;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      overflow-y: auto;
+      padding: 24px 28px 44px;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .drawer-section { margin-bottom: 18px; }
+    .drawer-section h3 {
+      margin: 0 0 8px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      border-left: 2px solid var(--primary);
+      padding-left: 0.55rem;
+    }
+
+    .kv-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      font-size: 0.86rem;
+    }
+
+    .kv-row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .kv-row:last-child { border-bottom: none; }
+    .kv-k {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .opt-item {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .opt-item.is-chosen {
+      border-color: color-mix(in srgb, var(--primary) 50%, var(--border));
+      background: var(--surface-card);
+      color: var(--text);
+      font-weight: 560;
+    }
+
+    .link-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .link-row:hover { border-color: var(--primary); }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      background: var(--surface-strong);
+      padding: 1px 5px;
+      border-radius: var(--radius);
+      color: var(--text);
+    }
+
+    .empty-state {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    .footer {
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      :root, [data-theme="dark"] {
+        --bg: #ffffff;
+        --surface: #f6f6f3;
+        --surface-strong: #edede8;
+        --surface-card: #ffffff;
+        --border: #cfcfc9;
+        --text: #222220;
+        --prose: #3a3a36;
+        --text-secondary: #52524d;
+        --text-muted: #666660;
+        --primary: #0f6f53;
+        --primary-soft: #cdebdf;
+        --primary-high: #0c4938;
+      }
+      body { background: #fff; }
+      .controls, .filter-bar, .drawer-backdrop, .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="app"></div>
+  <div class="drawer-backdrop" id="drawer-backdrop">
+    <div class="drawer" id="drawer-content" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script id="sdlc-adr-board-data" type="application/json">
+    /*__SDLC_ADR_BOARD_DATA__*/{}
+  </script>
+
+  <script>
+    (function () {
+      const raw = document.getElementById("sdlc-adr-board-data").textContent.trim();
+      const data = JSON.parse(raw.replace(/^\/\*__SDLC_ADR_BOARD_DATA__\*\//, "").trim() || "{}");
+      const allAdrs = data.adrs || [];
+      const allEdges = data.edges || [];
+      const categories = data.categories || [];
+      const adrById = new Map(allAdrs.map((a) => [a.id, a]));
+
+      const state = {
+        view: localStorage.getItem("sdlc_adr_view") || "categories",
+        theme: localStorage.getItem("sdlc_board_theme") || "light",
+        statusFilter: "ALL",
+        typeFilter: "ALL",
+        search: ""
+      };
+      document.documentElement.setAttribute("data-theme", state.theme);
+
+      const esc = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const statusBadge = (s) => {
+        if (s === "Accepted") return `<span class="badge badge-success">Accepted</span>`;
+        if (s === "Proposed") return `<span class="badge badge-warning">Proposed</span>`;
+        if (s === "Superseded") return `<span class="badge">Superseded</span>`;
+        if (s === "Deprecated") return `<span class="badge">Deprecated</span>`;
+        if (s === "Rejected") return `<span class="badge badge-danger">Rejected</span>`;
+        return `<span class="badge">${esc(s)}</span>`;
+      };
+
+      const isRetired = (s) => ["Superseded", "Deprecated", "Rejected"].includes(s);
+
+      const openDrawer = (id) => {
+        const adr = adrById.get(id);
+        if (!adr) return;
+        const s = adr.summary || {};
+        const relEdges = allEdges.filter((e) => e.from === id || e.to === id);
+
+        document.getElementById("drawer-content").innerHTML = `
+          <div class="drawer-header">
+            <div>
+              <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;">
+                <span class="badge badge-primary">${esc(adr.id)}</span>
+                ${statusBadge(adr.status)}
+                <span class="badge badge-info">${esc(adr.type)}</span>
+                <span class="badge">${esc(adr.category)}</span>
+                ${adr.date ? `<span class="badge">${esc(adr.date)}</span>` : ""}
+              </div>
+              <h2 style="margin:4px 0 4px;font-size:1.2rem;font-weight:540;color:var(--text);">${esc(adr.title)}</h2>
+              <div style="font-size:0.76rem;color:var(--text-muted);">
+                <code>${esc(adr.fileName)}</code>${adr.decisionMakers ? ` · ${esc(adr.decisionMakers)}` : ""}
+              </div>
+            </div>
+            <button type="button" class="btn" id="close-drawer">Close ✕</button>
+          </div>
+
+          ${(adr.warnings && adr.warnings.length) ? `
+            <div class="drawer-section">
+              <h3 style="color:var(--warning);border-left-color:var(--warning);">Consistency Warnings (${adr.warnings.length})</h3>
+              ${adr.warnings.map((w) => `<div class="kv-box" style="border-left:2px solid var(--warning);margin-bottom:6px;">${esc(w)}</div>`).join("")}
+            </div>
+          ` : ""}
+
+          <div class="drawer-section">
+            <h3>Decision Summary</h3>
+            <div class="kv-box">
+              ${s.decision ? `<div class="kv-row"><span class="kv-k">Decision</span><span style="color:var(--text);">${esc(s.decision)}</span></div>` : ""}
+              ${s.why ? `<div class="kv-row"><span class="kv-k">Why</span><span>${esc(s.why)}</span></div>` : ""}
+              ${s.scope ? `<div class="kv-row"><span class="kv-k">Scope</span><span>${esc(s.scope)}</span></div>` : ""}
+              ${s.expectedEffect ? `<div class="kv-row"><span class="kv-k">Expected Effect</span><span>${esc(s.expectedEffect)}</span></div>` : ""}
+              ${s.enforcedBy ? `<div class="kv-row"><span class="kv-k">Enforced By</span><span>${esc(s.enforcedBy)}</span></div>` : ""}
+              ${s.mainTradeOff ? `<div class="kv-row"><span class="kv-k">Main Trade-off</span><span>${esc(s.mainTradeOff)}</span></div>` : ""}
+              ${s.stillOpen ? `<div class="kv-row"><span class="kv-k">Still Open</span><span style="color:var(--warning);">${esc(s.stillOpen)}</span></div>` : ""}
+            </div>
+          </div>
+
+          ${(adr.justification && adr.justification.length) ? `
+            <div class="drawer-section">
+              <h3>Justification</h3>
+              <div class="kv-box">
+                ${adr.justification.map((line) => `<div style="margin-bottom:5px;">${esc(line)}</div>`).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          ${(adr.drivers && adr.drivers.length) ? `
+            <div class="drawer-section">
+              <h3>Decision Drivers (${adr.drivers.length})</h3>
+              <div class="kv-box">
+                <ul style="margin:0;padding-left:18px;">
+                  ${adr.drivers.map((d) => `<li style="margin-bottom:4px;">${esc(d)}</li>`).join("")}
+                </ul>
+              </div>
+            </div>
+          ` : ""}
+
+          ${(adr.chosenOption || (adr.consideredOptions && adr.consideredOptions.length)) ? `
+            <div class="drawer-section">
+              <h3>Chosen Option vs Considered Alternatives</h3>
+              ${(adr.consideredOptions && adr.consideredOptions.length)
+                ? adr.consideredOptions.map((opt) => {
+                    const hit = adr.chosenOption && opt.toLowerCase().includes(adr.chosenOption.toLowerCase());
+                    return `<div class="opt-item ${hit ? "is-chosen" : ""}"><span>${esc(opt)}</span>${hit ? `<span class="badge badge-primary">Chosen</span>` : `<span class="badge">Discarded</span>`}</div>`;
+                  }).join("")
+                : `<div class="opt-item is-chosen"><span>${esc(adr.chosenOption)}</span><span class="badge badge-primary">Chosen</span></div>`}
+            </div>
+          ` : ""}
+
+          ${(adr.consequences && (adr.consequences.positive.length || adr.consequences.negative.length || adr.consequences.risks.length)) ? `
+            <div class="drawer-section">
+              <h3>Consequences & Risks</h3>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:8px;">
+                ${adr.consequences.positive.length ? `
+                  <div class="kv-box" style="border-top:2px solid var(--primary);">
+                    <div class="kv-k" style="color:var(--primary);margin-bottom:6px;">+ Positive (${adr.consequences.positive.length})</div>
+                    <ul style="margin:0;padding-left:16px;font-size:0.82rem;">
+                      ${adr.consequences.positive.map((p) => `<li style="margin-bottom:3px;">${esc(p)}</li>`).join("")}
+                    </ul>
+                  </div>
+                ` : ""}
+                ${adr.consequences.negative.length ? `
+                  <div class="kv-box" style="border-top:2px solid var(--warning);">
+                    <div class="kv-k" style="color:var(--warning);margin-bottom:6px;">− Negative (${adr.consequences.negative.length})</div>
+                    <ul style="margin:0;padding-left:16px;font-size:0.82rem;">
+                      ${adr.consequences.negative.map((n) => `<li style="margin-bottom:3px;">${esc(n)}</li>`).join("")}
+                    </ul>
+                  </div>
+                ` : ""}
+              </div>
+              ${adr.consequences.risks.length ? `
+                <div class="kv-box" style="border-left:2px solid var(--danger);">
+                  <div class="kv-k" style="color:var(--danger);margin-bottom:6px;">⚠ Risks (${adr.consequences.risks.length})</div>
+                  <ul style="margin:0;padding-left:16px;font-size:0.82rem;">
+                    ${adr.consequences.risks.map((r) => `<li style="margin-bottom:3px;">${esc(r)}</li>`).join("")}
+                  </ul>
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          ${adr.ax ? `
+            <div class="drawer-section">
+              <h3>AI & Agentic Ergonomics (AX)</h3>
+              <div class="kv-box">
+                ${adr.ax.alignment ? `<div class="kv-row"><span class="kv-k">LLM Alignment</span><span>${esc(adr.ax.alignment)}</span></div>` : ""}
+                ${adr.ax.tax ? `<div class="kv-row"><span class="kv-k">Guardrail Tax</span><span>${esc(adr.ax.tax)}</span></div>` : ""}
+                ${(adr.ax.guardrails && adr.ax.guardrails.length) ? `
+                  <table class="data-table" style="margin-top:8px;font-size:0.8rem;">
+                    <thead><tr><th>Expected Agent Bias</th><th>Automated Guardrail</th></tr></thead>
+                    <tbody>
+                      ${adr.ax.guardrails.map((g) => `<tr><td>${esc(g.bias)}</td><td>${esc(g.guardrail)}</td></tr>`).join("")}
+                    </tbody>
+                  </table>
+                ` : ""}
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="drawer-section">
+            <h3>Lineage & Related Decisions (${relEdges.length})</h3>
+            ${relEdges.length ? relEdges.map((e) => {
+              const otherId = e.from === id ? e.to : e.from;
+              const other = adrById.get(otherId);
+              if (!other) return "";
+              const label = e.from === id
+                ? (e.relation === "superseded_by" ? "Superseded by →" : "Amended by →")
+                : (e.relation === "superseded_by" ? "← Supersedes" : "← Amends");
+              return `
+                <div class="link-row" data-jump-adr="${esc(other.id)}">
+                  <div>
+                    <strong style="color:var(--text);font-size:0.84rem;">${esc(other.id)} · ${esc(other.title)}</strong>
+                    <div style="font-family:var(--mono);font-size:0.68rem;color:var(--text-muted);">${esc(other.status)} · ${esc(other.category)}</div>
+                  </div>
+                  <span class="badge ${e.relation === "superseded_by" ? "badge-warning" : "badge-primary"}">${esc(label)}</span>
+                </div>
+              `;
+            }).join("") : `<div class="empty-state">Standalone decision (no supersedes/amends links)</div>`}
+          </div>
+        `;
+
+        document.getElementById("drawer-backdrop").classList.add("open");
+        document.getElementById("close-drawer").addEventListener("click", closeDrawer);
+        document.querySelectorAll("[data-jump-adr]").forEach((el) => {
+          el.addEventListener("click", () => openDrawer(el.getAttribute("data-jump-adr")));
+        });
+      };
+
+      const closeDrawer = () => document.getElementById("drawer-backdrop").classList.remove("open");
+      document.getElementById("drawer-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "drawer-backdrop") closeDrawer();
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
+
+      const drawLineageEdges = (visibleIds) => {
+        const canvas = document.getElementById("lineage-canvas");
+        const svg = document.getElementById("lineage-svg");
+        if (!canvas || !svg) return;
+
+        const cRect = canvas.getBoundingClientRect();
+        const w = canvas.scrollWidth;
+        const h = canvas.scrollHeight;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        svg.setAttribute("width", String(w));
+        svg.setAttribute("height", String(h));
+
+        const nodeEls = new Map();
+        canvas.querySelectorAll("[data-adr-id]").forEach((el) => {
+          nodeEls.set(el.getAttribute("data-adr-id"), el);
+        });
+
+        const visibleEdges = allEdges.filter((e) => visibleIds.has(e.from) && visibleIds.has(e.to));
+
+        const defs = `
+          <defs>
+            <marker id="adr-arrow-sup" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--warning)" />
+            </marker>
+            <marker id="adr-arrow-amd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="var(--primary)" />
+            </marker>
+          </defs>
+        `;
+
+        const parts = [];
+        visibleEdges.forEach((e) => {
+          const fromEl = nodeEls.get(e.from);
+          const toEl = nodeEls.get(e.to);
+          if (!fromEl || !toEl) return;
+          const r1 = fromEl.getBoundingClientRect();
+          const r2 = toEl.getBoundingClientRect();
+          const x1 = r1.right - cRect.left + canvas.scrollLeft;
+          const y1 = r1.top - cRect.top + r1.height / 2 + canvas.scrollTop;
+          const x2 = r2.left - cRect.left + canvas.scrollLeft;
+          const y2 = r2.top - cRect.top + r2.height / 2 + canvas.scrollTop;
+          const dx = Math.max(28, Math.abs(x2 - x1) * 0.45);
+          const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2 - 2} ${y2}`;
+          const marker = e.relation === "superseded_by" ? "url(#adr-arrow-sup)" : "url(#adr-arrow-amd)";
+          const label = e.relation === "superseded_by" ? "superseded by" : "amended by";
+          parts.push(`<path class="lineage-edge ${esc(e.relation)}" data-from="${esc(e.from)}" data-to="${esc(e.to)}" d="${d}" marker-end="${marker}" />`);
+          parts.push(`<text class="lineage-label" data-from="${esc(e.from)}" data-to="${esc(e.to)}" x="${(x1 + x2) / 2}" y="${(y1 + y2) / 2 - 6}">${label}</text>`);
+        });
+
+        svg.innerHTML = defs + parts.join("");
+
+        const adj = new Map();
+        visibleEdges.forEach((e) => {
+          if (!adj.has(e.from)) adj.set(e.from, []);
+          if (!adj.has(e.to)) adj.set(e.to, []);
+          adj.get(e.from).push(e.to);
+          adj.get(e.to).push(e.from);
+        });
+
+        nodeEls.forEach((el, id) => {
+          el.onmouseenter = () => {
+            const visited = new Set([id]);
+            const q = [id];
+            while (q.length) {
+              const cur = q.shift();
+              (adj.get(cur) || []).forEach((nxt) => {
+                if (!visited.has(nxt)) { visited.add(nxt); q.push(nxt); }
+              });
+            }
+            nodeEls.forEach((nEl, nid) => {
+              nEl.classList.toggle("is-highlight", visited.has(nid));
+              nEl.classList.toggle("is-dim", !visited.has(nid));
+            });
+            svg.querySelectorAll(".lineage-edge, .lineage-label").forEach((pe) => {
+              const hit = visited.has(pe.getAttribute("data-from")) && visited.has(pe.getAttribute("data-to"));
+              pe.classList.toggle("is-highlight", hit);
+              pe.classList.toggle("is-dim", !hit);
+            });
+          };
+          el.onmouseleave = () => {
+            nodeEls.forEach((nEl) => nEl.classList.remove("is-highlight", "is-dim"));
+            svg.querySelectorAll(".lineage-edge, .lineage-label").forEach((pe) => pe.classList.remove("is-highlight", "is-dim"));
+          };
+        });
+      };
+
+      const render = () => {
+        const q = state.search.trim().toLowerCase();
+        const visible = allAdrs.filter((a) => {
+          if (state.statusFilter === "ACTIVE" && a.status !== "Accepted") return false;
+          if (state.statusFilter === "PROPOSED" && a.status !== "Proposed") return false;
+          if (state.statusFilter === "RETIRED" && !isRetired(a.status)) return false;
+          if (state.typeFilter !== "ALL" && a.type !== state.typeFilter) return false;
+          if (q && !JSON.stringify(a).toLowerCase().includes(q)) return false;
+          return true;
+        });
+        const visibleIds = new Set(visible.map((a) => a.id));
+
+        const acceptedCount = allAdrs.filter((a) => a.status === "Accepted").length;
+        const proposedCount = allAdrs.filter((a) => a.status === "Proposed").length;
+        const retiredCount = allAdrs.filter((a) => isRetired(a.status)).length;
+        const warnCount = allAdrs.reduce((acc, a) => acc + (a.warnings ? a.warnings.length : 0), 0);
+
+        document.title = data.projectName ? `${data.projectName} — ADR Board` : "ADR Architecture Board";
+
+        let mainHtml = "";
+        if (state.view === "categories") {
+          const grouped = new Map();
+          visible.forEach((a) => {
+            if (!grouped.has(a.category)) grouped.set(a.category, []);
+            grouped.get(a.category).push(a);
+          });
+          mainHtml = grouped.size ? Array.from(grouped.entries()).map(([cat, list]) => `
+            <section class="card">
+              <div class="section-header">
+                <h2 class="section-title">${esc(cat)}</h2>
+                <span class="badge">${list.length} ADR${list.length > 1 ? "s" : ""}</span>
+              </div>
+              <div class="adr-grid">
+                ${list.map((a) => `
+                  <div class="adr-card ${isRetired(a.status) ? "is-retired" : ""} ${(a.warnings && a.warnings.length) ? "has-warn" : ""}" data-adr-id="${esc(a.id)}">
+                    <div class="adr-card-top">
+                      <span class="badge badge-info">${esc(a.id)}</span>
+                      <div style="display:flex;gap:4px;">
+                        <span class="badge">${esc(a.type)}</span>
+                        ${statusBadge(a.status)}
+                      </div>
+                    </div>
+                    <div class="adr-card-title">${esc(a.title)}</div>
+                    ${a.chosenOption ? `<div class="adr-chosen">Chosen: ${esc(a.chosenOption)}</div>` : ""}
+                    ${(a.summary && a.summary.decision) ? `<div class="adr-summary">${esc(a.summary.decision)}</div>` : ""}
+                    <div class="adr-foot">
+                      ${a.date ? `<span class="badge">${esc(a.date)}</span>` : ""}
+                      ${(a.consequences && (a.consequences.positive.length || a.consequences.negative.length)) ? `<span class="badge">+${a.consequences.positive.length} / −${a.consequences.negative.length}</span>` : ""}
+                      ${a.ax ? `<span class="badge badge-info">AX</span>` : ""}
+                      ${(a.supersedes && a.supersedes.length) ? `<span class="badge badge-warning">Supersedes ${esc(a.supersedes.join(", "))}</span>` : ""}
+                      ${(a.amendedBy && a.amendedBy.length) ? `<span class="badge badge-primary">Amended by ${esc(a.amendedBy.join(", "))}</span>` : ""}
+                      ${(a.warnings && a.warnings.length) ? `<span class="badge badge-warning">⚠ ${a.warnings.length} warn</span>` : ""}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </section>
+          `).join("") : `<div class="card"><div class="empty-state">No ADRs match the current filter.</div></div>`;
+        } else if (state.view === "lineage") {
+          // Topological depth assignment (0 = roots / standalone, 1 = 1st evolution, 2 = 2nd evolution...)
+          const depth = new Map(visible.map((a) => [a.id, 0]));
+          for (let pass = 0; pass < visible.length; pass += 1) {
+            allEdges.forEach((e) => {
+              if (!visibleIds.has(e.from) || !visibleIds.has(e.to)) return;
+              const nextD = (depth.get(e.from) || 0) + 1;
+              if (nextD > (depth.get(e.to) || 0)) depth.set(e.to, nextD);
+            });
+          }
+          const maxDepth = Math.max(0, ...Array.from(depth.values()));
+          const cols = Array.from({ length: maxDepth + 1 }, (_, d) => ({
+            label: d === 0 ? "Foundational / Original" : `Evolution Gen ${d}`,
+            items: visible.filter((a) => (depth.get(a.id) || 0) === d)
+          }));
+
+          mainHtml = `
+            <section class="card">
+              <div class="section-header">
+                <h2 class="section-title">ADR Lineage & Evolution Graph</h2>
+                <span class="badge">Solid amber = Superseded by · Dashed mint = Amended by · Hover to trace</span>
+              </div>
+              ${visible.length ? `
+                <div class="flow-scroll">
+                  <div class="lineage-canvas" id="lineage-canvas">
+                    <svg class="lineage-svg" id="lineage-svg" aria-hidden="true"></svg>
+                    ${cols.map((col) => `
+                      <div class="lineage-col">
+                        <div class="lineage-col-head">${esc(col.label)} (${col.items.length})</div>
+                        ${col.items.map((a) => `
+                          <div class="lineage-node ${isRetired(a.status) ? "is-retired" : ""}" data-adr-id="${esc(a.id)}">
+                            <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                              <span class="badge badge-info">${esc(a.id)}</span>
+                              ${statusBadge(a.status)}
+                            </div>
+                            <div style="font-size:0.84rem;font-weight:560;color:var(--text);line-height:1.3;">${esc(a.title)}</div>
+                            <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;">
+                              <span class="badge">${esc(a.category)}</span>
+                              ${a.chosenOption ? `<span class="badge badge-primary">${esc(a.chosenOption)}</span>` : ""}
+                            </div>
+                          </div>
+                        `).join("")}
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              ` : `<div class="empty-state">No ADRs match the current filter.</div>`}
+            </section>
+          `;
+        } else {
+          mainHtml = `
+            <section class="card">
+              <div class="section-header">
+                <h2 class="section-title">Chronological ADR Ledger (${visible.length})</h2>
+                <span class="badge">Click any row for full decision & alternatives</span>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr><th>ID</th><th>Title</th><th>Category</th><th>Type</th><th>Chosen Option</th><th>Date</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                  ${visible.map((a) => `
+                    <tr data-adr-id="${esc(a.id)}">
+                      <td><span class="badge badge-info">${esc(a.id)}</span></td>
+                      <td><strong style="color:var(--text);">${esc(a.title)}</strong></td>
+                      <td><span class="badge">${esc(a.category)}</span></td>
+                      <td><span class="badge">${esc(a.type)}</span></td>
+                      <td>${a.chosenOption ? `<code>${esc(a.chosenOption)}</code>` : "—"}</td>
+                      <td style="font-family:var(--mono);font-size:0.78rem;">${esc(a.date || "—")}</td>
+                      <td>${statusBadge(a.status)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </section>
+          `;
+        }
+
+        document.getElementById("app").innerHTML = `
+          <header class="header">
+            <div>
+              <h1 class="title">${esc(data.projectName || "Architecture Decision Records")}</h1>
+              <div class="subtitle">Compiled directly from docs/adr/ Markdown files · Zero JSON · Zero drift</div>
+            </div>
+            <div class="controls">
+              <div class="segmented" role="group" aria-label="View Mode">
+                <button type="button" data-view="categories" class="${state.view === "categories" ? "active" : ""}">By Category</button>
+                <button type="button" data-view="lineage" class="${state.view === "lineage" ? "active" : ""}">Lineage Graph</button>
+                <button type="button" data-view="table" class="${state.view === "table" ? "active" : ""}">Ledger</button>
+              </div>
+              <button type="button" class="btn" id="theme-btn">${state.theme === "dark" ? "Light" : "Dark"}</button>
+              <button type="button" class="btn" id="print-btn">Print / PDF</button>
+            </div>
+          </header>
+
+          <section class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Total ADRs</div><div class="kpi-value">${allAdrs.length}</div></div>
+            <div class="kpi ok"><div class="kpi-label">Accepted (Active)</div><div class="kpi-value">${acceptedCount}</div></div>
+            <div class="kpi"><div class="kpi-label">Proposed</div><div class="kpi-value">${proposedCount}</div></div>
+            <div class="kpi"><div class="kpi-label">Superseded / Retired</div><div class="kpi-value">${retiredCount}</div></div>
+            <div class="kpi"><div class="kpi-label">Categories</div><div class="kpi-value">${categories.length}</div></div>
+            <div class="kpi ${warnCount ? "warn" : "ok"}"><div class="kpi-label">Consistency Warnings</div><div class="kpi-value">${warnCount}</div></div>
+          </section>
+
+          <div class="filter-bar no-print">
+            <div class="pills">
+              <button type="button" class="pill ${state.statusFilter === "ALL" ? "active" : ""}" data-status="ALL">All (${allAdrs.length})</button>
+              <button type="button" class="pill ${state.statusFilter === "ACTIVE" ? "active" : ""}" data-status="ACTIVE">Active Only (${acceptedCount})</button>
+              <button type="button" class="pill ${state.statusFilter === "PROPOSED" ? "active" : ""}" data-status="PROPOSED">Proposed (${proposedCount})</button>
+              <button type="button" class="pill ${state.statusFilter === "RETIRED" ? "active" : ""}" data-status="RETIRED">Superseded / Rejected (${retiredCount})</button>
+              <span style="color:var(--border-strong);margin:0 4px;">|</span>
+              <button type="button" class="pill ${state.typeFilter === "ALL" ? "active" : ""}" data-type="ALL">All Types</button>
+              <button type="button" class="pill ${state.typeFilter === "Structural" ? "active" : ""}" data-type="Structural">Structural</button>
+              <button type="button" class="pill ${state.typeFilter === "Problem-Driven" ? "active" : ""}" data-type="Problem-Driven">Problem-Driven</button>
+            </div>
+            <input type="search" class="search-input" id="search-box" placeholder="Search ADR, technology, trade-off..." value="${esc(state.search)}" />
+          </div>
+
+          <main>${mainHtml}</main>
+
+          <footer class="footer">
+            SDLC ADR Board · Deterministically compiled from docs/adr/${data.generatedAt ? ` · Built ${esc(data.generatedAt)}` : ""} · Markdown ADRs remain the Single Source of Truth
+          </footer>
+        `;
+
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.view = btn.getAttribute("data-view");
+            localStorage.setItem("sdlc_adr_view", state.view);
+            render();
+          });
+        });
+        document.querySelectorAll("[data-status]").forEach((btn) => {
+          btn.addEventListener("click", () => { state.statusFilter = btn.getAttribute("data-status"); render(); });
+        });
+        document.querySelectorAll("[data-type]").forEach((btn) => {
+          btn.addEventListener("click", () => { state.typeFilter = btn.getAttribute("data-type"); render(); });
+        });
+        const searchEl = document.getElementById("search-box");
+        if (searchEl) {
+          searchEl.addEventListener("input", (e) => {
+            state.search = e.target.value;
+            render();
+            const next = document.getElementById("search-box");
+            if (next) { next.focus(); next.setSelectionRange(next.value.length, next.value.length); }
+          });
+        }
+        document.querySelectorAll("[data-adr-id]").forEach((el) => {
+          el.addEventListener("click", () => openDrawer(el.getAttribute("data-adr-id")));
+        });
+        const themeBtn = document.getElementById("theme-btn");
+        if (themeBtn) {
+          themeBtn.addEventListener("click", () => {
+            state.theme = state.theme === "dark" ? "light" : "dark";
+            localStorage.setItem("sdlc_board_theme", state.theme);
+            document.documentElement.setAttribute("data-theme", state.theme);
+            render();
+          });
+        }
+        const printBtn = document.getElementById("print-btn");
+        if (printBtn) printBtn.addEventListener("click", () => window.print());
+
+        if (state.view === "lineage") {
+          requestAnimationFrame(() => drawLineageEdges(visibleIds));
+        }
+      };
+
+      window.addEventListener("resize", () => {
+        if (state.view === "lineage") render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

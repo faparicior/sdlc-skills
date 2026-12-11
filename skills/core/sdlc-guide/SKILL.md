@@ -65,7 +65,8 @@ What is your immediate goal?
 │   ├── Record a new Architectural Decision Record    ──> /adr-create
 │   ├── Amend an existing ADR non-destructively       ──> /adr-amend
 │   ├── Benchmark technology stack & 2026 standards   ──> /adr-review-alternatives
-│   └── Score ADR quality and compliance              ──> /adr-validate
+│   ├── Score ADR quality and compliance              ──> /adr-validate
+│   └── Compile visual HTML ADR Board & lineage graph ──> /adr-board
 │
 └── 🔍 F. I need to review a diff, explore the system, audit docs, or migrate to a newer sdlc-skills version
     ├── Security review of a diff (sinks, PII, auth)  ──> /security-review
