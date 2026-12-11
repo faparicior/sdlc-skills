@@ -179,6 +179,17 @@ Deterministically compiles `docs/product/bounded-contexts/` directly from Markdo
 ![Living Domain Map](assets/boards/domain-map.png)
 
 <details>
+<summary><strong>Interactive Detail Drawer (<code>/domain-map</code>)</strong> — Click any Entity, Flow, or Domain Service to inspect its live Mermaid State Machine &amp; reciprocal traceability</summary>
+
+<br/>
+
+Clicking a node opens a slide-over inspector that renders embedded Mermaid diagrams (Entity State Machines, Flow sequence diagrams, Domain Service flowcharts) directly from the underlying Markdown files alongside reciprocal upstream/downstream references.
+
+![Living Domain Map — State Machine Detail Drawer](assets/boards/domain-map-drawer.png)
+
+</details>
+
+<details>
 <summary><strong>Delivery Status & Architecture Impact Board (<code>/status-board</code>)</strong> — PM/Dev views, Slice Kanban & 6-lane DDD Flow Impact Map</summary>
 
 <br/>
