@@ -152,7 +152,10 @@ function extractPrimaryActors(content, kind) {
   if (kind !== "flow") return [];
   const actors = new Set();
   const lines = content.split(/\r?\n/);
+  let inCode = false;
   for (const raw of lines) {
+    if (raw.trim().startsWith("```")) { inCode = !inCode; continue; }
+    if (inCode) continue;
     const m = raw.match(/^\s*[-*]?\s*\*?\*?(?:As\s+a|Primary\s+Actor|Actor|Persona|Actors)\s*:?\*?\*?\s*:?\s*(.+)$/i);
     if (!m) continue;
     const val = m[1]

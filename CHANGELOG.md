@@ -1,5 +1,14 @@
 # sdlc-skills
 
+## 0.19.6
+
+### Patch Changes
+
+- Visual polish across HTML boards verified in headless Chrome (`status-board`, `story-map-board`, `domain-map`):
+  - **`status-board`**: fix collapsed `.progress-bar` width, fit all 6 Architecture & Flow Impact Map lanes inside 1440px desktop viewports without horizontal clipping, insert `<wbr>` on CamelCase/punctuation boundaries for clean identifier wrapping, hide edge labels at rest until hover, and route non-adjacent same-lane edges around intervening nodes.
+  - **`story-map-board`**: wrap card status badges (`flex-wrap: wrap`) with `overflow: hidden` so narrow release columns never clip badges like `• In Progress`.
+  - **`domain-map`**: skip fenced code blocks in `extractPrimaryActors` so Mermaid `actor` declarations are not parsed as phantom Persona nodes, suppress duplicated `BR-xxx` / `INV-xxx` / `FLOW-xx` heading prefixes, and fit all 6 domain lanes cleanly inside 1440px.
+
 ## 0.19.5
 
 ### Patch Changes

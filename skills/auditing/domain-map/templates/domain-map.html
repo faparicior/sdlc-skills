@@ -317,9 +317,9 @@
       position: relative;
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: minmax(210px, 1fr);
-      gap: 44px;
-      min-width: 1080px;
+      grid-auto-columns: minmax(175px, 1fr);
+      gap: 28px;
+      min-width: 1120px;
       padding: 16px 14px 18px;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -344,6 +344,7 @@
       fill: none;
       stroke: var(--border-strong);
       stroke-width: 1.4;
+      opacity: 0.38;
       transition: stroke 0.12s ease, stroke-width 0.12s ease, opacity 0.12s ease;
     }
 
@@ -961,13 +962,21 @@
 
         document.title = data.projectName ? `${data.projectName} — Living Domain Map` : "Living Domain Map";
 
+        const formatNodeHeading = (n) => {
+          if (!n.code || n.code === "PERSONA" || n.code === "EVENT") return esc(n.title);
+          const normCode = n.code.replace(/[^a-z0-9]/gi, "").toLowerCase();
+          const normTitle = String(n.title || "").replace(/[^a-z0-9]/gi, "").toLowerCase();
+          if (normTitle.startsWith(normCode)) return esc(n.title);
+          return `<span style="font-family:var(--mono);color:var(--primary);margin-right:5px;">${esc(n.code)}</span>${esc(n.title)}`;
+        };
+
         const renderNodeBox = (n) => {
           const isIssue = nodeHasIssue(n);
           const dCount = (n.diagrams && n.diagrams.length) || 0;
           const diagLabel = dCount === 1 && n.diagrams[0].kind === "state" ? "◇ State Machine" : dCount > 0 ? `◇ ${dCount} diagram${dCount > 1 ? "s" : ""}` : "";
           return `
             <div class="flow-node ${n.kind === "event" ? "is-event" : ""} ${isIssue ? "is-issue" : ""}" data-node-id="${esc(n.id)}">
-              <div class="flow-node-title">${n.code ? `<span style="font-family:var(--mono);color:var(--primary);margin-right:5px;">${esc(n.code)}</span>` : ""}${esc(n.title)}</div>
+              <div class="flow-node-title">${formatNodeHeading(n)}</div>
               <div class="flow-node-foot">
                 ${state.context === "ALL" ? `<span class="badge badge-info">${esc(n.context)}</span>` : ""}
                 <span class="badge">${esc(kindLabel(n.kind))}</span>

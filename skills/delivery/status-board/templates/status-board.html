@@ -512,7 +512,8 @@
 
     .progress-bar {
       flex: 1;
-      height: 5px;
+      min-width: 110px;
+      height: 6px;
       background: var(--surface-strong);
       border-radius: 2px;
       overflow: hidden;
@@ -782,9 +783,9 @@
       position: relative;
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: minmax(175px, 1fr);
-      gap: 36px;
-      min-width: 900px;
+      grid-auto-columns: minmax(156px, 1fr);
+      gap: 20px;
+      min-width: 980px;
       padding: 14px 12px 16px;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -808,7 +809,8 @@
     .flow-edge {
       fill: none;
       stroke: var(--border-strong);
-      stroke-width: 1.5;
+      stroke-width: 1.4;
+      opacity: 0.45;
       transition: stroke 0.14s ease, stroke-width 0.14s ease, opacity 0.14s ease;
     }
 
@@ -819,16 +821,17 @@
     }
 
     .flow-edge.is-dim {
-      opacity: 0.16;
+      opacity: 0.08;
     }
 
     .flow-edge-label {
       font-family: var(--mono);
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 600;
-      fill: var(--text-muted);
+      fill: var(--primary);
       text-anchor: middle;
-      transition: opacity 0.14s ease, fill 0.14s ease;
+      opacity: 0;
+      transition: opacity 0.14s ease;
     }
 
     .flow-edge-label.is-highlight {
@@ -837,7 +840,7 @@
     }
 
     .flow-edge-label.is-dim {
-      opacity: 0.16;
+      opacity: 0;
     }
 
     .flow-lane {
@@ -918,11 +921,12 @@
 
     .flow-node-title {
       font-family: var(--mono);
-      font-size: 0.72rem;
+      font-size: 0.67rem;
       font-weight: 600;
       color: var(--text);
-      line-height: 1.3;
-      overflow-wrap: anywhere;
+      line-height: 1.32;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
 
     .flow-node-sub {
@@ -1274,13 +1278,17 @@
 
         const matchesSlice = (it) => state.flowSlice === "ALL" || !it.slice || it.slice === state.flowSlice;
 
+        const formatCodeTitle = (str) => esc(str)
+          .replace(/([a-z])([A-Z])/g, "$1<wbr>$2")
+          .replace(/([./_-])/g, "$1<wbr>");
+
         const makeDddNode = (it, isDomain) => {
           const act = actionTag(it.action);
           const dim = !matchesSlice(it) ? "is-dim" : "";
           const nid = it.id || it.name;
           return `
             <div class="flow-node ${isDomain ? "is-domain" : ""} ${dim}" data-node-id="${esc(nid)}" title="${esc(it.note || it.name)}">
-              <div class="flow-node-title">${esc(it.name)}</div>
+              <div class="flow-node-title">${formatCodeTitle(it.name)}</div>
               ${it.note ? `<div class="flow-node-sub">${esc(it.note)}</div>` : ""}
               <div class="flow-node-foot">
                 <span class="badge ${act.cls}">${act.label}</span>
@@ -1296,7 +1304,7 @@
           const dep = typeof ext.deployOrder === "number" ? `#${ext.deployOrder}` : null;
           return `
             <div class="flow-node is-external" data-node-id="${esc(nid)}" title="${esc(ext.change || ext.name)}">
-              <div class="flow-node-title">${esc(ext.name)}</div>
+              <div class="flow-node-title">${formatCodeTitle(ext.name)}</div>
               ${ext.change ? `<div class="flow-node-sub">${esc(ext.change)}</div>` : ""}
               <div class="flow-node-foot">
                 <span class="badge badge-info">${esc(kindLabel(ext.kind))}</span>
@@ -1432,13 +1440,24 @@
           let d, mx, my;
           if (sameLane) {
             const goingDown = r2.top >= r1.top;
-            const x1 = r1.left - cRect.left + r1.width / 2 + canvas.scrollLeft;
-            const y1 = (goingDown ? r1.bottom : r1.top) - cRect.top + canvas.scrollTop;
-            const x2 = r2.left - cRect.left + r2.width / 2 + canvas.scrollLeft;
-            const y2 = (goingDown ? r2.top - 2 : r2.bottom + 2) - cRect.top + canvas.scrollTop;
-            d = `M ${x1} ${y1} L ${x2} ${y2}`;
-            mx = x1 + 14;
-            my = (y1 + y2) / 2;
+            const verticalGap = Math.abs((goingDown ? r2.top - r1.bottom : r1.top - r2.bottom));
+            if (verticalGap > 36) {
+              // Non-adjacent boxes in same lane: route cleanly along the right edge so it never crosses a middle box
+              const xr = Math.max(r1.right, r2.right) - cRect.left + canvas.scrollLeft;
+              const y1 = r1.top - cRect.top + r1.height / 2 + canvas.scrollTop;
+              const y2 = r2.top - cRect.top + r2.height / 2 + canvas.scrollTop;
+              d = `M ${xr} ${y1} C ${xr + 18} ${y1}, ${xr + 18} ${y2}, ${xr + 2} ${y2}`;
+              mx = xr + 20;
+              my = (y1 + y2) / 2;
+            } else {
+              const x1 = r1.left - cRect.left + r1.width / 2 + canvas.scrollLeft;
+              const y1 = (goingDown ? r1.bottom : r1.top) - cRect.top + canvas.scrollTop;
+              const x2 = r2.left - cRect.left + r2.width / 2 + canvas.scrollLeft;
+              const y2 = (goingDown ? r2.top - 2 : r2.bottom + 2) - cRect.top + canvas.scrollTop;
+              d = `M ${x1} ${y1} L ${x2} ${y2}`;
+              mx = x1 + 14;
+              my = (y1 + y2) / 2;
+            }
           } else {
             const x1 = r1.right - cRect.left + canvas.scrollLeft;
             const y1 = r1.top - cRect.top + r1.height / 2 + canvas.scrollTop;
