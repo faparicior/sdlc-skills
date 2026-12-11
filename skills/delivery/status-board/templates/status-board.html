@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDLC Status Board</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --info: #0284c7;
+      --info-soft: #f0f9ff;
+      --info-border: #bae6fd;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .subtitle code {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      background: var(--surface-muted);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover { background: var(--surface-muted); color: var(--text); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-success { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+    .badge-danger  { background: var(--danger-soft);  color: var(--danger);  border-color: var(--danger-border); }
+    .badge-info    { background: var(--info-soft);    color: var(--info);    border-color: var(--info-border); }
+
+    a.badge:hover { filter: brightness(0.95); }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .step {
+      position: relative;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .step.done {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+    }
+    .step.done .step-icon {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .step.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.14);
+    }
+    .step.active .step-icon {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .step.skipped {
+      border-style: dashed;
+      opacity: 0.65;
+    }
+
+    .step-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .step-state {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Focus Strip */
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .focus-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .focus-box.now {
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .focus-box.next {
+      border-left: 4px solid var(--info);
+      background: var(--info-soft);
+    }
+
+    .focus-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .focus-text {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* Blockers */
+    .blocker-banner {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      border-left: 4px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+
+    .blocker-item {
+      background: var(--surface);
+      border: 1px solid var(--warning-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .blocker-question {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    /* Rationale */
+    .story-quote {
+      background: var(--bg);
+      border-left: 3px solid var(--primary);
+      padding: 14px 16px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .story-quote strong { color: var(--primary); }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .info-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      background: var(--bg);
+    }
+
+    .info-box h4 {
+      margin: 0 0 8px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .clean-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .clean-list li { margin-bottom: 4px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      margin-top: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    /* Kanban */
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(220px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 960px) {
+      .kanban-grid { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .kanban-grid { grid-template-columns: 1fr; }
+    }
+
+    .kanban-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      min-height: 160px;
+    }
+
+    .kanban-col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .slice-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .slice-card.is-blocked {
+      border-left: 3px solid var(--warning);
+    }
+
+    .slice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .slice-id {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .slice-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 4px 0;
+      color: var(--text);
+    }
+
+    .slice-why {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+    }
+
+    .ticket-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .ticket-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    a.ticket-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .dot-todo { background: #94a3b8; }
+    .dot-in_progress { background: var(--primary); }
+    .dot-in_review { background: var(--warning); }
+    .dot-done { background: var(--success); }
+    .dot-blocked { background: var(--danger); }
+
+    /* Milestones layout */
+    .milestone-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .milestone-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      background: var(--bg);
+    }
+
+    .milestone-row.is-blocked {
+      border-left: 4px solid var(--warning);
+    }
+
+    /* Phases (Dev View) */
+    .phases-wrap {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .phase-item {
+      background: var(--surface-muted);
+      border-radius: 6px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 0.8rem;
+    }
+
+    .phase-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .phase-files {
+      margin-top: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .phase-files code {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: var(--text-secondary);
+    }
+
+    /* Risks & Artifacts */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .kv-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      background: var(--bg);
+    }
+
+    .kv-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kv-value {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .artifact-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    details {
+      margin-top: 10px;
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .dev-only { display: none; }
+    body.view-dev .dev-only { display: block; }
+    body.view-dev .dev-only-inline { display: inline-flex; }
+    .dev-only-inline { display: none; }
+
+    .footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 28px;
+    }
+
+    .empty-state {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 20px 8px;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .container { max-width: 100%; padding: 0; }
+      .controls, .no-print { display: none !important; }
+      .card, .header, .blocker-banner { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="view-pm">
+  <div class="container" id="app"></div>
+
+  <script id="sdlc-data" type="application/json">
+    /*__SDLC_DATA__*/{}
+  </script>
+
+  <script>
+    (function () {
+      const raw = document.getElementById("sdlc-data").textContent.trim();
+      const data = JSON.parse(raw.replace(/^\/\*__SDLC_DATA__\*\//, "").trim() || "{}");
+
+      const state = {
+        audience: new URLSearchParams(location.search).get("view") || localStorage.getItem("sdlc_board_audience") || "pm",
+        layout: localStorage.getItem("sdlc_board_layout") || "kanban"
+      };
+
+      const esc = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const statusMeta = (s) => {
+        const key = String(s || "todo").toLowerCase();
+        if (key === "done" || key === "shipped" || key === "complete") return { key: "done", label: "Done", cls: "badge-success" };
+        if (key === "in_review" || key === "review") return { key: "in_review", label: "In Review", cls: "badge-warning" };
+        if (key === "in_progress" || key === "active") return { key: "in_progress", label: "In Progress", cls: "badge-primary" };
+        if (key === "blocked") return { key: "blocked", label: "Blocked", cls: "badge-danger" };
+        return { key: "todo", label: "To Do", cls: "" };
+      };
+
+      const ticketUrl = (ticket) => {
+        if (ticket.url) return ticket.url;
+        const base = data.change && data.change.ticketBaseUrl;
+        if (base && ticket.key && !/pending/i.test(ticket.key)) {
+          return base.replace(/\/?$/, "/") + encodeURIComponent(ticket.key);
+        }
+        return null;
+      };
+
+      const computeProgress = (slices) => {
+        if (!slices || !slices.length) return { pct: 0, label: "0 / 0 slices" };
+        let done = 0;
+        slices.forEach((s) => { if (statusMeta(s.status).key === "done") done += 1; });
+        return { pct: Math.round((done / slices.length) * 100), label: `${done} / ${slices.length} slices done` };
+      };
+
+      const renderTicketChip = (t) => {
+        const href = ticketUrl(t);
+        const st = statusMeta(t.status);
+        const inner = `<span class="dot dot-${st.key}"></span><span>${esc(t.key)}</span>${t.layer ? `<span style="opacity:0.7">[${esc(t.layer)}]</span>` : ""}`;
+        if (href) {
+          return `<a class="ticket-chip" href="${esc(href)}" target="_blank" rel="noopener noreferrer" title="${esc(t.summary || t.key)}">${inner}</a>`;
+        }
+        return `<span class="ticket-chip" title="${esc(t.summary || t.key)}">${inner}</span>`;
+      };
+
+      const renderPhases = (phases) => {
+        if (!phases || !phases.length) return "";
+        return `
+          <div class="phases-wrap dev-only">
+            <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:4px;">Implementation Phases</div>
+            ${phases.map((p) => {
+              const st = statusMeta(p.status);
+              const count = (typeof p.tasksTotal === "number" && p.tasksTotal > 0)
+                ? `${p.tasksDone || 0}/${p.tasksTotal} tasks`
+                : st.label;
+              return `
+                <div class="phase-item">
+                  <div class="phase-head">
+                    <span><span class="dot dot-${st.key}" style="margin-right:6px;"></span>${esc(p.name)}</span>
+                    <span class="badge ${st.cls}">${esc(count)}</span>
+                  </div>
+                  ${p.goal ? `<div style="color:var(--text-secondary);margin-top:3px;">${esc(p.goal)}</div>` : ""}
+                  ${(p.files && p.files.length) ? `<div class="phase-files">${p.files.map((f) => `<code>${esc(f)}</code>`).join("")}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      };
+
+      const renderSliceCard = (s) => {
+        const isBlocked = (s.blockedBy && s.blockedBy.length > 0) || statusMeta(s.status).key === "blocked";
+        const st = statusMeta(s.status);
+        return `
+          <div class="slice-card ${isBlocked ? "is-blocked" : ""}">
+            <div class="slice-top">
+              <span class="slice-id">${esc(s.id)}</span>
+              ${isBlocked ? `<span class="badge badge-warning">Blocked</span>` : `<span class="badge ${st.cls}">${esc(st.label)}</span>`}
+            </div>
+            <div class="slice-title">${esc(s.title)}</div>
+            ${s.why ? `<p class="slice-why">${esc(s.why)}</p>` : ""}
+            ${(s.blockedBy && s.blockedBy.length) ? `<div style="font-size:0.76rem;color:var(--warning);font-weight:600;margin-bottom:6px;">Blocked by: ${esc(s.blockedBy.join(", "))}</div>` : ""}
+            ${(s.dependencies && s.dependencies.length) ? `<div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:6px;">Deps: ${esc(s.dependencies.join(" · "))}</div>` : ""}
+            ${(s.tickets && s.tickets.length) ? `<div class="ticket-list">${s.tickets.map(renderTicketChip).join("")}</div>` : ""}
+            ${renderPhases(s.phases)}
+          </div>
+        `;
+      };
+
+      const renderSlicesSection = (slices) => {
+        if (!slices || !slices.length) {
+          return `<div class="empty-state">No delivery slices defined yet.</div>`;
+        }
+        if (state.layout === "milestones") {
+          return `
+            <div class="milestone-list">
+              ${slices.map((s) => {
+                const st = statusMeta(s.status);
+                const isBlocked = (s.blockedBy && s.blockedBy.length > 0) || st.key === "blocked";
+                return `
+                  <div class="milestone-row ${isBlocked ? "is-blocked" : ""}">
+                    <div class="slice-top">
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <span class="slice-id">${esc(s.id)}</span>
+                        <span class="slice-title" style="margin:0;">${esc(s.title)}</span>
+                      </div>
+                      <span class="badge ${isBlocked ? "badge-warning" : st.cls}">${isBlocked ? "Blocked" : esc(st.label)}</span>
+                    </div>
+                    ${s.why ? `<p class="slice-why" style="margin-top:6px;">${esc(s.why)}</p>` : ""}
+                    ${(s.blockedBy && s.blockedBy.length) ? `<div style="font-size:0.8rem;color:var(--warning);font-weight:600;margin-bottom:6px;">Blocked by: ${esc(s.blockedBy.join(", "))}</div>` : ""}
+                    ${(s.dependencies && s.dependencies.length) ? `<div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:6px;">Dependencies: ${esc(s.dependencies.join(" · "))}</div>` : ""}
+                    ${(s.tickets && s.tickets.length) ? `<div class="ticket-list">${s.tickets.map(renderTicketChip).join("")}</div>` : ""}
+                    ${renderPhases(s.phases)}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        }
+
+        const cols = [
+          { key: "todo", label: "To Do", items: [] },
+          { key: "in_progress", label: "In Progress", items: [] },
+          { key: "in_review", label: "In Review", items: [] },
+          { key: "done", label: "Done", items: [] }
+        ];
+        slices.forEach((s) => {
+          const k = statusMeta(s.status).key;
+          const target = cols.find((c) => c.key === k) || cols[0];
+          target.items.push(s);
+        });
+
+        return `
+          <div class="kanban-grid">
+            ${cols.map((col) => `
+              <div class="kanban-col">
+                <div class="kanban-col-header">
+                  <span>${esc(col.label)}</span>
+                  <span class="badge">${col.items.length}</span>
+                </div>
+                ${col.items.length ? col.items.map(renderSliceCard).join("") : `<div class="empty-state">—</div>`}
+              </div>
+            `).join("")}
+          </div>
+        `;
+      };
+
+      const render = () => {
+        document.body.className = state.audience === "dev" ? "view-dev" : "view-pm";
+        const ch = data.change || {};
+        const stg = data.stage || {};
+        const steps = stg.steps || [];
+        const focus = data.focus || {};
+        const rat = data.rationale || {};
+        const blockers = data.blockers || [];
+        const openBlockers = blockers.filter((b) => String(b.status || "open").toLowerCase() === "open");
+        const resolvedBlockers = blockers.filter((b) => String(b.status || "open").toLowerCase() !== "open");
+        const slices = data.slices || [];
+        const prog = computeProgress(slices);
+        const risks = data.risksAndRollout || {};
+        const artifacts = data.artifacts || [];
+
+        document.title = ch.title ? `${ch.title} — SDLC Status Board` : "SDLC Status Board";
+
+        const epicBadge = ch.epicKey
+          ? (ch.epicUrl
+              ? `<a class="badge badge-primary" href="${esc(ch.epicUrl)}" target="_blank" rel="noopener noreferrer">Epic: ${esc(ch.epicKey)} ↗</a>`
+              : `<span class="badge badge-primary">Epic: ${esc(ch.epicKey)}</span>`)
+          : "";
+
+        document.getElementById("app").innerHTML = `
+          <header class="header">
+            <div>
+              <div class="header-meta">
+                ${ch.boundedContext ? `<span class="badge badge-info">${esc(ch.boundedContext)}</span>` : ""}
+                ${ch.tier ? `<span class="badge">${esc(ch.tier)} Tier</span>` : ""}
+                ${ch.status ? `<span class="badge badge-primary">${esc(ch.status)}</span>` : ""}
+                ${epicBadge}
+              </div>
+              <h1 class="title">${esc(ch.title || ch.slug || "Untitled Change")}</h1>
+              <div class="subtitle">
+                ${ch.branch ? `<span class="dev-only-inline">Branch: <code>${esc(ch.branch)}</code></span>` : ""}
+                ${ch.lastCheckedAt ? `<span>Last verified: <strong>${esc(ch.lastCheckedAt)}</strong>${ch.lastCheckedCommit ? ` <code class="dev-only-inline">@${esc(ch.lastCheckedCommit)}</code>` : ""}</span>` : ""}
+              </div>
+            </div>
+            <div class="controls">
+              <div class="segmented" role="group" aria-label="Audience View">
+                <button type="button" data-audience="pm" class="${state.audience === "pm" ? "active" : ""}">PM View</button>
+                <button type="button" data-audience="dev" class="${state.audience === "dev" ? "active" : ""}">Dev View</button>
+              </div>
+              <button type="button" class="btn" id="print-btn">Print / PDF</button>
+            </div>
+          </header>
+
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">Lifecycle Stage</h2>
+              <div class="progress-wrap">
+                <div class="progress-bar"><div class="progress-fill" style="width:${prog.pct}%"></div></div>
+                <span class="progress-label">${esc(prog.label)} (${prog.pct}%)</span>
+              </div>
+            </div>
+            <div class="stepper">
+              ${steps.map((step, idx) => {
+                const icon = step.state === "done" ? "✓" : step.state === "active" ? "●" : step.state === "skipped" ? "–" : String(idx + 1);
+                return `
+                  <div class="step ${esc(step.state || "pending")}">
+                    <span class="step-icon">${icon}</span>
+                    <div>
+                      <div class="step-label">${esc(step.label)}</div>
+                      <div class="step-state">${esc(step.state || "pending")}</div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+            <div class="focus-grid">
+              <div class="focus-box now">
+                <div class="focus-label">Right Now ${focus.owner ? `· ${esc(focus.owner)}` : ""}</div>
+                <div class="focus-text">${esc(focus.now || "No active focus recorded.")}</div>
+              </div>
+              <div class="focus-box next">
+                <div class="focus-label">Up Next</div>
+                <div class="focus-text">${esc(focus.next || "No next step recorded.")}</div>
+              </div>
+            </div>
+          </section>
+
+          ${openBlockers.length ? `
+            <section class="blocker-banner">
+              <div class="section-header" style="margin-bottom:4px;">
+                <h2 class="section-title" style="color:var(--warning);">Open Decisions & Blockers (${openBlockers.length})</h2>
+                <span class="badge badge-warning">Action Needed</span>
+              </div>
+              ${openBlockers.map((b) => `
+                <div class="blocker-item">
+                  <div>
+                    <div class="blocker-question">${esc(b.id ? `${b.id}: ` : "")}${esc(b.question)}</div>
+                    ${(b.blocks && b.blocks.length) ? `<div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Blocks: ${esc(b.blocks.join(", "))}</div>` : ""}
+                  </div>
+                  <span class="badge badge-warning">Owner: ${esc(b.owner || "TBD")}</span>
+                </div>
+              `).join("")}
+              ${resolvedBlockers.length ? `
+                <details>
+                  <summary>Show resolved decisions (${resolvedBlockers.length})</summary>
+                  ${resolvedBlockers.map((b) => `
+                    <div class="blocker-item" style="opacity:0.8;border-color:var(--border);">
+                      <div>
+                        <div class="blocker-question" style="font-weight:500;">${esc(b.id ? `${b.id}: ` : "")}${esc(b.question)}</div>
+                        ${b.resolution ? `<div style="font-size:0.8rem;color:var(--success);margin-top:2px;">Resolution: ${esc(b.resolution)}</div>` : ""}
+                      </div>
+                      <span class="badge badge-success">Resolved</span>
+                    </div>
+                  `).join("")}
+                </details>
+              ` : ""}
+            </section>
+          ` : (resolvedBlockers.length ? `
+            <section class="card" style="padding:14px 20px;">
+              <details style="margin-top:0;">
+                <summary>All decisions resolved (${resolvedBlockers.length}) — click to view</summary>
+                ${resolvedBlockers.map((b) => `
+                  <div class="blocker-item" style="border-color:var(--border);">
+                    <div>
+                      <div class="blocker-question" style="font-weight:500;">${esc(b.id ? `${b.id}: ` : "")}${esc(b.question)}</div>
+                      ${b.resolution ? `<div style="font-size:0.8rem;color:var(--success);margin-top:2px;">Resolution: ${esc(b.resolution)}</div>` : ""}
+                    </div>
+                    <span class="badge badge-success">Resolved</span>
+                  </div>
+                `).join("")}
+              </details>
+            </section>
+          ` : "")}
+
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">Delivery Slices & Tickets</h2>
+              <div class="segmented no-print" role="group" aria-label="Slice Layout">
+                <button type="button" data-layout="kanban" class="${state.layout === "kanban" ? "active" : ""}">Kanban</button>
+                <button type="button" data-layout="milestones" class="${state.layout === "milestones" ? "active" : ""}">Milestones</button>
+              </div>
+            </div>
+            ${renderSlicesSection(slices)}
+          </section>
+
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">Why We Are Doing This (Product Rationale)</h2>
+            </div>
+            ${(rat.asA || rat.iWant || rat.soThat) ? `
+              <div class="story-quote">
+                ${rat.asA ? `<div><strong>As a</strong> ${esc(rat.asA)}</div>` : ""}
+                ${rat.iWant ? `<div><strong>I want to</strong> ${esc(rat.iWant)}</div>` : ""}
+                ${rat.soThat ? `<div><strong>So that</strong> ${esc(rat.soThat)}</div>` : ""}
+              </div>
+            ` : ""}
+            <div class="two-col" style="margin-bottom:16px;">
+              <div class="info-box">
+                <h4>In Scope</h4>
+                ${(rat.inScope && rat.inScope.length) ? `<ul class="clean-list">${rat.inScope.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<div style="font-size:0.85rem;color:var(--text-muted);">Not specified</div>`}
+              </div>
+              <div class="info-box">
+                <h4>Out of Scope</h4>
+                ${(rat.outOfScope && rat.outOfScope.length) ? `<ul class="clean-list">${rat.outOfScope.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : `<div style="font-size:0.85rem;color:var(--text-muted);">None recorded</div>`}
+              </div>
+            </div>
+            ${(rat.businessDriver || rat.tradeOff) ? `
+              <div class="two-col" style="margin-bottom:12px;">
+                ${rat.businessDriver ? `<div class="info-box"><h4>Business Driver</h4><div style="font-size:0.88rem;">${esc(rat.businessDriver)}</div></div>` : ""}
+                ${rat.tradeOff ? `<div class="info-box"><h4>Accepted Trade-off</h4><div style="font-size:0.88rem;">${esc(rat.tradeOff)}</div></div>` : ""}
+              </div>
+            ` : ""}
+            ${(rat.personas && rat.personas.length) ? `
+              <table>
+                <thead>
+                  <tr><th>Persona</th><th>Before</th><th>After This Change</th></tr>
+                </thead>
+                <tbody>
+                  ${rat.personas.map((p) => `<tr><td><strong>${esc(p.name)}</strong></td><td>${esc(p.before)}</td><td>${esc(p.after)}</td></tr>`).join("")}
+                </tbody>
+              </table>
+            ` : ""}
+          </section>
+
+          <section class="card">
+            <div class="section-header">
+              <h2 class="section-title">Rollout, Risks & Source Artifacts</h2>
+            </div>
+            <div class="kv-grid">
+              <div class="kv-item"><div class="kv-label">Migrations</div><div class="kv-value">${esc(risks.migrations || "None")}</div></div>
+              <div class="kv-item"><div class="kv-label">Feature Flag</div><div class="kv-value">${esc(risks.featureFlag || "None")}</div></div>
+              <div class="kv-item"><div class="kv-label">Cross-Repo</div><div class="kv-value">${esc(risks.crossRepo || "Single repository")}</div></div>
+              <div class="kv-item"><div class="kv-label">Production Signal</div><div class="kv-value">${esc(risks.productionSignal || "Not specified")}</div></div>
+            </div>
+            ${(risks.keyInvariants && risks.keyInvariants.length) ? `
+              <div class="dev-only" style="margin-top:12px;">
+                <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-right:8px;">KEY RULES / INVARIANTS:</span>
+                ${risks.keyInvariants.map((inv) => `<span class="badge" style="margin-right:4px;">${esc(inv)}</span>`).join("")}
+              </div>
+            ` : ""}
+            ${artifacts.length ? `
+              <div class="artifact-row dev-only">
+                ${artifacts.map((a) => `<a class="badge" href="${esc(a.path)}">${esc(a.label)}${a.status ? ` · ${esc(a.status)}` : ""}</a>`).join("")}
+              </div>
+            ` : ""}
+          </section>
+
+          <footer class="footer">
+            SDLC Status Board · Projection generated from repository Markdown specs${data.generatedAt ? ` · Updated ${esc(data.generatedAt)}` : ""} · Markdown remains the Single Source of Truth
+          </footer>
+        `;
+
+        document.querySelectorAll("[data-audience]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.audience = btn.getAttribute("data-audience");
+            localStorage.setItem("sdlc_board_audience", state.audience);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-layout]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.layout = btn.getAttribute("data-layout");
+            localStorage.setItem("sdlc_board_layout", state.layout);
+            render();
+          });
+        });
+
+        const printBtn = document.getElementById("print-btn");
+        if (printBtn) printBtn.addEventListener("click", () => window.print());
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>

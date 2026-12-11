@@ -1,0 +1,128 @@
+{
+  "$comment": "Canonical data projection for /status-board. Derived from proposal.md, tickets.md, features/*.md, and implementation-plan*.md. Markdown remains the Single Source of Truth.",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-01-01T00:00:00Z",
+  "change": {
+    "slug": "example-change-slug",
+    "title": "Concise Business & Engineering Title",
+    "boundedContext": "Billing",
+    "tier": "Standard",
+    "status": "In Progress",
+    "branch": "feat/example-change-slug",
+    "lastCheckedAt": "2026-01-01",
+    "lastCheckedCommit": "abc1234",
+    "epicKey": "PROJ-100",
+    "epicUrl": "https://jira.example.com/browse/PROJ-100",
+    "ticketBaseUrl": "https://jira.example.com/browse/"
+  },
+  "stage": {
+    "current": "plan",
+    "steps": [
+      { "id": "proposal", "label": "Proposal", "state": "done", "artifact": "./proposal.md" },
+      { "id": "tickets", "label": "Tickets", "state": "done", "artifact": "./tickets.md" },
+      { "id": "plan", "label": "Plan", "state": "active", "artifact": "./implementation-plan.md" },
+      { "id": "implement", "label": "Implementation", "state": "pending", "artifact": null },
+      { "id": "reviews", "label": "Reviews & Docs", "state": "pending", "artifact": null },
+      { "id": "close", "label": "Grace / Close", "state": "pending", "artifact": null }
+    ]
+  },
+  "focus": {
+    "now": "What is actively happening right now (1 clear sentence).",
+    "next": "Immediate next action or gate once the current step finishes.",
+    "owner": "Engineering / PM"
+  },
+  "rationale": {
+    "asA": "Persona or role driving this change",
+    "iWant": "What should change, in plain product terms",
+    "soThat": "The business outcome this achieves",
+    "businessDriver": "Why now (commercial, legal, or operational driver)",
+    "tradeOff": "What gets narrower or accepted trade-off",
+    "inScope": [
+      "Concrete deliverable 1"
+    ],
+    "outOfScope": [
+      "Explicit non-goal 1"
+    ],
+    "personas": [
+      {
+        "name": "Persona Name",
+        "before": "Current experience today",
+        "after": "Experience after this change"
+      }
+    ]
+  },
+  "blockers": [
+    {
+      "id": "OQ-1",
+      "type": "open_question",
+      "question": "Unresolved business or technical decision from proposal.md §10",
+      "owner": "PM",
+      "blocks": ["S2"],
+      "status": "open",
+      "resolution": null
+    }
+  ],
+  "slices": [
+    {
+      "id": "S1",
+      "title": "Short outcome-oriented slice title",
+      "why": "User or business value delivered by this slice",
+      "status": "in_progress",
+      "blockedBy": [],
+      "tickets": [
+        {
+          "key": "PROJ-101",
+          "layer": "BE",
+          "summary": "[BE] Short ticket summary",
+          "status": "in_progress",
+          "url": "https://jira.example.com/browse/PROJ-101"
+        },
+        {
+          "key": "PROJ-102",
+          "layer": "FE",
+          "summary": "[FE] Short ticket summary",
+          "status": "todo",
+          "url": "https://jira.example.com/browse/PROJ-102"
+        }
+      ],
+      "dependencies": [
+        "Feature flag: enable_example_v2"
+      ],
+      "phases": [
+        {
+          "name": "Phase 1: Domain & Invariants",
+          "goal": "Enforce INV-001 in aggregate and unit tests",
+          "status": "done",
+          "tasksTotal": 3,
+          "tasksDone": 3,
+          "files": [
+            "src/domain/example.ts",
+            "src/domain/example.test.ts"
+          ]
+        },
+        {
+          "name": "Phase 2: Application Handler",
+          "goal": "Wire command handler and outbox event",
+          "status": "in_progress",
+          "tasksTotal": 4,
+          "tasksDone": 1,
+          "files": [
+            "src/application/handle-example.ts"
+          ]
+        }
+      ]
+    }
+  ],
+  "risksAndRollout": {
+    "migrations": "None / Additive column with default",
+    "featureFlag": "None / flag_name",
+    "crossRepo": "Single repository",
+    "keyInvariants": ["BR-001", "INV-001"],
+    "productionSignal": "Log event or metric confirming rollout"
+  },
+  "artifacts": [
+    { "label": "Proposal", "path": "./proposal.md", "status": "Approved" },
+    { "label": "Tickets", "path": "./tickets.md", "status": "Synced" },
+    { "label": "Implementation Plan", "path": "./implementation-plan.md", "status": "Planned" }
+  ]
+}

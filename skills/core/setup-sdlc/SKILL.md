@@ -61,12 +61,13 @@ Configure your repository to use the full Spec-Driven, DDD & TDD Software Develo
      "ticketing": {
        "provider": "jira",
        "projectKey": "PROJ",
+       "baseUrl": "https://your-org.atlassian.net/browse/",
        "splitStrategy": "be-fe",
        "diagrams": "mermaid"
      }
    }
    ```
-   *(The `ticketing` block is optional — include it if the team uses `/create-tickets` to project specs into Jira/Linear/GitHub Issues; `splitStrategy` accepts `"be-fe"` or `"vertical"`, and `diagrams` accepts `"mermaid"` or `"none"`.)*
+   *(The `ticketing` block is optional — include it if the team uses `/create-tickets` to project specs into Jira/Linear/GitHub Issues or `/status-board` to render clickable ticket badges in `status.html` / `board.html`; `splitStrategy` accepts `"be-fe"` or `"vertical"`, and `diagrams` accepts `"mermaid"` or `"none"`.)*
 
 4. **Initialize Directory Structure & Guidelines**:
    - Create directories if they do not exist:

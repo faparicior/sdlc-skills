@@ -346,6 +346,8 @@ Before producing your final response at ANY turn, verify every applicable item b
 | `templates/implementation-plan.md` | **Mandatory `OUTPUT CONTRACT`** for `STEP_03` standard inside-out implementation plans |
 | `templates/parallel-change-plan.md` | **Mandatory `OUTPUT CONTRACT`** for `STEP_03` staged Expand $\rightarrow$ Migrate $\rightarrow$ Contract migrations |
 | `../guidelines/traceability.md` | Binding traceability convention for `STEP_01.8` and `STEP_05.5` |
+| `/create-tickets` | Project `proposal.md` slices into PM/EM-ready Jira/Linear Epic & Stories (`tickets.md`) |
+| `/status-board` | Generate/refresh offline-shareable PM & Dev visual boards (`status.html` per change and `working-on/board.html` portfolio) after `STEP_02`, `STEP_03`, `STEP_05`, or `STEP_06` |
 
 ---
 

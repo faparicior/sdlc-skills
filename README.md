@@ -133,6 +133,7 @@ flowchart TD
     subgraph FeatureSlices ["Phase 3b: Technical Feature Slicing & Delivery"]
         P3b["/create-features"] --> D3b["docs/product/working-on/active/[change]/features/\n(Vertical Slices, HTTP Error Contracts, TOCTOU, Layer Scope)"]
         D3b --> P3c["/create-tickets\n(Epics & BE/FE Stories)"]
+        P3c -.-> P3d["/status-board\n(status.html & board.html)"]
     end
 
     Specs --> DomainModel
@@ -181,6 +182,7 @@ flowchart TD
 | **`/create-entity-lifecycle`** | Specification | Phase 3 (How): State machines, entities, value objects, domain services, and Domain Invariants (`INV-XXX`). |
 | **`/create-features`** | Specification | Phase 3b (Slices): Vertical feature specs grounded in Flow + Domain Model with HTTP error contracts and TOCTOU analysis. |
 | **`/create-tickets`** | Delivery | Generates bounded, PM/EM-ready Epics, Intention briefs, and BE/FE or Vertical Stories (`tickets.md`) synced with `proposal.md` / `features/`. |
+| **`/status-board`** | Delivery | Generates self-contained, offline-shareable HTML status boards backed by `status.json` at two levels: per-change (`status.html`) and repo-wide portfolio (`board.html`) with PM/Dev views, lifecycle Kanban, blockers, detail drawer, and clickable ticket links. |
 | **`/create-module`** | Implementation | Scaffolds clean DDD bounded context packages with layer isolation. |
 | **`/implement-flow`** | Implementation | TDD/DDD delivery step-by-step with approval gates at each layer. |
 | **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full) with security, consumer, and pre-PR review checkpoints. |

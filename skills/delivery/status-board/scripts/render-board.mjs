@@ -1,0 +1,210 @@
+#!/usr/bin/env node
+/**
+ * Zero-dependency renderer for SDLC Status Board (Level 1 & Level 2).
+ *
+ * Level 1 (Single Change — default):
+ *   node render-board.mjs --data <path/to/status.json> [--out <path/to/status.html>]
+ *
+ * Level 2 (Portfolio Board across all active + grace-period changes):
+ *   node render-board.mjs --mode portfolio --working-on <path/to/working-on> \
+ *     [--out <path/to/board.html>] [--project "Project Name"] [--deferred <path/to/deferred/README.md>]
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const CHANGE_TEMPLATE = path.resolve(__dirname, "../templates/status-board.html");
+const PORTFOLIO_TEMPLATE = path.resolve(__dirname, "../templates/portfolio-board.html");
+const PLACEHOLDER = "/*__SDLC_DATA__*/{}";
+
+function parseArgs(argv) {
+  const args = { mode: "change" };
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === "--mode" || token === "-m") args.mode = argv[++i];
+    else if (token === "--data" || token === "-d") args.data = argv[++i];
+    else if (token === "--working-on" || token === "-w") args.workingOn = argv[++i];
+    else if (token === "--out" || token === "-o") args.out = argv[++i];
+    else if (token === "--template" || token === "-t") args.template = argv[++i];
+    else if (token === "--project" || token === "-p") args.project = argv[++i];
+    else if (token === "--deferred") args.deferred = argv[++i];
+    else if (token === "--help" || token === "-h") args.help = true;
+  }
+  return args;
+}
+
+function fail(message) {
+  console.error(`[status-board] Error: ${message}`);
+  process.exit(1);
+}
+
+function escapeForScriptTag(obj) {
+  return JSON.stringify(obj, null, 2)
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/&/g, "\\u0026")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+}
+
+function renderTemplate(templatePath, payload, outPath) {
+  if (!fs.existsSync(templatePath)) fail(`Template file not found: ${templatePath}`);
+  const templateHtml = fs.readFileSync(templatePath, "utf8");
+  if (!templateHtml.includes(PLACEHOLDER)) {
+    fail(`Template ${templatePath} does not contain required placeholder "${PLACEHOLDER}"`);
+  }
+  const renderedHtml = templateHtml.replace(PLACEHOLDER, escapeForScriptTag(payload));
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, renderedHtml, "utf8");
+}
+
+function scanBucket(workingOnDir, bucketName) {
+  const bucketDir = path.join(workingOnDir, bucketName);
+  if (!fs.existsSync(bucketDir)) return [];
+  const entries = fs.readdirSync(bucketDir, { withFileTypes: true });
+  const results = [];
+
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const statusPath = path.join(bucketDir, entry.name, "status.json");
+    if (!fs.existsSync(statusPath)) continue;
+    try {
+      const parsed = JSON.parse(fs.readFileSync(statusPath, "utf8"));
+      parsed.lifecycleBucket = bucketName;
+      if (!parsed.change) parsed.change = {};
+      if (!parsed.change.slug) parsed.change.slug = entry.name;
+      const htmlPath = path.join(bucketDir, entry.name, "status.html");
+      if (fs.existsSync(htmlPath)) {
+        parsed.detailHtmlPath = `./${bucketName}/${entry.name}/status.html`;
+      }
+      results.push(parsed);
+    } catch (err) {
+      console.warn(`[status-board] Warning: skipping invalid JSON at ${statusPath}: ${err.message}`);
+    }
+  }
+  return results;
+}
+
+function parseDeferredReadme(readmePath) {
+  if (!readmePath || !fs.existsSync(readmePath)) return [];
+  const lines = fs.readFileSync(readmePath, "utf8").split(/\r?\n/);
+  const items = [];
+  let currentCategory = "deferred";
+
+  for (const line of lines) {
+    const heading = line.match(/^##+\s+(.+)/);
+    if (heading) {
+      currentCategory = heading[1].replace(/[*_`]/g, "").trim();
+      continue;
+    }
+    // Match Markdown table rows like: | ID | Title | Owner | Status | ...
+    if (!line.trim().startsWith("|")) continue;
+    const cells = line
+      .split("|")
+      .slice(1, -1)
+      .map((c) => c.trim());
+    if (cells.length < 2) continue;
+    if (cells.every((c) => /^:?-+:?$/.test(c))) continue;
+    if (/^(id|item|ref)$/i.test(cells[0].replace(/[*_`]/g, ""))) continue;
+    if (/^(none|—|-|\(none\))$/i.test(cells[0])) continue;
+
+    const clean = (s) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`]/g, "").trim();
+    items.push({
+      id: clean(cells[0]),
+      category: currentCategory,
+      title: clean(cells[1] || ""),
+      owner: clean(cells[2] || "—"),
+      status: clean(cells[3] || "Open")
+    });
+  }
+  return items;
+}
+
+const args = parseArgs(process.argv.slice(2));
+
+if (args.help) {
+  console.log([
+    "Usage:",
+    "  Level 1 (single change):",
+    "    node render-board.mjs --data <path/to/status.json> [--out <path/to/status.html>]",
+    "  Level 2 (portfolio board):",
+    "    node render-board.mjs --mode portfolio --working-on <path/to/working-on> [--out <path/to/board.html>] [--project \"Name\"] [--deferred <path/to/deferred/README.md>]"
+  ].join("\n"));
+  process.exit(0);
+}
+
+if (args.mode === "portfolio") {
+  let payload;
+  let outPath;
+
+  if (args.data) {
+    const dataPath = path.resolve(args.data);
+    if (!fs.existsSync(dataPath)) fail(`Portfolio data file not found: ${dataPath}`);
+    try {
+      payload = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+    } catch (err) {
+      fail(`Invalid JSON in ${dataPath}: ${err.message}`);
+    }
+    if (!payload.generatedAt) payload.generatedAt = new Date().toISOString();
+    outPath = path.resolve(args.out || path.join(path.dirname(dataPath), "board.html"));
+  } else {
+    if (!args.workingOn) fail("Portfolio mode requires --working-on <path/to/working-on> (or --data <portfolio.json>)");
+    const workingOnDir = path.resolve(args.workingOn);
+    if (!fs.existsSync(workingOnDir)) fail(`working-on directory not found: ${workingOnDir}`);
+
+    const active = scanBucket(workingOnDir, "active");
+    const grace = scanBucket(workingOnDir, "grace-period");
+    const defaultDeferred = path.resolve(workingOnDir, "../../deferred/README.md");
+    const deferredPath = args.deferred ? path.resolve(args.deferred) : defaultDeferred;
+    const deferred = parseDeferredReadme(deferredPath);
+
+    payload = {
+      schemaVersion: "1.0.0",
+      projectName: args.project || "SDLC Delivery Portfolio",
+      generatedAt: new Date().toISOString(),
+      initiatives: [...active, ...grace],
+      deferred
+    };
+    outPath = path.resolve(args.out || path.join(workingOnDir, "board.html"));
+  }
+
+  const templatePath = path.resolve(args.template || PORTFOLIO_TEMPLATE);
+  renderTemplate(templatePath, payload, outPath);
+  console.log(
+    `[status-board] Rendered portfolio ${outPath} (${(payload.initiatives || []).length} initiatives, ${(payload.deferred || []).length} deferred)`
+  );
+  process.exit(0);
+}
+
+// Default: Level 1 single-change mode
+if (!args.data) {
+  fail("Missing --data <path/to/status.json>. Run with --help for usage.");
+}
+
+const dataPath = path.resolve(args.data);
+const templatePath = path.resolve(args.template || CHANGE_TEMPLATE);
+const outPath = path.resolve(args.out || path.join(path.dirname(dataPath), "status.html"));
+
+if (!fs.existsSync(dataPath)) fail(`Data file not found: ${dataPath}`);
+
+let parsed;
+try {
+  parsed = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+} catch (err) {
+  fail(`Invalid JSON in ${dataPath}: ${err.message}`);
+}
+
+for (const key of ["change", "stage", "slices"]) {
+  if (!(key in parsed)) {
+    fail(`Missing required top-level key "${key}" in ${dataPath}`);
+  }
+}
+
+if (!parsed.generatedAt) {
+  parsed.generatedAt = new Date().toISOString();
+}
+
+renderTemplate(templatePath, parsed, outPath);
+console.log(`[status-board] Rendered ${outPath} from ${dataPath}`);

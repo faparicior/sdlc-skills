@@ -190,7 +190,8 @@ Execute after Step 4 completes:
      ```
      *(Update `proposal.md` status to `🚀 Implemented (Grace Period)` + `Shipped Date` if a `proposal.md` exists.)*
    - If slices remain pending, keep the folder in `working-on/active/[change]/` and explicitly report which slices remain active.
-3. **🛑 Final Report Gate**: Present the final verification summary (tests, arch, lint, living docs synced, mechanical checks, and `working-on/` state) to the user.
+3. **Refresh Visual Status Board (Optional):** If `status.json` exists for this change (or `working-on/board.html` is maintained in this repo), run `/status-board` to keep the PM/Dev HTML board synced with the shipped slice or grace-period transition.
+4. **🛑 Final Report Gate**: Present the final verification summary (tests, arch, lint, living docs synced, mechanical checks, and `working-on/` state) to the user.
 
 ---
 

@@ -166,7 +166,7 @@ Execute once the user provides the real tracker keys (e.g. `PROJ-100`, `PROJ-101
    - Update `* **Epic / Ticket:**` in the header metadata.
    - Update the `Ticket / PR` column in `## 9. Delivery Slices` (e.g., `PROJ-101 (BE), PROJ-102 (FE)`).
 3. If any living `domain-services/*.md` doc has a `Part A4 Pending Changes` row for this change, update its `Ticket` column with the real key.
-4. Confirm sync completion and suggest the next step (`/modify-flow` `STEP_03` or `/implement-flow`).
+4. Confirm sync completion and suggest the next step (`/modify-flow` `STEP_03`, `/implement-flow`, or `/status-board` to refresh `status.html` / `board.html` with clickable ticket links for PM/Dev visibility).
 
 ---
 

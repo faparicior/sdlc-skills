@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDLC Delivery Portfolio Board</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --info: #0284c7;
+      --info-soft: #f0f9ff;
+      --info-border: #bae6fd;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 45px rgba(15, 23, 42, 0.18);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .btn:hover { background: var(--surface-muted); color: var(--text); }
+    .btn.active { background: var(--warning-soft); border-color: var(--warning); color: var(--warning); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-top: 4px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi.warn { border-left: 4px solid var(--warning); background: var(--warning-soft); }
+    .kpi.warn .kpi-value { color: var(--warning); }
+    .kpi.ok .kpi-value { color: var(--success); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-success { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
+    .badge-warning { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
+    .badge-danger  { background: var(--danger-soft);  color: var(--danger);  border-color: var(--danger-border); }
+    .badge-info    { background: var(--info-soft);    color: var(--info);    border-color: var(--info-border); }
+
+    /* Blockers summary banner */
+    .blocker-banner {
+      background: var(--warning-soft);
+      border: 1px solid var(--warning-border);
+      border-left: 4px solid var(--warning);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+
+    .blocker-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--warning-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
+    .blocker-row:hover { border-color: var(--warning); }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--font);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .search-input {
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-family: var(--font);
+      font-size: 0.84rem;
+      min-width: 240px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* Portfolio Kanban */
+    .kanban-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(230px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    @media (max-width: 1180px) {
+      .kanban-grid { grid-template-columns: repeat(3, minmax(230px, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .kanban-grid { grid-template-columns: 1fr; }
+    }
+
+    .kanban-col {
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      min-height: 220px;
+    }
+
+    .kanban-col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .init-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+
+    .init-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .init-card.has-blocker {
+      border-left: 3px solid var(--warning);
+    }
+
+    .init-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .init-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+
+    .init-now {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+    }
+
+    .init-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      gap: 6px;
+    }
+
+    /* Table View */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--surface-muted);
+    }
+
+    tbody tr.clickable { cursor: pointer; }
+    tbody tr.clickable:hover { background: var(--primary-soft); }
+
+    /* Ticket chips */
+    .ticket-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .ticket-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    a.ticket-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .dot-todo { background: #94a3b8; }
+    .dot-in_progress { background: var(--primary); }
+    .dot-in_review { background: var(--warning); }
+    .dot-done { background: var(--success); }
+    .dot-blocked { background: var(--danger); }
+
+    /* Slide-over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      justify-content: flex-end;
+      z-index: 100;
+    }
+
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(760px, 96vw);
+      height: 100%;
+      background: var(--surface);
+      box-shadow: var(--shadow-lg);
+      overflow-y: auto;
+      padding: 24px 26px 40px;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+    }
+
+    .drawer-section {
+      margin-bottom: 20px;
+    }
+
+    .drawer-section h3 {
+      margin: 0 0 10px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .stepper-mini {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .step-chip {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-secondary);
+    }
+    .step-chip.done { background: var(--success-soft); border-color: var(--success-border); color: var(--success); }
+    .step-chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .focus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .focus-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    .focus-box.now { border-left: 4px solid var(--primary); background: var(--primary-soft); }
+    .focus-box.next { border-left: 4px solid var(--info); background: var(--info-soft); }
+
+    .slice-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: var(--bg);
+    }
+
+    .phase-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      margin-top: 6px;
+      font-size: 0.8rem;
+    }
+
+    .dev-only { display: none; }
+    body.view-dev .dev-only { display: block; }
+    .dev-only-inline { display: none; }
+    body.view-dev .dev-only-inline { display: inline-flex; }
+
+    .empty-state {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 20px 8px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 28px;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .controls, .filter-bar, .drawer-backdrop, .no-print { display: none !important; }
+      .card, .header, .kpi, .blocker-banner, .init-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="view-pm">
+  <div class="container" id="app"></div>
+  <div class="drawer-backdrop" id="drawer-backdrop">
+    <div class="drawer" id="drawer-content" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <script id="sdlc-portfolio-data" type="application/json">
+    /*__SDLC_DATA__*/{}
+  </script>
+
+  <script>
+    (function () {
+      const raw = document.getElementById("sdlc-portfolio-data").textContent.trim();
+      const data = JSON.parse(raw.replace(/^\/\*__SDLC_DATA__\*\//, "").trim() || "{}");
+      const items = data.initiatives || [];
+      const deferred = data.deferred || [];
+
+      const state = {
+        audience: new URLSearchParams(location.search).get("view") || localStorage.getItem("sdlc_board_audience") || "pm",
+        layout: localStorage.getItem("sdlc_portfolio_layout") || "kanban",
+        context: "ALL",
+        onlyBlocked: false,
+        search: "",
+        selectedSlug: null
+      };
+
+      const esc = (v) => String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+      const statusMeta = (s) => {
+        const key = String(s || "todo").toLowerCase();
+        if (key === "done" || key === "shipped" || key === "complete") return { key: "done", label: "Done", cls: "badge-success" };
+        if (key === "in_review" || key === "review") return { key: "in_review", label: "In Review", cls: "badge-warning" };
+        if (key === "in_progress" || key === "active") return { key: "in_progress", label: "In Progress", cls: "badge-primary" };
+        if (key === "blocked") return { key: "blocked", label: "Blocked", cls: "badge-danger" };
+        return { key: "todo", label: "To Do", cls: "" };
+      };
+
+      const bucketForInitiative = (item) => {
+        if (item.lifecycleBucket === "grace-period") return "grace";
+        const cur = String((item.stage && item.stage.current) || "proposal").toLowerCase();
+        if (cur === "proposal") return "proposal";
+        if (cur === "tickets" || cur === "plan") return "planning";
+        if (cur === "implement") return "implement";
+        if (cur === "reviews") return "reviews";
+        if (cur === "close") return "grace";
+        return "proposal";
+      };
+
+      const openBlockersOf = (item) => (item.blockers || []).filter((b) => String(b.status || "open").toLowerCase() === "open");
+
+      const sliceStats = (item) => {
+        const slices = item.slices || [];
+        const done = slices.filter((s) => statusMeta(s.status).key === "done").length;
+        return { done, total: slices.length, pct: slices.length ? Math.round((done / slices.length) * 100) : 0 };
+      };
+
+      const ticketUrl = (item, t) => {
+        if (t.url) return t.url;
+        const base = item.change && item.change.ticketBaseUrl;
+        if (base && t.key && !/pending/i.test(t.key)) {
+          return base.replace(/\/?$/, "/") + encodeURIComponent(t.key);
+        }
+        return null;
+      };
+
+      const renderTicketChip = (item, t) => {
+        const href = ticketUrl(item, t);
+        const st = statusMeta(t.status);
+        const inner = `<span class="dot dot-${st.key}"></span><span>${esc(t.key)}</span>${t.layer ? `<span style="opacity:0.7">[${esc(t.layer)}]</span>` : ""}`;
+        if (href) {
+          return `<a class="ticket-chip" href="${esc(href)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="${esc(t.summary || t.key)}">${inner}</a>`;
+        }
+        return `<span class="ticket-chip" title="${esc(t.summary || t.key)}">${inner}</span>`;
+      };
+
+      const filteredItems = () => items.filter((item) => {
+        const ch = item.change || {};
+        if (state.context !== "ALL" && (ch.boundedContext || "General") !== state.context) return false;
+        if (state.onlyBlocked && openBlockersOf(item).length === 0) return false;
+        if (state.search.trim()) {
+          const q = state.search.trim().toLowerCase();
+          const hay = JSON.stringify({
+            title: ch.title, slug: ch.slug, ctx: ch.boundedContext, epic: ch.epicKey,
+            now: item.focus && item.focus.now,
+            tickets: (item.slices || []).flatMap((s) => (s.tickets || []).map((t) => t.key))
+          }).toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const openDrawer = (slug) => {
+        state.selectedSlug = slug;
+        const item = items.find((i) => (i.change && i.change.slug) === slug);
+        if (!item) return;
+
+        const ch = item.change || {};
+        const steps = (item.stage && item.stage.steps) || [];
+        const focus = item.focus || {};
+        const rat = item.rationale || {};
+        const blockers = openBlockersOf(item);
+        const slices = item.slices || [];
+        const risks = item.risksAndRollout || {};
+
+        document.getElementById("drawer-content").innerHTML = `
+          <div class="drawer-header">
+            <div>
+              <div class="init-meta">
+                ${ch.boundedContext ? `<span class="badge badge-info">${esc(ch.boundedContext)}</span>` : ""}
+                ${ch.tier ? `<span class="badge">${esc(ch.tier)} Tier</span>` : ""}
+                ${ch.status ? `<span class="badge badge-primary">${esc(ch.status)}</span>` : ""}
+                ${ch.epicKey ? (ch.epicUrl ? `<a class="badge badge-primary" href="${esc(ch.epicUrl)}" target="_blank" rel="noopener noreferrer">Epic: ${esc(ch.epicKey)} ↗</a>` : `<span class="badge badge-primary">Epic: ${esc(ch.epicKey)}</span>`) : ""}
+              </div>
+              <h2 style="margin:6px 0 4px;font-size:1.25rem;">${esc(ch.title || ch.slug)}</h2>
+              <div style="font-size:0.8rem;color:var(--text-muted);">
+                ${ch.lastCheckedAt ? `Last verified: <strong>${esc(ch.lastCheckedAt)}</strong>` : ""}
+                ${ch.branch ? `<span class="dev-only-inline" style="margin-left:10px;">Branch: <code>${esc(ch.branch)}</code></span>` : ""}
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              ${item.detailHtmlPath ? `<a class="btn dev-only-inline" href="${esc(item.detailHtmlPath)}" target="_blank">Full Board ↗</a>` : ""}
+              <button type="button" class="btn" id="close-drawer">Close ✕</button>
+            </div>
+          </div>
+
+          <div class="drawer-section">
+            <h3>Lifecycle & Current Focus</h3>
+            <div class="stepper-mini">
+              ${steps.map((st) => `<span class="step-chip ${esc(st.state || "pending")}">${st.state === "done" ? "✓ " : st.state === "active" ? "● " : ""}${esc(st.label)}</span>`).join("")}
+            </div>
+            <div class="focus-grid">
+              <div class="focus-box now">
+                <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-secondary);">Right Now</div>
+                <div style="font-size:0.88rem;margin-top:3px;">${esc(focus.now || "—")}</div>
+              </div>
+              <div class="focus-box next">
+                <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;color:var(--text-secondary);">Up Next</div>
+                <div style="font-size:0.88rem;margin-top:3px;">${esc(focus.next || "—")}</div>
+              </div>
+            </div>
+          </div>
+
+          ${blockers.length ? `
+            <div class="drawer-section">
+              <h3 style="color:var(--warning);">Open Decisions & Blockers (${blockers.length})</h3>
+              ${blockers.map((b) => `
+                <div class="slice-box" style="border-left:3px solid var(--warning);background:var(--warning-soft);">
+                  <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                    <strong style="font-size:0.86rem;">${esc(b.id ? `${b.id}: ` : "")}${esc(b.question)}</strong>
+                    <span class="badge badge-warning">${esc(b.owner || "TBD")}</span>
+                  </div>
+                  ${(b.blocks && b.blocks.length) ? `<div style="font-size:0.76rem;color:var(--text-muted);margin-top:4px;">Blocks: ${esc(b.blocks.join(", "))}</div>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          ${(rat.asA || rat.iWant || rat.businessDriver) ? `
+            <div class="drawer-section">
+              <h3>Why We Are Doing This</h3>
+              <div class="slice-box">
+                ${rat.asA ? `<div style="font-size:0.86rem;"><strong>As a</strong> ${esc(rat.asA)}</div>` : ""}
+                ${rat.iWant ? `<div style="font-size:0.86rem;"><strong>I want to</strong> ${esc(rat.iWant)}</div>` : ""}
+                ${rat.soThat ? `<div style="font-size:0.86rem;"><strong>So that</strong> ${esc(rat.soThat)}</div>` : ""}
+                ${rat.businessDriver ? `<div style="font-size:0.82rem;color:var(--text-secondary);margin-top:8px;"><strong>Driver:</strong> ${esc(rat.businessDriver)}</div>` : ""}
+              </div>
+            </div>
+          ` : ""}
+
+          <div class="drawer-section">
+            <h3>Delivery Slices & Tickets (${slices.length})</h3>
+            ${slices.length ? slices.map((s) => {
+              const st = statusMeta(s.status);
+              return `
+                <div class="slice-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <div><strong>${esc(s.id)}</strong> · ${esc(s.title)}</div>
+                    <span class="badge ${st.cls}">${esc(st.label)}</span>
+                  </div>
+                  ${s.why ? `<div style="font-size:0.82rem;color:var(--text-secondary);margin-top:4px;">${esc(s.why)}</div>` : ""}
+                  ${(s.tickets && s.tickets.length) ? `<div class="ticket-list">${s.tickets.map((t) => renderTicketChip(item, t)).join("")}</div>` : ""}
+                  ${(s.phases && s.phases.length) ? `
+                    <div class="dev-only" style="margin-top:8px;">
+                      ${s.phases.map((p) => {
+                        const pst = statusMeta(p.status);
+                        const cnt = (typeof p.tasksTotal === "number" && p.tasksTotal > 0) ? `${p.tasksDone || 0}/${p.tasksTotal}` : pst.label;
+                        return `<div class="phase-item"><strong>${esc(p.name)}</strong> <span class="badge ${pst.cls}" style="float:right;">${esc(cnt)}</span>${p.goal ? `<div style="color:var(--text-secondary);margin-top:2px;">${esc(p.goal)}</div>` : ""}</div>`;
+                      }).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("") : `<div class="empty-state">No slices defined yet.</div>`}
+          </div>
+
+          <div class="drawer-section">
+            <h3>Rollout & Risks</h3>
+            <div style="font-size:0.84rem;color:var(--text-secondary);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;">
+              <div class="slice-box" style="margin:0;"><strong>Migrations:</strong> ${esc(risks.migrations || "None")}</div>
+              <div class="slice-box" style="margin:0;"><strong>Feature Flag:</strong> ${esc(risks.featureFlag || "None")}</div>
+              <div class="slice-box" style="margin:0;"><strong>Cross-Repo:</strong> ${esc(risks.crossRepo || "Single repo")}</div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById("drawer-backdrop").classList.add("open");
+        document.getElementById("close-drawer").addEventListener("click", closeDrawer);
+      };
+
+      const closeDrawer = () => {
+        state.selectedSlug = null;
+        document.getElementById("drawer-backdrop").classList.remove("open");
+      };
+
+      document.getElementById("drawer-backdrop").addEventListener("click", (e) => {
+        if (e.target.id === "drawer-backdrop") closeDrawer();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeDrawer();
+      });
+
+      const render = () => {
+        document.body.className = state.audience === "dev" ? "view-dev" : "view-pm";
+        const visible = filteredItems();
+        const activeItems = items.filter((i) => i.lifecycleBucket !== "grace-period");
+        const graceItems = items.filter((i) => i.lifecycleBucket === "grace-period");
+        const allOpenBlockers = activeItems.flatMap((item) =>
+          openBlockersOf(item).map((b) => ({ ...b, initiativeTitle: (item.change && item.change.title) || "", slug: (item.change && item.change.slug) || "" }))
+        );
+        const totalSlices = activeItems.reduce((acc, i) => acc + (i.slices ? i.slices.length : 0), 0);
+        const doneSlices = activeItems.reduce((acc, i) => acc + sliceStats(i).done, 0);
+        const contexts = ["ALL", ...Array.from(new Set(items.map((i) => (i.change && i.change.boundedContext) || "General"))).sort()];
+
+        document.title = data.projectName ? `${data.projectName} — SDLC Portfolio Board` : "SDLC Delivery Portfolio Board";
+
+        const columns = [
+          { key: "proposal", label: "Proposal", items: [] },
+          { key: "planning", label: "Tickets & Plan", items: [] },
+          { key: "implement", label: "Implementation", items: [] },
+          { key: "reviews", label: "Reviews & Docs", items: [] },
+          { key: "grace", label: "Shipped / Grace", items: [] }
+        ];
+        visible.forEach((item) => {
+          const b = bucketForInitiative(item);
+          const col = columns.find((c) => c.key === b) || columns[0];
+          col.items.push(item);
+        });
+
+        const renderCard = (item) => {
+          const ch = item.change || {};
+          const prog = sliceStats(item);
+          const ob = openBlockersOf(item);
+          const tickets = (item.slices || []).flatMap((s) => s.tickets || []).slice(0, 4);
+          return `
+            <div class="init-card ${ob.length ? "has-blocker" : ""}" data-slug="${esc(ch.slug)}">
+              <div class="init-meta">
+                ${ch.boundedContext ? `<span class="badge badge-info">${esc(ch.boundedContext)}</span>` : ""}
+                ${ch.epicKey ? `<span class="badge badge-primary">${esc(ch.epicKey)}</span>` : ""}
+                ${ob.length ? `<span class="badge badge-warning">${ob.length} blocker${ob.length > 1 ? "s" : ""}</span>` : ""}
+              </div>
+              <div class="init-title">${esc(ch.title || ch.slug)}</div>
+              ${(item.focus && item.focus.now) ? `<p class="init-now">${esc(item.focus.now)}</p>` : ""}
+              <div class="progress-bar"><div class="progress-fill" style="width:${prog.pct}%"></div></div>
+              <div class="init-footer">
+                <span>${prog.done}/${prog.total} slices (${prog.pct}%)</span>
+                <span>${esc(ch.lastCheckedAt || "")}</span>
+              </div>
+              ${tickets.length ? `<div class="ticket-list">${tickets.map((t) => renderTicketChip(item, t)).join("")}</div>` : ""}
+            </div>
+          `;
+        };
+
+        const boardHtml = state.layout === "table"
+          ? `
+            <div class="card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Initiative</th>
+                    <th>Context</th>
+                    <th>Stage</th>
+                    <th>Progress</th>
+                    <th>Right Now</th>
+                    <th>Blockers</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${visible.length ? visible.map((item) => {
+                    const ch = item.change || {};
+                    const prog = sliceStats(item);
+                    const ob = openBlockersOf(item);
+                    const col = columns.find((c) => c.key === bucketForInitiative(item));
+                    return `
+                      <tr class="clickable" data-slug="${esc(ch.slug)}">
+                        <td><strong>${esc(ch.title || ch.slug)}</strong>${ch.epicKey ? ` <span class="badge badge-primary">${esc(ch.epicKey)}</span>` : ""}</td>
+                        <td><span class="badge badge-info">${esc(ch.boundedContext || "General")}</span></td>
+                        <td><span class="badge">${esc(col ? col.label : "")}</span></td>
+                        <td>${prog.done}/${prog.total} slices (${prog.pct}%)</td>
+                        <td>${esc((item.focus && item.focus.now) || "—")}</td>
+                        <td>${ob.length ? `<span class="badge badge-warning">${ob.length} open</span>` : `<span class="badge badge-success">Clear</span>`}</td>
+                      </tr>
+                    `;
+                  }).join("") : `<tr><td colspan="6" class="empty-state">No initiatives match the current filter.</td></tr>`}
+                </tbody>
+              </table>
+            </div>
+          `
+          : `
+            <div class="kanban-grid">
+              ${columns.map((col) => `
+                <div class="kanban-col">
+                  <div class="kanban-col-header">
+                    <span>${esc(col.label)}</span>
+                    <span class="badge">${col.items.length}</span>
+                  </div>
+                  ${col.items.length ? col.items.map(renderCard).join("") : `<div class="empty-state">—</div>`}
+                </div>
+              `).join("")}
+            </div>
+          `;
+
+        document.getElementById("app").innerHTML = `
+          <header class="header">
+            <div>
+              <h1 class="title">${esc(data.projectName || "SDLC Delivery Portfolio")}</h1>
+              <div class="subtitle">All active changes, lifecycle stages, blockers, and ticket links · Click any card for full details</div>
+            </div>
+            <div class="controls">
+              <div class="segmented" role="group" aria-label="Audience View">
+                <button type="button" data-audience="pm" class="${state.audience === "pm" ? "active" : ""}">PM View</button>
+                <button type="button" data-audience="dev" class="${state.audience === "dev" ? "active" : ""}">Dev View</button>
+              </div>
+              <div class="segmented" role="group" aria-label="Board Layout">
+                <button type="button" data-layout="kanban" class="${state.layout === "kanban" ? "active" : ""}">Kanban</button>
+                <button type="button" data-layout="table" class="${state.layout === "table" ? "active" : ""}">Table</button>
+              </div>
+              <button type="button" class="btn" id="print-btn">Print / PDF</button>
+            </div>
+          </header>
+
+          <section class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Active Changes</div><div class="kpi-value">${activeItems.length}</div></div>
+            <div class="kpi ${allOpenBlockers.length ? "warn" : "ok"}"><div class="kpi-label">Open Decisions / Blockers</div><div class="kpi-value">${allOpenBlockers.length}</div></div>
+            <div class="kpi ok"><div class="kpi-label">Active Slices Done</div><div class="kpi-value">${doneSlices} / ${totalSlices}</div></div>
+            <div class="kpi"><div class="kpi-label">Recently Shipped (Grace)</div><div class="kpi-value">${graceItems.length}</div></div>
+            ${deferred.length ? `<div class="kpi"><div class="kpi-label">Deferred Items</div><div class="kpi-value">${deferred.length}</div></div>` : ""}
+          </section>
+
+          ${allOpenBlockers.length ? `
+            <section class="blocker-banner">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <strong style="color:var(--warning);font-size:0.95rem;">Decisions Needed Across Active Changes (${allOpenBlockers.length})</strong>
+                <span class="badge badge-warning">Click any row to inspect</span>
+              </div>
+              ${allOpenBlockers.map((b) => `
+                <div class="blocker-row" data-slug="${esc(b.slug)}">
+                  <div>
+                    <span class="badge badge-info" style="margin-right:6px;">${esc(b.initiativeTitle)}</span>
+                    <strong style="font-size:0.86rem;">${esc(b.question)}</strong>
+                  </div>
+                  <span class="badge badge-warning">Owner: ${esc(b.owner || "TBD")}</span>
+                </div>
+              `).join("")}
+            </section>
+          ` : ""}
+
+          <div class="filter-bar no-print">
+            <div class="pills">
+              ${contexts.map((ctx) => `<button type="button" class="pill ${state.context === ctx ? "active" : ""}" data-ctx="${esc(ctx)}">${ctx === "ALL" ? "All Contexts" : esc(ctx)}</button>`).join("")}
+              <button type="button" class="btn ${state.onlyBlocked ? "active" : ""}" id="toggle-blocked">Only Blocked</button>
+            </div>
+            <input type="search" class="search-input" id="search-box" placeholder="Search initiative, ticket (PROJ-...)..." value="${esc(state.search)}" />
+          </div>
+
+          ${boardHtml}
+
+          ${deferred.length ? `
+            <section class="card" style="margin-top:20px;">
+              <details>
+                <summary style="cursor:pointer;font-weight:700;font-size:0.9rem;">Deferred Items Register (${deferred.length})</summary>
+                <table style="margin-top:12px;">
+                  <thead><tr><th>ID</th><th>Category</th><th>Title</th><th>Owner</th><th>Status</th></tr></thead>
+                  <tbody>
+                    ${deferred.map((d) => `
+                      <tr>
+                        <td><code>${esc(d.id || "—")}</code></td>
+                        <td><span class="badge">${esc(d.category || "deferred")}</span></td>
+                        <td>${esc(d.title || "")}</td>
+                        <td>${esc(d.owner || "—")}</td>
+                        <td><span class="badge badge-warning">${esc(d.status || "Open")}</span></td>
+                      </tr>
+                    `).join("")}
+                  </tbody>
+                </table>
+              </details>
+            </section>
+          ` : ""}
+
+          <footer class="footer">
+            SDLC Delivery Portfolio · Generated from repository Markdown specs${data.generatedAt ? ` · Updated ${esc(data.generatedAt)}` : ""} · Markdown remains the Single Source of Truth
+          </footer>
+        `;
+
+        document.querySelectorAll("[data-audience]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.audience = btn.getAttribute("data-audience");
+            localStorage.setItem("sdlc_board_audience", state.audience);
+            render();
+            if (state.selectedSlug) openDrawer(state.selectedSlug);
+          });
+        });
+
+        document.querySelectorAll("[data-layout]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.layout = btn.getAttribute("data-layout");
+            localStorage.setItem("sdlc_portfolio_layout", state.layout);
+            render();
+          });
+        });
+
+        document.querySelectorAll("[data-ctx]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.context = btn.getAttribute("data-ctx");
+            render();
+          });
+        });
+
+        const blkBtn = document.getElementById("toggle-blocked");
+        if (blkBtn) blkBtn.addEventListener("click", () => { state.onlyBlocked = !state.onlyBlocked; render(); });
+
+        const searchBox = document.getElementById("search-box");
+        if (searchBox) {
+          searchBox.addEventListener("input", (e) => {
+            state.search = e.target.value;
+            render();
+            const el = document.getElementById("search-box");
+            if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+          });
+        }
+
+        document.querySelectorAll("[data-slug]").forEach((el) => {
+          el.addEventListener("click", () => openDrawer(el.getAttribute("data-slug")));
+        });
+
+        const printBtn = document.getElementById("print-btn");
+        if (printBtn) printBtn.addEventListener("click", () => window.print());
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
