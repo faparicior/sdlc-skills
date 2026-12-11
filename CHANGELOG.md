@@ -1,5 +1,11 @@
 # sdlc-skills
 
+## 0.19.4
+
+### Patch Changes
+
+- Deduplicate overlapping `(from, to)` lineage edges in `/adr-board` (`render-adr-board.mjs`): when an ADR declares both `Superseded By` and `Amended By` pointing to the same target ADR, keep `superseded_by` so two curves never render on top of each other.
+
 ## 0.19.3
 
 ### Patch Changes

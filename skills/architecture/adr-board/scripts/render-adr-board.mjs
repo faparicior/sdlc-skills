@@ -429,14 +429,15 @@ function parseAdrDirectory(adrDir) {
   const resolveKey = (k) => adrByKey.get(k) || adrByKey.get(`${k}-0`) || null;
 
   // Build directed lineage edges + consistency checks
-  const edges = [];
-  const edgeKeys = new Set();
+  // If the same (from, to) pair has both superseded_by and amended_by, keep superseded_by (stronger)
+  const edgesByPair = new Map();
   const addEdge = (fromId, toId, relation) => {
     if (fromId === toId) return;
-    const key = `${fromId}=>${toId}:${relation}`;
-    if (edgeKeys.has(key)) return;
-    edgeKeys.add(key);
-    edges.push({ from: fromId, to: toId, relation });
+    const pairKey = `${fromId}=>${toId}`;
+    const existing = edgesByPair.get(pairKey);
+    if (!existing || (existing.relation === "amended_by" && relation === "superseded_by")) {
+      edgesByPair.set(pairKey, { from: fromId, to: toId, relation });
+    }
   };
 
   for (const adr of adrs) {
@@ -481,6 +482,7 @@ function parseAdrDirectory(adrDir) {
     }
   }
 
+  const edges = Array.from(edgesByPair.values());
   const cleanAdrs = adrs.map(({ sortKey, fullKey, baseKey, minorNum, supersedesKeys, supersededByKeys, amendsKeys, amendedByKeys, ...rest }) => rest);
   const categories = Array.from(new Set(cleanAdrs.map((a) => a.category))).sort();
   return { adrs: cleanAdrs, edges, categories };
