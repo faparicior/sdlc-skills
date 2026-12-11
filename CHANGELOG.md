@@ -1,5 +1,11 @@
 # sdlc-skills
 
+## 0.19.5
+
+### Patch Changes
+
+- Clarify mutual exclusivity between `Amended By` (base ADR stays `Accepted`) and `Superseded By` (base ADR becomes `Superseded`) in `/adr-amend` Step 3 so the same ADR pair is never tagged with both relations simultaneously.
+
 ## 0.19.4
 
 ### Patch Changes

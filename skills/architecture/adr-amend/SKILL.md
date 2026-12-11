@@ -57,16 +57,17 @@ Complete the exact sections in `templates/TEMPLATE-AMENDMENT.md` (or `templates/
 - **For a Technical Analysis (`templates/TEMPLATE-ANALYSIS.md`)**:
   - Complete `## Context and Problem Statement`, `## Considered Alternatives`, `## Comparison Matrix`, `## Decision Outcome`, `## Consequences`, `## 🤖 AI & Agentic Ergonomics (AX)`, `## Recommendations`, `## Migration Path`, `## Links`, `## Discussion Questions`, and `## Decision`.
 
-### 3. Establish Mandatory Two-Way Links
-Both documents must reference each other to preserve navigation:
-1. In the **Amendment file** header:
-   ```markdown
-   **Amends:** [ADR-0XX: Original Title](0XX-original-decision.md)
-   ```
-2. In the **Base ADR file** header:
-   ```markdown
-   **Amended By:** [ADR-0XX-01: Amendment Title](0XX-01-topic-amendment-type.md)
-   ```
+### 3. Establish Mandatory Two-Way Links (Mutually Exclusive: `Amended By` vs. `Superseded By`)
+Choose **one** relationship for the same ADR pair — never set both `Amended By:` and `Superseded By:` pointing to the same target ADR:
+
+- **Refinement / Additive Amendment (base ADR remains active):**
+  - Keep the base ADR's status as `Accepted`.
+  - In the **Amendment file** header: `**Amends:** [ADR-0XX: Original Title](0XX-original-decision.md)`
+  - In the **Base ADR file** header: `**Amended By:** [ADR-0XX-01: Amendment Title](0XX-01-topic-amendment-type.md)`
+- **Full Replacement (base ADR is retired):**
+  - Change the base ADR's status to `Superseded`.
+  - In the **New ADR file** header: `**Supersedes:** [ADR-0XX: Original Title](0XX-original-decision.md)`
+  - In the **Base ADR file** header: `**Superseded By:** [ADR-0XX-01: Replacement Title](0XX-01-topic.md)` (do **not** duplicate the same ID under `Amended By:`).
 
 ### 4. Update Catalog & Index
 1. Update `docs/adr/README.md`:
