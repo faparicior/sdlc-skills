@@ -7,6 +7,47 @@ This guide explains how to upgrade existing repositories using `sdlc-skills` whe
 
 ---
 
+## Migrating from `v0.19.6` to `v0.20.0` *(Optional)*
+
+### What Changed
+
+This release closes event-adapter tracking, cross-repo CI/contract prerequisite, and `status-board` edge-wiring gaps across `/implement-flow`, `/modify-flow`, and `/status-board`:
+
+* **`/implement-flow` (`SKILL.md`, `templates/flow-development-plan.md`):**
+  * Added `Local adapter / touchpoint` column to `🔗 Cross-Repo Dependencies` and clarified that `Deploy order note` covers both runtime deploy order and CI/test contract prerequisites (flagged before Phase 3 at Gate 2).
+  * Added a generic schema/contract check in Step 1.4 and Phase `0.0` asking whether any new or changed value (enum variant, discriminator/type, payload field, or error code) requires an external schema update and backward-compatibility check.
+  * Added conditional checkboxes (`N/A — [1-line rationale]`) in Phase `3.1` (event serialization & schema-version tests) and Phase `3.2` (confirm `Deploy first? = ✅` contract PRs are published/pinned before bumping local adapters; list changed event adapter(s), schema version `new | <old> → <new>`, and contract repo/PR).
+* **`/modify-flow` (`SKILL.md`, `templates/proposal.md`, `templates/implementation-plan.md`, `templates/parallel-change-plan.md`):**
+  * Added `Local adapter / touchpoint` column to `Cross-Repo Dependencies` across all three templates (and synced `proposal.md` §7 `OUTPUT CONTRACT`) with CI/test contract prerequisite wording.
+  * Added a conditional `Cross-repo prerequisites ready` checkbox to `## 1. Pre-Implementation Checklist` in `implementation-plan.md` and `parallel-change-plan.md`.
+  * Extended `STEP_00.5`, `STEP_01.7`, `STEP_03` `OUTPUT CONTRACT`, and `implementation-plan.md` Phases to cover event schema bumps, backward-compatibility checks, test-first serialization/version tests, and local event adapter tracking.
+* **`/status-board` (`SKILL.md`, `templates/status-board.html`, `templates/status.json`):**
+  * Step 1 now explicitly covers both `/modify-flow` (`§0`, `§2–§4`) and `/implement-flow` (`🔗 Cross-Repo Dependencies`, `Phase 0–6`) plan formats, reads `Local adapter / touchpoint` to map external touchpoints to `dddLayers`, and derives untouched flow context nodes (`action: "unchanged"`) by walking real code to entry points and domain ports (keeping edges between neighbouring columns and noting async broker re-entry in the consumer's `note`).
+  * Step 2 adds explicit `architectureImpact.edges` rules: edges toward downstream shared-contract/messaging repos MUST originate from the owning `secondaryAdapters` node (never `domain` or `application`), while upstream external systems connect into `primaryAdapters`.
+  * `templates/status-board.html` adds muted/dashed `· CONTEXT` styling, a `Full flow | Changes only` toggle (per-audience `localStorage`, defaulting to `Full flow` in Dev view and `Changes only` in PM view) with deduplicated dashed bridge edges, and SVG orthogonal arrow/wrapping fixes (removing `width/height: 100%` on `.flow-svg`, `overflow-wrap: anywhere`, clamped rounded elbows with straight arrowhead lead-in, and left-to-right backward edges).
+  * `templates/status.json` includes an unchanged domain port example (`port-example`) illustrating neighbouring-column wiring (`application → domain → secondaryAdapters`).
+
+This release is **100% backward-compatible** — existing living docs require no changes. Any in-flight cross-repo proposal, plan, or `status.json` under `working-on/active/` can adopt the new column, checkboxes, and edge rules when resumed.
+
+### Optional Migration Prompt (Updating In-Flight Cross-Repo Plans & `status.json` Edges)
+
+If you have active cross-repo proposals/plans or a `status.json` under `working-on/active/`, paste this prompt into your agent:
+
+```markdown
+We upgraded `sdlc-skills` to v0.20.0 (`Cross-Repo Dependencies` now includes `Local adapter / touchpoint`, plans track `Deploy first? = ✅` contract prerequisites and event adapters/serialization tests, and `/status-board` requires downstream shared-contract edges to start from `secondaryAdapters`).
+
+Update the active change `<change-slug>` under `docs/product/working-on/active/` **without losing any existing content or checked progress**:
+
+1. **Audit (no edits yet):** Read `proposal.md`, `implementation-plan*.md`, and `status.json` (if present). List:
+   - each external repo row missing `Local adapter / touchpoint` or CI/test prerequisite clarity,
+   - any published or changed event (or new enum/discriminator/payload value) whose adapter, schema version, or serialization/version test is missing from the plan,
+   - any `status.json` `architectureImpact.edges` entry pointing to a downstream `shared-repo`/`messaging` touchpoint from `domain` or `application` instead of `secondaryAdapters`.
+   **STOP and wait for my approval.**
+2. **Update:** After I approve, add the `Local adapter / touchpoint` column and missing conditional checkboxes (`N/A — [1-line rationale]` where inapplicable) to the proposal/plan, preserving every existing `[x]` checkbox. Then refresh `status.json` and re-render `status.html` via `/status-board` so every downstream contract edge originates from its owning `secondaryAdapters` node.
+```
+
+---
+
 ## Migrating from `v0.12.0` to `v0.13.0` *(Optional)*
 
 ### What Changed

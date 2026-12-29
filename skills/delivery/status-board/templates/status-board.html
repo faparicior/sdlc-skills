@@ -779,6 +779,11 @@
       padding-bottom: 6px;
     }
 
+    .flow-node, .flow-node-title, .flow-node-sub {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
     .flow-canvas {
       position: relative;
       display: grid;
@@ -798,9 +803,9 @@
 
     .flow-svg {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      top: 0;
+      left: 0;
+      /* size comes from the width/height attributes set in drawFlowEdges (= scrollWidth/Height), so the viewBox is never scaled */
       pointer-events: none;
       z-index: 1;
       overflow: visible;
@@ -809,8 +814,8 @@
     .flow-edge {
       fill: none;
       stroke: var(--border-strong);
-      stroke-width: 1.4;
-      opacity: 0.45;
+      stroke-width: 1.6;
+      opacity: 0.85;
       transition: stroke 0.14s ease, stroke-width 0.14s ease, opacity 0.14s ease;
     }
 
@@ -960,6 +965,27 @@
       border-color: color-mix(in srgb, var(--warning) 42%, var(--border));
     }
 
+    .action-unchanged {
+      color: var(--text-muted, #6b7280);
+      background: transparent;
+      border-style: dashed;
+    }
+
+    .flow-node.is-context {
+      opacity: 0.62;
+      border-style: dashed;
+      background: transparent;
+    }
+
+    .flow-node.is-context:hover,
+    .flow-node.is-context.is-highlight {
+      opacity: 1;
+    }
+
+    .flow-edge.is-bridge {
+      stroke-dasharray: 5 4;
+    }
+
     .action-remove {
       color: var(--danger);
       border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
@@ -1071,11 +1097,18 @@
       const raw = document.getElementById("sdlc-data").textContent.trim();
       const data = JSON.parse(raw.replace(/^\/\*__SDLC_DATA__\*\//, "").trim() || "{}");
 
+      const initialAudience = new URLSearchParams(location.search).get("view") || localStorage.getItem("sdlc_board_audience") || "pm";
+      const loadShowContext = (aud) => {
+        const saved = localStorage.getItem(`sdlc_board_context_${aud}`);
+        return saved === null ? aud === "dev" : saved === "1";
+      };
+
       const state = {
-        audience: new URLSearchParams(location.search).get("view") || localStorage.getItem("sdlc_board_audience") || "pm",
+        audience: initialAudience,
         layout: localStorage.getItem("sdlc_board_layout") || "kanban",
         theme: localStorage.getItem("sdlc_board_theme") || "light",
-        flowSlice: "ALL"
+        flowSlice: "ALL",
+        showContext: loadShowContext(initialAudience)
       };
       document.documentElement.setAttribute("data-theme", state.theme);
 
@@ -1266,8 +1299,13 @@
           const k = String(a || "modify").toLowerCase();
           if (k === "new" || k === "add") return { cls: "action-new", label: "+ NEW" };
           if (k === "remove" || k === "delete") return { cls: "action-remove", label: "- DEL" };
+          if (k === "unchanged" || k === "context") return { cls: "action-unchanged", label: "· CONTEXT" };
           return { cls: "action-modify", label: "~ MOD" };
         };
+
+        const isContextItem = (it) => ["unchanged", "context"].includes(String(it.action || "").toLowerCase());
+        const hasContext = [...primary, ...app, ...domain, ...secondary].some(isContextItem);
+        const showIt = (it) => state.showContext || !isContextItem(it);
 
         const upstreamExt = externals.filter((e) => String(e.direction || "").toLowerCase() === "upstream");
         const downstreamExt = externals.filter((e) => String(e.direction || "").toLowerCase() !== "upstream");
@@ -1286,8 +1324,9 @@
           const act = actionTag(it.action);
           const dim = !matchesSlice(it) ? "is-dim" : "";
           const nid = it.id || it.name;
+          const ctx = isContextItem(it) ? "is-context" : "";
           return `
-            <div class="flow-node ${isDomain ? "is-domain" : ""} ${dim}" data-node-id="${esc(nid)}" title="${esc(it.note || it.name)}">
+            <div class="flow-node ${isDomain ? "is-domain" : ""} ${dim} ${ctx}" data-node-id="${esc(nid)}" title="${esc(it.note || it.name)}">
               <div class="flow-node-title">${formatCodeTitle(it.name)}</div>
               ${it.note ? `<div class="flow-node-sub">${esc(it.note)}</div>` : ""}
               <div class="flow-node-foot">
@@ -1320,10 +1359,10 @@
           lanes.push({ kicker: "External · In", title: "Upstream Systems", isDomain: false, html: upstreamExt.map(makeExtNode).join("") });
         }
         if (hasDdd) {
-          lanes.push({ kicker: "01 · Inbound", title: "Primary Adapters", isDomain: false, html: primary.length ? primary.map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
-          lanes.push({ kicker: "02 · Orchestration", title: "Application Layer", isDomain: false, html: app.length ? app.map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
-          lanes.push({ kicker: "03 · Core", title: "Domain Model", isDomain: true, html: domain.length ? domain.map((i) => makeDddNode(i, true)).join("") : `<div class="empty-state">—</div>` });
-          lanes.push({ kicker: "04 · Outbound", title: "Secondary Adapters", isDomain: false, html: secondary.length ? secondary.map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "01 · Inbound", title: "Primary Adapters", isDomain: false, html: primary.filter(showIt).length ? primary.filter(showIt).map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "02 · Orchestration", title: "Application Layer", isDomain: false, html: app.filter(showIt).length ? app.filter(showIt).map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "03 · Core", title: "Domain Model", isDomain: true, html: domain.filter(showIt).length ? domain.filter(showIt).map((i) => makeDddNode(i, true)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "04 · Outbound", title: "Secondary Adapters", isDomain: false, html: secondary.filter(showIt).length ? secondary.filter(showIt).map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
         }
         if (downstreamExt.length) {
           lanes.push({ kicker: "External · Out", title: "Downstream & Repos", isDomain: false, html: downstreamExt.map(makeExtNode).join("") });
@@ -1343,6 +1382,12 @@
                 ${availableSlices.length > 2 ? `
                   <div class="segmented no-print" role="group" aria-label="Filter Flow by Slice">
                     ${availableSlices.map((sl) => `<button type="button" data-flow-slice="${esc(sl)}" class="${state.flowSlice === sl ? "active" : ""}">${sl === "ALL" ? "All Slices" : esc(sl)}</button>`).join("")}
+                  </div>
+                ` : ""}
+                ${hasContext ? `
+                  <div class="segmented no-print" role="group" aria-label="Show unchanged components">
+                    <button type="button" data-flow-context="1" class="${state.showContext ? "active" : ""}">Full flow</button>
+                    <button type="button" data-flow-context="0" class="${state.showContext ? "" : "active"}">Changes only</button>
                   </div>
                 ` : ""}
                 <span class="badge">Hover any box to trace path</span>
@@ -1404,10 +1449,50 @@
       const drawFlowEdges = () => {
         const canvas = document.getElementById("flow-canvas");
         const svg = document.getElementById("flow-svg");
-        const edges = (data.architectureImpact && Array.isArray(data.architectureImpact.edges))
+        const rawEdges = (data.architectureImpact && Array.isArray(data.architectureImpact.edges))
           ? data.architectureImpact.edges
           : [];
         if (!canvas || !svg) return;
+
+        // When unchanged components are hidden, bridge the gap with dashed edges between the visible neighbours.
+        let edges = rawEdges;
+        if (!state.showContext) {
+          const layers = (data.architectureImpact && data.architectureImpact.dddLayers) || {};
+          const hidden = new Set();
+          Object.values(layers).forEach((arr) => (arr || []).forEach((it) => {
+            if (["unchanged", "context"].includes(String(it.action || "").toLowerCase())) hidden.add(it.id || it.name);
+          }));
+          const out = new Map();
+          rawEdges.forEach((e) => { if (!out.has(e.from)) out.set(e.from, []); out.get(e.from).push(e); });
+          const bridged = [];
+          const seen = new Set();
+          // Pre-seed direct visible-to-visible edges so bridged edges never duplicate an existing direct link.
+          rawEdges.forEach((e) => {
+            if (!hidden.has(e.from) && !hidden.has(e.to)) {
+              seen.add(e.from + ">" + e.to);
+              bridged.push(e);
+            }
+          });
+          rawEdges.forEach((e) => {
+            if (hidden.has(e.from) || !hidden.has(e.to)) return;
+            const stack = [e.to];
+            const visited = new Set();
+            while (stack.length) {
+              const cur = stack.pop();
+              if (visited.has(cur)) continue;
+              visited.add(cur);
+              (out.get(cur) || []).forEach((n) => {
+                if (hidden.has(n.to)) { stack.push(n.to); return; }
+                const key = e.from + ">" + n.to;
+                if (e.from !== n.to && !seen.has(key)) {
+                  seen.add(key);
+                  bridged.push({ from: e.from, to: n.to, label: n.label || e.label, bridge: true });
+                }
+              });
+            }
+          });
+          edges = bridged;
+        }
 
         const cRect = canvas.getBoundingClientRect();
         const w = canvas.scrollWidth;
@@ -1423,13 +1508,24 @@
 
         let defs = `
           <defs>
-            <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <marker id="flow-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
               <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="currentColor" />
             </marker>
           </defs>
         `;
 
         const paths = [];
+        // Orthogonal route with rounded corners: horizontal, vertical in the gutter, horizontal into the arrow.
+        const roundedElbow = (x1, y1, x2, y2, xm) => {
+          const dy = y2 - y1;
+          const sx = x2 >= x1 ? 1 : -1;
+          if (Math.abs(dy) < 2) return `M ${x1} ${y1} L ${x2 - sx * 2} ${y2}`;
+          const sy = dy > 0 ? 1 : -1;
+          // Keep a straight run of ~7px before the arrowhead so the marker never points backwards.
+          const r = Math.max(0, Math.min(5, Math.abs(dy) / 2, Math.abs(xm - x1) - 1, Math.abs(x2 - xm) - 9));
+          if (r < 1) return `M ${x1} ${y1} H ${xm} V ${y2} H ${x2 - sx * 2}`;
+          return `M ${x1} ${y1} H ${xm - sx * r} Q ${xm} ${y1} ${xm} ${y1 + sy * r} V ${y2 - sy * r} Q ${xm} ${y2} ${xm + sx * r} ${y2} H ${x2 - sx * 2}`;
+        };
         edges.forEach((edge, idx) => {
           const fromEl = nodeEls.get(edge.from);
           const toEl = nodeEls.get(edge.to);
@@ -1446,7 +1542,9 @@
               const xr = Math.max(r1.right, r2.right) - cRect.left + canvas.scrollLeft;
               const y1 = r1.top - cRect.top + r1.height / 2 + canvas.scrollTop;
               const y2 = r2.top - cRect.top + r2.height / 2 + canvas.scrollTop;
-              d = `M ${xr} ${y1} C ${xr + 18} ${y1}, ${xr + 18} ${y2}, ${xr + 2} ${y2}`;
+              const xo = xr + 14;
+              const sy = y2 > y1 ? 1 : -1;
+              d = `M ${xr} ${y1} H ${xo - 6} Q ${xo} ${y1} ${xo} ${y1 + sy * 6} V ${y2 - sy * 6} Q ${xo} ${y2} ${xo - 6} ${y2} H ${xr + 2}`;
               mx = xr + 20;
               my = (y1 + y2) / 2;
             } else {
@@ -1459,17 +1557,28 @@
               my = (y1 + y2) / 2;
             }
           } else {
-            const x1 = r1.right - cRect.left + canvas.scrollLeft;
+            const backward = r2.left + 8 < r1.left;
+            const x1 = (backward ? r1.left : r1.right) - cRect.left + canvas.scrollLeft;
             const y1 = r1.top - cRect.top + r1.height / 2 + canvas.scrollTop;
-            const x2 = r2.left - cRect.left + canvas.scrollLeft;
+            const x2 = (backward ? r2.right : r2.left) - cRect.left + canvas.scrollLeft;
             const y2 = r2.top - cRect.top + r2.height / 2 + canvas.scrollTop;
-            const dx = Math.max(24, Math.abs(x2 - x1) * 0.45);
-            d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2 - 2} ${y2}`;
-            mx = (x1 + x2) / 2;
-            my = (y1 + y2) / 2 - 6;
+            const gap = Math.abs(x2 - x1);
+            if (gap > 8) {
+              const lane = ((idx % 5) - 2) * 1.5;
+              const offset = gap >= 12.5 ? Math.min(gap - 9.5, Math.max(3, gap * 0.35 + lane)) : gap * 0.35;
+              const xm = x1 + (x2 > x1 ? 1 : -1) * offset;
+              d = roundedElbow(x1, y1, x2, y2, xm);
+              mx = xm;
+              my = (y1 + y2) / 2 - 6;
+            } else {
+              const dx = Math.max(24, gap * 0.45);
+              d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2 - 2} ${y2}`;
+              mx = (x1 + x2) / 2;
+              my = (y1 + y2) / 2 - 6;
+            }
           }
           const dim = fromEl.classList.contains("is-dim") || toEl.classList.contains("is-dim");
-          paths.push(`<path class="flow-edge ${dim ? "is-dim" : ""}" data-from="${esc(edge.from)}" data-to="${esc(edge.to)}" data-edge-idx="${idx}" d="${d}" marker-end="url(#flow-arrow)" style="color:var(--border-strong);" />`);
+          paths.push(`<path class="flow-edge ${dim ? "is-dim" : ""} ${edge.bridge ? "is-bridge" : ""}" data-from="${esc(edge.from)}" data-to="${esc(edge.to)}" data-edge-idx="${idx}" d="${d}" marker-end="url(#flow-arrow)" style="color:var(--border-strong);" />`);
           if (edge.label) {
             paths.push(`<text class="flow-edge-label ${dim ? "is-dim" : ""}" data-from="${esc(edge.from)}" data-to="${esc(edge.to)}" x="${mx}" y="${my}">${esc(edge.label)}</text>`);
           }
@@ -1754,6 +1863,7 @@
           btn.addEventListener("click", () => {
             state.audience = btn.getAttribute("data-audience");
             localStorage.setItem("sdlc_board_audience", state.audience);
+            state.showContext = loadShowContext(state.audience);
             render();
           });
         });
@@ -1775,6 +1885,14 @@
             render();
           });
         }
+
+        document.querySelectorAll("[data-flow-context]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.showContext = btn.getAttribute("data-flow-context") === "1";
+            localStorage.setItem(`sdlc_board_context_${state.audience}`, state.showContext ? "1" : "0");
+            render();
+          });
+        });
 
         document.querySelectorAll("[data-flow-slice]").forEach((btn) => {
           btn.addEventListener("click", () => {

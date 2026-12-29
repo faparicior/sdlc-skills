@@ -78,7 +78,7 @@ flowchart TD
 
 2. **Inspect Existing Codebase & Artifacts First (Search-First)**:
    - Consult **`AGENTS.md`** (or **`CLAUDE.md`** if `AGENTS.md` is absent) and the repo's architecture doc (e.g. `docs/ARCHITECTURE.md`) to determine the repository's folder structure, bounded context paths, and framework transport layers.
-   - **Check for cross-repo dependencies**: Read the `CLAUDE.md` (or `AGENTS.md`) **Cross-Repo Dependencies** section. If this flow touches other repositories, declare them in the plan's `🔗 Cross-Repo Dependencies` table **before writing the plan**. Flag any deploy-order constraint to the user at the summary step.
+   - **Check for cross-repo dependencies**: Read the `CLAUDE.md` (or `AGENTS.md`) **Cross-Repo Dependencies** section. If this flow touches other repositories, declare them in the plan's `🔗 Cross-Repo Dependencies` table **before writing the plan**, recording each external repo's `Local adapter / touchpoint` and `Deploy first?` flag. Explicitly flag any `Deploy first? = ✅` contract/schema prerequisite needed before Phase 3 (for either CI/integration tests or runtime deploy) so the user sees and approves the ordering at Gate 2.
    - Check if the target bounded context module already exists in the codebase before scaffolding. **Never re-scaffold or overwrite existing modules**.
 
 3. **Read Feature Specification & Domain Rules**:
@@ -93,6 +93,7 @@ flowchart TD
    - For each matching INV, ask: *"Does this new code path enforce it?"* — if not explicitly enforced or tested, mark it as **⚠️ Implementation Trap** and add a dedicated test requirement to the catalogue before writing any code. Invariants relevant to an operation may live in a different bounded context or may not yet be listed in the target flow's "Enforced Invariants" section.
    - Produce a numbered catalogue of **every** edge case, technical failure mode, cross-invariant boundary, and validation trap.
    - For each item, explicitly ask: *"Would a naive implementation contradict this?"* — mark those as **⚠️ Implementation Trap** (e.g. a guard that skips an exclusion list when the spec requires exclusion).
+   - **Schema & contract check:** Ask: *"Does any new or changed value (enum variant, discriminator/type, payload field, or error code) require an external contract or schema update (and is it backward-compatible)?"* — if so, record it in `🔗 Cross-Repo Dependencies`, mark any unpublished/unversioned schema as a **⚠️ Implementation Trap**, and list the event adapter and serialization/version test in Phase 3.
    - This catalogue is the primary input for Phase 0 test writing. Every item must map to at least one test before implementation begins.
 
 5. **Consult Architectural Documents & ADRs (Single Sources of Truth)**:

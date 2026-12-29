@@ -153,7 +153,8 @@
         { "id": "cmd-example", "name": "HandleExampleCommand", "action": "new", "slice": "S1", "note": "Use case orchestrator + outbox" }
       ],
       "domain": [
-        { "id": "agg-example", "name": "ExampleAggregate / INV-001", "action": "modify", "slice": "S1", "note": "Enforce state invariant" }
+        { "id": "agg-example", "name": "ExampleAggregate / INV-001", "action": "modify", "slice": "S1", "note": "Enforce state invariant" },
+        { "id": "port-example", "name": "ExampleRepository (port)", "action": "unchanged", "slice": "S1", "note": "Port implemented by ExampleRepository / Outbox" }
       ],
       "secondaryAdapters": [
         { "id": "repo-example", "name": "ExampleRepository / Outbox", "action": "modify", "slice": "S1", "note": "Persistence + event dispatch" }
@@ -163,7 +164,8 @@
       { "from": "krakend", "to": "http-example", "label": "HTTP" },
       { "from": "http-example", "to": "cmd-example" },
       { "from": "cmd-example", "to": "agg-example" },
-      { "from": "cmd-example", "to": "repo-example" },
+      { "from": "cmd-example", "to": "port-example" },
+      { "from": "port-example", "to": "repo-example" },
       { "from": "repo-example", "to": "event-contracts", "label": "Event" }
     ]
   },

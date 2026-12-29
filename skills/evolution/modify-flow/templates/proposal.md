@@ -117,12 +117,12 @@ Remove all HTML comments (<!-- ... -->) in the delivered document.
 
 <!-- Fill this section only if the Scope of Change table spans more than one repository. Remove it for single-repo changes. -->
 
-| # | Repo | Role in this change | Deploy first? |
-| :---: | :--- | :--- | :---: |
-| 1 | `[repo-name or path]` | [What changes there and why] | ✅ / — |
-| 2 | this repo | [What changes here] | — |
+| # | Repo | Role in this change | Local adapter / touchpoint | Deploy first? |
+| :---: | :--- | :--- | :--- | :---: |
+| 1 | `[repo-name or path]` | [What changes there and why] | `[file/symbol in this repo, or —]` | ✅ / — |
+| 2 | this repo | [What changes here] | — | — |
 
-> **Deploy order note:** [Describe any hard ordering constraint, e.g. "repo 1 must deploy before this repo — the new event payload references a contract that must exist in repo 1 first".]
+> **Deploy order note:** [Describe any hard ordering constraint — both **runtime deploy order** and **CI/test prerequisites** (e.g. "repo 1 must deploy/publish before this repo — the new event payload references a contract/schema that must be published or pinned in repo 1 before bumping the local adapter").]
 
 ## 8. Impact on Existing Documentation
 

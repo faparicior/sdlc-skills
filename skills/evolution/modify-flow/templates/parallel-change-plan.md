@@ -27,14 +27,14 @@ Carry every row of the proposal's Open Questions table with its resolution. Mark
 
 Gateways, clients (web, iOS, Android), external providers and schema registries are usually involved in a parallel change. List them all, including repos that are not in the workspace.
 
-| # | Repo / party | Role in this change | Deploy first? |
-| :---: | :--- | :--- | :---: |
-| 1 | this repo | New surface (disabled), metrics on old and new, deprecation signals, later removal | ✅ |
-| 2 | `[gateway repo(s)]` | Routes, stubs and specs for the new surface | After #1 |
-| 3 | `[client repo(s)]` | Cutover behind a client-owned flag | After #2 |
-| 4 | `[external provider]` | Action: ask them to adopt the new surface | Before Contract |
+| # | Repo / party | Role in this change | Local adapter / touchpoint | Deploy first? |
+| :---: | :--- | :--- | :--- | :---: |
+| 1 | this repo | New surface (disabled), metrics on old and new, deprecation signals, later removal | — | ✅ |
+| 2 | `[gateway repo(s)]` | Routes, stubs and specs for the new surface | `[controller / route, or —]` | After #1 |
+| 3 | `[client repo(s)]` | Cutover behind a client-owned flag | `[controller / DTO / event adapter, or —]` | After #2 |
+| 4 | `[external provider]` | Action: ask them to adopt the new surface | `[client / event adapter, or —]` | Before Contract |
 
-> **Deploy order note:** [new surface with the backend flag off] → [gateways] → [enable backend flag] → [clients one at a time] → [deprecation signals] → [usage = 0 for the agreed period] → [remove gateway routes] → [remove backend code]. Edges must never route to something that does not exist yet.
+> **Deploy order note:** [new surface with the backend flag off] → [gateways] → [enable backend flag] → [clients one at a time] → [deprecation signals] → [usage = 0 for the agreed period] → [remove gateway routes] → [remove backend code]. Edges must never route to something that does not exist yet. Covers both **runtime deploy order** and **CI/test contract prerequisites** (e.g. schemas or contract packages that must be published/pinned before bumping local adapters).
 
 ---
 
@@ -44,6 +44,7 @@ Gateways, clients (web, iOS, Android), external providers and schema registries 
 - [ ] Every caller of the old surface is known (this repo, gateways, every client, external parties), by project-wide search plus traffic data
 - [ ] Concurrency, idempotency and invariant safeguards from the proposal are covered by tests below, including **the same entity going through the old and the new path**
 - [ ] The old and the new path share one domain path (no duplicated business logic)
+- [ ] **Cross-repo prerequisites ready** *(or `N/A — no deploy-first contract prerequisite`)*: for every row marked `Deploy first? = ✅` in Section 0 (e.g. shared event schema, contract package, external API), confirmed the prerequisite PR/version is published, pinned, or sequenced as an explicit prerequisite phase before changing local adapters
 - [ ] Sunset criterion agreed (e.g. "0 calls for N days across all consumer labels") and minimum supported client versions decided or explicitly out of scope
 - [ ] Tickets drafted (see [tickets.md](./tickets.md) if the team tracks work outside this repo's issue tracker)
 - [ ] Architecture-decision-record index checked; ADR optional for the orchestration/ownership decision

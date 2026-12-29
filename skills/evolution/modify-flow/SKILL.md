@@ -60,7 +60,7 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
   2. **Language & source layout:** Identify implementation language(s) and how source is organized (e.g. layered `domain/application/infrastructure`, feature-first modules, monorepo packages).
   3. **Test/build/lint commands:** Read the repo's `README.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, or build config to find real verification commands.
   4. **Feature-flag system:** Check whether the repo already uses one (Unleash, LaunchDarkly, config toggle, env var convention).
-  5. **Cross-repo dependencies:** Read `CLAUDE.md` or `AGENTS.md` for a **Cross-Repo Dependencies** section. Note which other repos this change may touch, what changes there, and any required deploy order (feeds **Section 7** of `proposal.md` and **Section 0** of `implementation-plan.md`).
+  5. **Cross-repo dependencies:** Read `CLAUDE.md` or `AGENTS.md` for a **Cross-Repo Dependencies** section. Note which other repos this change may touch, what changes there, the **local adapter / touchpoint** in this repo that depends on each external repo, and any required deploy or CI/contract order (feeds **Section 7** of `proposal.md` and **Section 0** of `implementation-plan.md`).
 - **REQUIRED OUTPUT:** Internal discovery findings used to populate subsequent steps with real paths and commands.
 - **DO NOT:**
   - Do NOT guess file paths, test commands (`npm test`, `./gradlew`), or module layouts without checking the repo.
@@ -109,7 +109,7 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
      - Search `docs/product/bounded-contexts/**/invariants/INV-*.md` and `docs/product/discovered/invariants/INV-RAW-*.md` across **all** bounded contexts for any invariant constraining the operations being modified, extended, or newly called.
      - Verify whether the change preserves enforcement or introduces an unconstrained code path. List every relevant `INV-*` in the proposal's scope and implementation plan.
      - Evaluate race conditions, check-then-act vulnerabilities, duplicate replay side-effects, database unique indexes, optimistic locking versioning, aggregate consistency boundaries, transactional outbox atomicity, and transaction isolation.
-  7. **Evaluate Migration & Backward Compatibility:** Determine if modifying data schemas, contracts, or business rules requires DB column defaults, data backfill scripts, or API contract versioning / staged parallel-change deprecation.
+  7. **Evaluate Migration & Backward Compatibility:** Determine if modifying data schemas, contracts, or business rules requires DB column defaults, data backfill scripts, or API/event contract versioning / staged parallel-change deprecation. Explicitly ask whether any new or changed value (enum variant, discriminator/type, payload field, or error code) requires an external event or API schema version bump and backward-compatibility check, and identify the local event adapter(s) that serialize or consume it.
   8. **Read the rule/invariant document's own Traceability section before grepping:** Follow [../guidelines/traceability.md](../guidelines/traceability.md). Start from the rule doc's `Traceability` / `Enforced by` / `Verified by` table (the pre-computed blast radius), then grep the rule ID across the codebase to catch unlinked enforcement. Respect row statuses strictly:
      - `✅ Verified`: confirmed guard in code.
      - `⚠️ Unverified`: lead that you **must** open the file to confirm or reject in the proposal.
@@ -158,7 +158,7 @@ Your generated `proposal.md` **MUST** conform strictly to `templates/proposal.md
   - `## 5. Why` (table: `Driver | Detail`)
     - `### Acceptance Criteria Coverage` (table: `Criterion | Covered by | Status`; `"N/A — no ticket criteria"` when there is no ticket)
   - `## 6. Scope of Change` (table: `File | In/Out | Change` — every real source file, test file, undecided dependency, and feature flag)
-  - `## 7. Cross-Repo Dependencies` (table: `# | Repo | Role in this change | Deploy first?` + deploy order note; remove this section only for single-repo changes)
+  - `## 7. Cross-Repo Dependencies` (table: `# | Repo | Role in this change | Local adapter / touchpoint | Deploy first?` + deploy order note; remove this section only for single-repo changes)
   - `## 8. Impact on Existing Documentation`
     - `### 8.1 Derived Bounded-Context / Flow Docs` (table: `Doc (destination) | Draft | Slice | Change`)
     - `### 8.2 Upstream Product Docs` (table: `Doc | Stale Content | Change` — explicitly separating living upstream docs to edit vs. frozen historical docs left untouched)
@@ -224,7 +224,7 @@ Execute **only after** the user has approved `proposal.md` and resolved all Open
   - `## 0. Cross-Repo Dependencies` (carried forward verbatim from `proposal.md` Section 7; external repo phases precede this repo's phases when deploy order requires it)
   - `## 1. Pre-Implementation Checklist`
   - `## 2. Phases`:
-    - *If Standard (`templates/implementation-plan.md`):* Derive phases directly from `proposal.md` Section 6 (Scope of Change), ordered **inside-out** matching this codebase's actual layering discovered in `STEP_00`. Each phase is test-first (or matches repo test convention), implements the change, and removes dead code. Include dedicated integration/acceptance test tasks for concurrency/TOCTOU, idempotency replays, migration compatibility, and invariant guards.
+    - *If Standard (`templates/implementation-plan.md`):* Derive phases directly from `proposal.md` Section 6 (Scope of Change), ordered **inside-out** matching this codebase's actual layering discovered in `STEP_00`. Each phase is test-first (or matches repo test convention), implements the change, and removes dead code. Include dedicated integration/acceptance test tasks for concurrency/TOCTOU, idempotency replays, migration compatibility, and invariant guards. When the change publishes or modifies events, the infrastructure/adapter phase MUST include test-first serialization & schema-version checks (e.g. event registry test) and name each local event adapter (`[file]`), schema version (`new | <old> → <new>`), and contract repo/PR.
     - *If Parallel Change (`templates/parallel-change-plan.md`):* Keep the Mermaid lifecycle gates diagram at the top of `## 2. Phases` and structure phases strictly as **Phase 1: Expand (baseline metrics on old surface first + dark new surface)** $\rightarrow$ **Phase 2: Migrate (consumers one at a time + deprecation signals)** $\rightarrow$ **Phase 3: Contract (remove old routes, code, flags)**.
   - `## 3. Validation` (populated with this repo's **real** unit, integration, architecture, and lint commands from `STEP_00`)
   - `## 4. Documentation Update` (table mapping every doc from `proposal.md` Section 8 for the active slice to its update mechanism)

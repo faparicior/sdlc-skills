@@ -1,5 +1,27 @@
 # sdlc-skills
 
+## 0.20.0
+
+### Minor Changes
+
+- Add event-adapter tracking, cross-repo CI/contract prerequisites, and `status-board` edge-wiring rules across `/implement-flow`, `/modify-flow`, and `/status-board`:
+
+  - **`/implement-flow` (`SKILL.md`, `templates/flow-development-plan.md`):**
+    - Add `Local adapter / touchpoint` column to `🔗 Cross-Repo Dependencies` and clarify `Deploy order note` for both runtime deploy order and CI/test contract prerequisites (flagged before Phase 3 at Gate 2).
+    - Add a generic schema/contract check in Step 1.4 and Phase `0.0` asking whether new or changed values (enum variant, discriminator/type, payload field, or error code) require an external schema update and backward-compatibility check.
+    - Add conditional checkboxes (`N/A — [1-line rationale]`) in Phase `3.1` (event serialization & schema-version tests) and Phase `3.2` (confirm `Deploy first? = ✅` contract PRs are published/pinned before bumping local adapters; list changed event adapter(s), schema version `new | <old> → <new>`, and contract repo/PR).
+  - **`/modify-flow` (`SKILL.md`, `templates/proposal.md`, `templates/implementation-plan.md`, `templates/parallel-change-plan.md`):**
+    - Add `Local adapter / touchpoint` column to `Cross-Repo Dependencies` across all three templates (and sync `proposal.md` §7 `OUTPUT CONTRACT`) with CI/test contract prerequisite wording.
+    - Add a conditional `Cross-repo prerequisites ready` checkbox to `## 1. Pre-Implementation Checklist` in `implementation-plan.md` and `parallel-change-plan.md`.
+    - Extend `STEP_00.5`, `STEP_01.7`, `STEP_03` `OUTPUT CONTRACT`, and `implementation-plan.md` Phases to cover event schema bumps, backward-compatibility checks, test-first serialization/version tests, and local event adapter tracking.
+  - **`/status-board` (`SKILL.md`, `templates/status-board.html`, `templates/status.json`):**
+    - Cover both `/modify-flow` (`§0`, `§2–§4`) and `/implement-flow` (`🔗 Cross-Repo Dependencies`, `Phase 0–6`) plan formats in Step 1, reading `Local adapter / touchpoint` to link external touchpoints to `dddLayers`.
+    - Derive untouched context nodes (`action: "unchanged"`) in Step 1 by walking real code upwards to entry points and across domain ports on the flow(s) in scope (keeping edges between neighbouring columns and noting async broker re-entry instead of drawing long backward edges), and update `templates/status.json` with an example unchanged domain port.
+    - Add explicit Step 2 rules for `architectureImpact.edges`: edges to downstream shared-contract/messaging repos MUST originate from the owning `secondaryAdapters` node (never `domain` or `application`), while upstream external systems connect into `primaryAdapters`.
+    - Add muted/dashed `· CONTEXT` styling and a `Full flow | Changes only` toggle (shown only when context nodes exist, persisted per audience in `localStorage`, defaulting to `Full flow` in Dev view and `Changes only` in PM view) that replaces hidden context chains with deduplicated dashed bridge edges while preserving hover path tracing.
+    - Fix SVG arrow rendering: remove `width/height: 100%` on `.flow-svg` so `viewBox` never scales on wide canvases, add `min-width: 0; overflow-wrap: anywhere` on flow nodes/titles/notes, enlarge `#flow-arrow` (`8×8`), route cross-lane edges orthogonally with clamped rounded corners and a `~7px` straight lead-in before arrowheads, route same-lane loops orthogonally, and exit/enter backward edges from left-to-right sides.
+  - **Migration guide:** Added optional `v0.19.6` → `v0.20.0` notes and Boy Scout prompt to `MIGRATION.md`.
+
 ## 0.19.6
 
 ### Patch Changes

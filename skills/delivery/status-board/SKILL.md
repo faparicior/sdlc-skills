@@ -15,7 +15,7 @@ disable-model-invocation: true
 <state_machine>
 CURRENT_STEP           -> REQUIRED_TOOL                                                -> REQUIRED_OUTPUT                                              -> MANDATORY_HALT
 Step 0: Discover       -> read_file (.sdlc/config.json) / ls (working-on/active/)      -> Mode (`change` vs `portfolio`) + target dir(s) + config     -> 🛑 HALT TURN only if `change` mode has multiple active changes and target is ambiguous
-Step 1: Ground         -> read_file (proposal.md, tickets.md, *-plan*.md, features/*)  -> Verified stage, rationale, blockers, slices, phases, links  -> Continue to Step 2
+Step 1: Ground         -> read_file / grep (proposal, tickets, *-plan*.md, features/*, code) -> Verified stage, rationale, blockers, slices, phases, links  -> Continue to Step 2
 Step 2: Project Data   -> read_file (templates/status.json) -> write_file (status.json)-> working-on/active/[change]/status.json (per target change)   -> Continue to Step 3
 Step 3: Render HTML    -> run_command (node scripts/render-board.mjs ...)              -> status.html (Level 1) AND/OR working-on/board.html (Level 2)-> Continue to Step 4
 Step 4: Report         -> summarize stage(s), Now/Next, blockers, and share path(s)    -> Clickable path(s) to HTML board(s) + PM/Dev summary         -> END
@@ -97,9 +97,17 @@ For each target change folder (one folder in `change` mode; every folder under `
 | :--- | :--- |
 | `proposal.md` | Metadata (`Status`, `Epic / Ticket`, `Branch`, `Bounded Context`, `Last checked against code`), §1 Product Rationale (`As a / I want / So that`, Personas table, Business Driver, Trade-off), §4.1 Migration/Rollout, §6 Scope of Change (feeds `architectureImpact.dddLayers`), §7 Cross-Repo (feeds `architectureImpact.externalTouchpoints`), §9 Delivery Slices, §10 Open Questions (`blockers`). |
 | `tickets.md` | Epic key/URL, In Scope / Out of Scope, Slice-to-Ticket mapping (`PROJ-XXX`, `BE`/`FE` layer, ticket summary, `Blocked By`, ticket status), Open Decisions & Blockers (§5). |
-| `implementation-plan*.md` *(or `decommission-plan.md`)* | Resolved Open Questions, §0 Cross-Repo Dependencies (`externalTouchpoints` deploy order), §2 Phases (`name`, `goal`, real checked `[x]` vs unchecked `[ ]` task counts, touched files -> `dddLayers`), §3 Validation status, §4 Documentation Update status. |
+| `implementation-plan*.md` *(or `decommission-plan.md`)* | Resolved Open Questions, `§0 Cross-Repo Dependencies` / `🔗 Cross-Repo Dependencies` (including `Local adapter / touchpoint` and `Deploy first?` for `externalTouchpoints` deploy order), `§2 Phases` / `Phase 0–6` (`name`, `goal`, real checked `[x]` vs unchecked `[ ]` task counts, touched files & adapters -> `dddLayers`), `§3 Validation` / Phase 5 status, `§4 Documentation Update` / Phase 6 status. |
 | `features/*.md` *(if Full tier)* | Vertical feature slices (`F01..Fn`) and their statuses (`📋 Planned`, `🔄 In Progress`, `✅ Implemented`). |
 | Existing `status.json` *(if refreshing)* | Preserve any user-provided `epicUrl` / `ticketBaseUrl` / ticket `url` values that are not in Markdown. |
+
+**Deriving Unchanged Context Nodes (`action: "unchanged"`):**
+To show where a changed flow enters and exits without mislabelling untouched code as `~ MOD`:
+1. **Walk the flow in real code (`grep` / `read_file`):** Starting from each changed node referenced in the plan/proposal, trace upwards to the entry point(s) (HTTP controller, message consumer, scheduled job) and sideways across the use cases and domain ports **on the flow(s) in scope of this change**. Do *not* pull unrelated callers of shared services across the repo, and never invent nodes that cannot be verified in source code.
+2. **Mark untouched nodes as `"action": "unchanged"`:** Add them to `architectureImpact.dddLayers` with a concise `note` explaining why they are on the map (e.g., `"Trigger of the flow"`, `"Port implemented by ExampleRepository"`).
+3. **Keep edges between neighbouring columns:** Include each domain port (`domain` lane) between an `application` use case and its `secondaryAdapters` implementation (`application → domain → secondaryAdapters`) instead of drawing lines that jump across a column.
+4. **Asynchronous broker re-entry:** When a flow re-enters through a message broker (the publisher in `secondaryAdapters` and the consumer in `primaryAdapters` are different nodes), state that link in the consumer's `note` rather than drawing a long backward edge across all lanes.
+5. **Downstream shared contract repos:** Add the shared contract repo to `externalTouchpoints` with an edge originating from the event adapter (`secondaryAdapters`), never from `domain` or `application`.
 
 **Inferring Lifecycle Stage (`stage.steps`):**
 Mark each of the 6 stages as `"done"`, `"active"`, `"pending"`, or `"skipped"` based on real file existence and statuses:
@@ -119,6 +127,8 @@ Mark each of the 6 stages as `"done"`, `"active"`, `"pending"`, or `"skipped"` b
    - Fill `focus.now` and `focus.next` in plain, clear language.
    - Keep `rationale` and `slices[].why` **PM-friendly** (outcomes, not class names).
    - Put technical details (`phases[]`, `files[]`, `keyInvariants[]`, `branch`, `lastCheckedCommit`) into their dedicated Dev fields.
+   - **Wire `architectureImpact.edges` from real adapter boundaries:** Ground edges in Step 1 (`Local adapter / touchpoint` in `Cross-Repo Dependencies` plus the plan's touched files). For any downstream shared contracts or event-schema repo (`kind: "shared-repo"` or `"messaging"`), the edge **MUST** originate from the owning `secondaryAdapters` node (the event adapter, serializer, or outbox listed in the plan) — **never** from `domain` or `application` (unless the codebase genuinely couples domain/application directly, in which case note the coupling violation explicitly). For upstream external systems (gateways, inbound queues/webhooks), edges connect into the corresponding `primaryAdapters` node.
+   - **Preserve `action: "unchanged"` for context nodes:** Untouched entry points, use cases, and domain ports derived in Step 1 use `"action": "unchanged"`, which renders as muted/dashed `· CONTEXT` and automatically enables the `Full flow | Changes only` toggle (defaulting to `Full flow` in Dev view and `Changes only` in PM view, with dashed bridge edges when hidden).
    - Normalize slice and ticket `status` values to one of: `"todo"`, `"in_progress"`, `"in_review"`, `"done"`, `"blocked"`.
    - Set `generatedAt` to the current ISO-8601 timestamp (`YYYY-MM-DDTHH:MM:SSZ`).
 

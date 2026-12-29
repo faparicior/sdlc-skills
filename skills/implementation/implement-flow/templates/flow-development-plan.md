@@ -32,12 +32,12 @@
 
 Fill this section only if this flow touches more than one repository. Remove it for single-repo flows.
 
-| # | Repo | Role in this flow | Deploy first? |
-|---|------|-------------------|:---:|
-| 1 | `[repo-name or path]` | [What changes there and why] | ✅ / — |
-| 2 | this repo | [What changes here] | — |
+| # | Repo | Role in this flow | Local adapter / touchpoint | Deploy first? |
+|---|------|-------------------|----------------------------|:---:|
+| 1 | `[repo-name or path]` | [What changes there and why] | `[file/symbol in this repo, or —]` | ✅ / — |
+| 2 | this repo | [What changes here] | — | — |
 
-> **Deploy order note:** describe any hard ordering constraint (e.g. "repo 1 must deploy before this repo — the new event payload references a contract that must exist in repo 1 first").
+> **Deploy order note:** describe any hard ordering constraint — both **runtime deploy order** and **CI/test prerequisites** (e.g. "repo 1 must deploy/publish before this repo — the new event payload references a contract/schema that must exist in repo 1 before local integration tests can pass").
 
 ---
 
@@ -63,7 +63,7 @@ Fill this section only if this flow touches more than one repository. Remove it 
 ---
 
 ### Phase 0: Define E2E Contract (Outside-In)
-- [ ] **0.0 Extract Edge Case Catalogue**: Read the flow spec's "Edge Cases & Invariant Integrity", "Technical Failures", and "Alternative Paths" sections. Produce a numbered list of all edge cases and failure modes. Mark ⚠️ any **Implementation Trap** — a case where a naive implementation would contradict the spec (e.g. an early-return guard that silently skips a required side-effect).
+- [ ] **0.0 Extract Edge Case Catalogue**: Read the flow spec's "Edge Cases & Invariant Integrity", "Technical Failures", and "Alternative Paths" sections. Produce a numbered list of all edge cases and failure modes. Check whether any new or changed value (enum variant, discriminator/type, payload field, or error code) requires an external contract or schema update (and whether it is backward-compatible). Mark ⚠️ any **Implementation Trap** — a case where a naive implementation would contradict the spec (e.g. an early-return guard that silently skips a required side-effect) or relies on an unpublished/unversioned schema.
 - [ ] **0.1 Write E2E Tests (Happy Path + All Edge Cases)**: Write one failing acceptance test per catalogue item. Tests must assert what the spec says, not what the naive implementation would do. For each ⚠️ Implementation Trap, the test must specifically exercise the contradicting behaviour.
 - [ ] **0.2 Run E2E (Must Fail)**: Verify all tests fail due to missing implementation (defining the target outcome)
 
@@ -111,11 +111,14 @@ Fill this section only if this flow touches more than one repository. Remove it 
 
 #### 3.1 Tests First (Infrastructure)
 - [ ] Write Repository integration tests
+- [ ] Write event serialization & schema-version tests for each published or changed event (e.g. event registry / payload contract test) *(or `N/A — [1-line rationale]`, e.g. slice publishes no events)*
 - [ ] Verify integration tests **FAIL** initially
 
 #### 3.2 Implement Code (Infrastructure)
 - [ ] Implement database schemas & migrations
 - [ ] Implement Repositories (mapping database rows to domain entities)
+- [ ] Confirm every `Deploy first? = ✅` external contract/schema PR is published or pinned before bumping local adapter versions *(or `N/A — no external contract prerequisite`)*
+- [ ] Implement/update event adapter(s) & serializers: `[file]`, schema version `new | <old> → <new>`, contract repo & PR *(or `N/A — [1-line rationale]`, e.g. slice publishes no events)*
 - [ ] Wire dependencies in the module container / composition root
 - [ ] Verify integration tests **PASS**
 
