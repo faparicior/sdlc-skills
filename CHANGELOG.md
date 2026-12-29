@@ -1,5 +1,16 @@
 # sdlc-skills
 
+## 0.20.1
+
+### Patch Changes
+
+- Add non-fatal deterministic lint warnings to `/status-board` (`scripts/render-board.mjs`) and document reviewing them in `SKILL.md` Step 3:
+  - Flag `domain` / `application` nodes wired directly to or from `externalTouchpoints` instead of going through `secondaryAdapters` / `primaryAdapters`.
+  - Flag `upstream` / `downstream` touchpoint directions that contradict edge orientation (e.g. `direction: "upstream"` with only incoming edges).
+  - Flag local `artifacts[].path` entries that do not exist on disk.
+  - Check `slices[].phases[]` `tasksDone` / `tasksTotal` internal consistency (`done > total`, `status: "done"` with incomplete tasks, `status: "todo"` with completed tasks) and compare totals against `[x]` / `[ ]` checkboxes under `### Phase` headings in sibling `implementation-plan*.md` / `parallel-change-plan*.md` files.
+- Add deterministic **barycenter lane-ordering** to `/status-board` (`templates/status-board.html`): order each Architecture & Flow Impact Map lane left-to-right by the average vertical position of incoming upstream nodes (with same-lane parent→child adjacency preserved) across both `Full flow` and `Changes only` bridged edges, grouping each flow into its own horizontal band and minimizing cross-flow crossings even when `status.json` mixes node order across slices.
+
 ## 0.20.0
 
 ### Minor Changes

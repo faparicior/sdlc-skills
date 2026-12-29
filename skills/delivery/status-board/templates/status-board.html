@@ -1354,18 +1354,143 @@
           `;
         };
 
+        const orderLanesByBarycenter = (laneLists, activeEdges) => {
+          if (!activeEdges.length) return laneLists;
+          const ordered = laneLists.map((arr) => arr.slice());
+          const firstNonEmpty = ordered.findIndex((arr) => arr.length > 0);
+          if (firstNonEmpty === -1) return ordered;
+
+          for (let l = firstNonEmpty + 1; l < ordered.length; l += 1) {
+            const lane = ordered[l];
+            if (lane.length <= 1) continue;
+
+            const prevPos = new Map();
+            for (let p = 0; p < l; p += 1) {
+              const prevLane = ordered[p];
+              prevLane.forEach((it, idx) => {
+                prevPos.set(it.id || it.name, (idx + 0.5) / prevLane.length);
+              });
+            }
+
+            const origIdx = new Map();
+            const itemById = new Map();
+            const laneSet = new Set();
+            lane.forEach((it, idx) => {
+              const id = it.id || it.name;
+              origIdx.set(id, idx);
+              itemById.set(id, it);
+              laneSet.add(id);
+            });
+
+            const directScore = new Map();
+            const score = new Map();
+            laneSet.forEach((id) => {
+              const refs = [];
+              activeEdges.forEach((e) => {
+                if (e.to === id && prevPos.has(e.from)) refs.push(prevPos.get(e.from));
+              });
+              const val = refs.length ? refs.reduce((a, b) => a + b, 0) / refs.length : null;
+              directScore.set(id, val);
+              score.set(id, val);
+            });
+
+            const sameIn = new Map();
+            const sameOut = new Map();
+            laneSet.forEach((id) => { sameIn.set(id, []); sameOut.set(id, []); });
+            activeEdges.forEach((e) => {
+              if (laneSet.has(e.from) && laneSet.has(e.to) && e.from !== e.to) {
+                sameIn.get(e.to).push(e.from);
+                sameOut.get(e.from).push(e.to);
+              }
+            });
+
+            // Propagate barycenter scores along same-lane edges when a node has no cross-lane parent.
+            for (let iter = 0; iter < lane.length; iter += 1) {
+              let changed = false;
+              laneSet.forEach((id) => {
+                if (score.get(id) !== null) return;
+                const parentScores = sameIn.get(id).map((pid) => score.get(pid)).filter((v) => v !== null);
+                if (parentScores.length) {
+                  score.set(id, parentScores.reduce((a, b) => a + b, 0) / parentScores.length);
+                  changed = true;
+                }
+              });
+              if (!changed) break;
+            }
+
+            const effScore = (id) => (score.get(id) !== null ? score.get(id) : 2 + origIdx.get(id) / lane.length);
+
+            // Attach children without an independent cross-lane parent directly under their same-lane parent.
+            const attachedTo = new Map();
+            const attachedChildren = new Map();
+            laneSet.forEach((id) => attachedChildren.set(id, []));
+            laneSet.forEach((id) => {
+              const parents = sameIn.get(id);
+              if (!parents.length) return;
+              const myEff = effScore(id);
+              const parentId = parents.find((pid) => directScore.get(id) === null || effScore(pid) === myEff);
+              if (parentId) {
+                attachedTo.set(id, parentId);
+                attachedChildren.get(parentId).push(id);
+              }
+            });
+
+            const byScoreThenOrig = (a, b) => {
+              const diff = effScore(a) - effScore(b);
+              return Math.abs(diff) > 1e-9 ? diff : origIdx.get(a) - origIdx.get(b);
+            };
+
+            const visited = new Set();
+            const result = [];
+            const emitTree = (id) => {
+              if (visited.has(id)) return;
+              visited.add(id);
+              result.push(itemById.get(id));
+              attachedChildren.get(id).slice().sort((a, b) => origIdx.get(a) - origIdx.get(b)).forEach(emitTree);
+            };
+
+            const roots = Array.from(laneSet).filter((id) => !attachedTo.has(id)).sort(byScoreThenOrig);
+            roots.forEach(emitTree);
+
+            // Emit any remaining nodes (e.g. from same-lane cycles) to guarantee a bijection.
+            Array.from(laneSet).filter((id) => !visited.has(id)).sort(byScoreThenOrig).forEach(emitTree);
+            ordered[l] = result;
+          }
+          return ordered;
+        };
+
+        const activeEdges = resolveFlowEdges(arch, state.showContext);
+        const [
+          orderedUpstream,
+          orderedPrimary,
+          orderedApp,
+          orderedDomain,
+          orderedSecondary,
+          orderedDownstream
+        ] = orderLanesByBarycenter(
+          [
+            upstreamExt,
+            primary.filter(showIt),
+            app.filter(showIt),
+            domain.filter(showIt),
+            secondary.filter(showIt),
+            downstreamExt
+          ],
+          activeEdges
+        );
+
         const lanes = [];
-        if (upstreamExt.length) {
-          lanes.push({ kicker: "External · In", title: "Upstream Systems", isDomain: false, html: upstreamExt.map(makeExtNode).join("") });
+        if (orderedUpstream.length) {
+          lanes.push({ kicker: "External · In", title: "Upstream Systems", isDomain: false, html: orderedUpstream.map(makeExtNode).join("") });
         }
         if (hasDdd) {
-          lanes.push({ kicker: "01 · Inbound", title: "Primary Adapters", isDomain: false, html: primary.filter(showIt).length ? primary.filter(showIt).map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
-          lanes.push({ kicker: "02 · Orchestration", title: "Application Layer", isDomain: false, html: app.filter(showIt).length ? app.filter(showIt).map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
-          lanes.push({ kicker: "03 · Core", title: "Domain Model", isDomain: true, html: domain.filter(showIt).length ? domain.filter(showIt).map((i) => makeDddNode(i, true)).join("") : `<div class="empty-state">—</div>` });
-          lanes.push({ kicker: "04 · Outbound", title: "Secondary Adapters", isDomain: false, html: secondary.filter(showIt).length ? secondary.filter(showIt).map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "01 · Inbound", title: "Primary Adapters", isDomain: false, html: orderedPrimary.length ? orderedPrimary.map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "02 · Orchestration", title: "Application Layer", isDomain: false, html: orderedApp.length ? orderedApp.map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "03 · Core", title: "Domain Model", isDomain: true, html: orderedDomain.length ? orderedDomain.map((i) => makeDddNode(i, true)).join("") : `<div class="empty-state">—</div>` });
+          lanes.push({ kicker: "04 · Outbound", title: "Secondary Adapters", isDomain: false, html: orderedSecondary.length ? orderedSecondary.map((i) => makeDddNode(i, false)).join("") : `<div class="empty-state">—</div>` });
         }
-        if (downstreamExt.length) {
-          lanes.push({ kicker: "External · Out", title: "Downstream & Repos", isDomain: false, html: downstreamExt.map(makeExtNode).join("") });
+        if (orderedDownstream.length) {
+          lanes.push({ kicker: "External · Out", title: "Downstream & Repos", isDomain: false, html: orderedDownstream.map(makeExtNode).join("") });
         }
 
         const sortedExternals = [...externals].sort((a, b) => {
@@ -1446,53 +1571,53 @@
         return flowMapHtml;
       };
 
+      const resolveFlowEdges = (archObj, showContext) => {
+        const rawEdges = (archObj && Array.isArray(archObj.edges)) ? archObj.edges : [];
+        if (showContext) return rawEdges;
+        const lyr = (archObj && archObj.dddLayers) || {};
+        const hidden = new Set();
+        Object.values(lyr).forEach((arr) => (arr || []).forEach((it) => {
+          if (["unchanged", "context"].includes(String(it.action || "").toLowerCase())) hidden.add(it.id || it.name);
+        }));
+        const out = new Map();
+        rawEdges.forEach((e) => { if (!out.has(e.from)) out.set(e.from, []); out.get(e.from).push(e); });
+        const bridged = [];
+        const seen = new Set();
+        // Pre-seed direct visible-to-visible edges so bridged edges never duplicate an existing direct link.
+        rawEdges.forEach((e) => {
+          if (!hidden.has(e.from) && !hidden.has(e.to)) {
+            seen.add(e.from + ">" + e.to);
+            bridged.push(e);
+          }
+        });
+        rawEdges.forEach((e) => {
+          if (hidden.has(e.from) || !hidden.has(e.to)) return;
+          const stack = [e.to];
+          const visited = new Set();
+          while (stack.length) {
+            const cur = stack.pop();
+            if (visited.has(cur)) continue;
+            visited.add(cur);
+            (out.get(cur) || []).forEach((n) => {
+              if (hidden.has(n.to)) { stack.push(n.to); return; }
+              const key = e.from + ">" + n.to;
+              if (e.from !== n.to && !seen.has(key)) {
+                seen.add(key);
+                bridged.push({ from: e.from, to: n.to, label: n.label || e.label, bridge: true });
+              }
+            });
+          }
+        });
+        return bridged;
+      };
+
       const drawFlowEdges = () => {
         const canvas = document.getElementById("flow-canvas");
         const svg = document.getElementById("flow-svg");
-        const rawEdges = (data.architectureImpact && Array.isArray(data.architectureImpact.edges))
-          ? data.architectureImpact.edges
-          : [];
         if (!canvas || !svg) return;
 
         // When unchanged components are hidden, bridge the gap with dashed edges between the visible neighbours.
-        let edges = rawEdges;
-        if (!state.showContext) {
-          const layers = (data.architectureImpact && data.architectureImpact.dddLayers) || {};
-          const hidden = new Set();
-          Object.values(layers).forEach((arr) => (arr || []).forEach((it) => {
-            if (["unchanged", "context"].includes(String(it.action || "").toLowerCase())) hidden.add(it.id || it.name);
-          }));
-          const out = new Map();
-          rawEdges.forEach((e) => { if (!out.has(e.from)) out.set(e.from, []); out.get(e.from).push(e); });
-          const bridged = [];
-          const seen = new Set();
-          // Pre-seed direct visible-to-visible edges so bridged edges never duplicate an existing direct link.
-          rawEdges.forEach((e) => {
-            if (!hidden.has(e.from) && !hidden.has(e.to)) {
-              seen.add(e.from + ">" + e.to);
-              bridged.push(e);
-            }
-          });
-          rawEdges.forEach((e) => {
-            if (hidden.has(e.from) || !hidden.has(e.to)) return;
-            const stack = [e.to];
-            const visited = new Set();
-            while (stack.length) {
-              const cur = stack.pop();
-              if (visited.has(cur)) continue;
-              visited.add(cur);
-              (out.get(cur) || []).forEach((n) => {
-                if (hidden.has(n.to)) { stack.push(n.to); return; }
-                const key = e.from + ">" + n.to;
-                if (e.from !== n.to && !seen.has(key)) {
-                  seen.add(key);
-                  bridged.push({ from: e.from, to: n.to, label: n.label || e.label, bridge: true });
-                }
-              });
-            }
-          });
-          edges = bridged;
-        }
+        const edges = resolveFlowEdges(data.architectureImpact, state.showContext);
 
         const cRect = canvas.getBoundingClientRect();
         const w = canvas.scrollWidth;

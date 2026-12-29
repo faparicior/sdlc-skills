@@ -158,6 +158,14 @@ node <path-to-status-board-skill>/scripts/render-board.mjs \
 
 Verify every renderer call exits with code `0`.
 
+`render-board.mjs` also runs lightweight, non-fatal `[status-board] Warning:` checks on Level 1 `status.json`:
+- `domain` / `application` nodes linked directly to or from `externalTouchpoints` (expected to go through `secondaryAdapters` / `primaryAdapters`),
+- `upstream` / `downstream` direction contradicting edge orientation,
+- missing local `artifacts[].path` files,
+- `tasksDone` / `tasksTotal` sanity and drift against `[x]` / `[ ]` checkboxes under `### Phase` headings in sibling `implementation-plan*.md` / `parallel-change-plan*.md` files.
+
+Inspect every warning before Step 4: fix real mistakes in `status.json` and re-render (or explicitly confirm any intentional codebase coupling in your report).
+
 ---
 
 ### Step 4: Report & Share Instructions

@@ -164,6 +164,156 @@ function validateStatusPayload(parsed, dataPath) {
   }
 }
 
+function countPlanPhaseCheckboxes(filePath) {
+  const lines = fs.readFileSync(filePath, "utf8").split(/\r?\n/);
+  let inFence = false;
+  let inPhase = false;
+  let done = 0;
+  let todo = 0;
+
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) {
+      inFence = !inFence;
+      continue;
+    }
+    if (inFence) continue;
+    if (/^###\s+Phase\b/i.test(line)) {
+      inPhase = true;
+      continue;
+    }
+    if (/^##\s+/.test(line)) {
+      inPhase = false;
+      continue;
+    }
+    if (!inPhase) continue;
+    if (/^\s*[-*]\s+\[[xX]\]/.test(line)) done += 1;
+    else if (/^\s*[-*]\s+\[ \]/.test(line)) todo += 1;
+  }
+  return { done, todo, total: done + todo };
+}
+
+function lintStatusPayload(parsed, dataPath) {
+  const warnings = [];
+  const baseDir = path.dirname(dataPath);
+
+  // 1. Architecture layer boundaries & external touchpoint direction
+  const arch = parsed.architectureImpact;
+  if (arch) {
+    const layerById = new Map();
+    const layers = arch.dddLayers || {};
+    for (const layerKey of ["primaryAdapters", "application", "domain", "secondaryAdapters"]) {
+      const items = Array.isArray(layers[layerKey]) ? layers[layerKey] : [];
+      items.forEach((it) => {
+        if (it && (it.id || it.name)) layerById.set(it.id || it.name, layerKey);
+      });
+    }
+
+    const extById = new Map();
+    const extIn = new Map();
+    const extOut = new Map();
+    const externals = Array.isArray(arch.externalTouchpoints) ? arch.externalTouchpoints : [];
+    externals.forEach((e) => {
+      const id = e && (e.id || e.name);
+      if (!id) return;
+      const dir = String(e.direction || "downstream").toLowerCase();
+      extById.set(id, dir);
+      extIn.set(id, []);
+      extOut.set(id, []);
+    });
+
+    const edges = Array.isArray(arch.edges) ? arch.edges : [];
+    edges.forEach((edge, idx) => {
+      if (!edge || !edge.from || !edge.to) return;
+      const fromLayer = layerById.get(edge.from);
+      const toLayer = layerById.get(edge.to);
+      const fromIsExt = extById.has(edge.from);
+      const toIsExt = extById.has(edge.to);
+
+      if ((fromLayer === "domain" || fromLayer === "application") && toIsExt) {
+        warnings.push(
+          `edges[${idx}]: ${fromLayer} node "${edge.from}" links directly to external touchpoint "${edge.to}" (should route via a secondaryAdapter unless the codebase genuinely couples them)`
+        );
+      }
+      if (fromIsExt && (toLayer === "domain" || toLayer === "application")) {
+        warnings.push(
+          `edges[${idx}]: external touchpoint "${edge.from}" links directly to ${toLayer} node "${edge.to}" (should enter through a primaryAdapter)`
+        );
+      }
+      if (toIsExt) extIn.get(edge.to).push(edge);
+      if (fromIsExt) extOut.get(edge.from).push(edge);
+    });
+
+    extById.forEach((dir, id) => {
+      const ins = extIn.get(id);
+      const outs = extOut.get(id);
+      if (dir === "upstream" && ins.length > 0 && outs.length === 0) {
+        warnings.push(
+          `externalTouchpoints "${id}" has direction="upstream" but only incoming edge(s); should it be direction="downstream"?`
+        );
+      } else if (dir !== "upstream" && outs.length > 0 && ins.length === 0) {
+        warnings.push(
+          `externalTouchpoints "${id}" has direction="${dir}" but only outgoing edge(s); should it be direction="upstream"?`
+        );
+      }
+    });
+  }
+
+  // 2. Local artifact paths exist on disk
+  const artifacts = Array.isArray(parsed.artifacts) ? parsed.artifacts : [];
+  artifacts.forEach((a, idx) => {
+    if (!a || !a.path || /^https?:\/\//i.test(a.path)) return;
+    const resolved = path.resolve(baseDir, a.path);
+    if (!fs.existsSync(resolved)) {
+      warnings.push(`artifacts[${idx}]: "${a.path}" not found at ${resolved}`);
+    }
+  });
+
+  // 3. Phase checkbox counts (internal sanity + sibling plan Markdown comparison)
+  const slices = Array.isArray(parsed.slices) ? parsed.slices : [];
+  let jsonDone = 0;
+  let jsonTotal = 0;
+  slices.forEach((sl) => {
+    const phases = Array.isArray(sl && sl.phases) ? sl.phases : [];
+    phases.forEach((ph) => {
+      const total = Number(ph && ph.tasksTotal) || 0;
+      const done = Number(ph && ph.tasksDone) || 0;
+      const status = String((ph && ph.status) || "").toLowerCase();
+      jsonTotal += total;
+      jsonDone += done;
+      if (done > total) {
+        warnings.push(`slice "${sl.id}" phase "${ph.name}": tasksDone (${done}) > tasksTotal (${total})`);
+      } else if (status === "done" && total > 0 && done < total) {
+        warnings.push(`slice "${sl.id}" phase "${ph.name}": status="done" but tasksDone (${done}) < tasksTotal (${total})`);
+      } else if (status === "todo" && done > 0) {
+        warnings.push(`slice "${sl.id}" phase "${ph.name}": status="todo" but tasksDone is ${done}`);
+      }
+    });
+  });
+
+  if (fs.existsSync(baseDir)) {
+    const planFiles = fs
+      .readdirSync(baseDir)
+      .filter((name) => /^(implementation-plan|parallel-change-plan)(-s\d+)?\.md$/i.test(name))
+      .sort();
+    if (planFiles.length) {
+      let mdDone = 0;
+      let mdTotal = 0;
+      planFiles.forEach((name) => {
+        const counts = countPlanPhaseCheckboxes(path.join(baseDir, name));
+        mdDone += counts.done;
+        mdTotal += counts.total;
+      });
+      if (mdTotal > 0 && (jsonTotal !== mdTotal || jsonDone !== mdDone)) {
+        warnings.push(
+          `phase checkbox drift: status.json reports ${jsonDone}/${jsonTotal} tasks done, but sibling plan(s) (${planFiles.join(", ")}) have ${mdDone}/${mdTotal} [x]/[ ] checkboxes under ### Phase headings`
+        );
+      }
+    }
+  }
+
+  warnings.forEach((msg) => console.warn(`[status-board] Warning: ${msg}`));
+}
+
 const args = parseArgs(process.argv.slice(2));
 
 if (args.help) {
@@ -239,6 +389,7 @@ try {
 }
 
 validateStatusPayload(parsed, dataPath);
+lintStatusPayload(parsed, dataPath);
 
 if (!parsed.generatedAt) {
   parsed.generatedAt = new Date().toISOString();
