@@ -1,5 +1,19 @@
 # sdlc-skills
 
+## 0.21.0
+
+### Minor Changes
+
+- Add embedded Markdown viewing, Mermaid diagram rendering, and structured artifact navigation to `/status-board` (Level 1 `status.html`):
+
+  - **`scripts/render-board.mjs`:** automatically embeds referenced local `.md` artifacts (`artifacts[].path` and `stage.steps[].artifact`, up to `512 KB` each) into `status.html` under `_embeddedDocs` without modifying `status.json`, plus a `--no-embed-docs` opt-out flag.
+  - **`templates/status-board.html`:**
+    - Slide-over Markdown drawer visible in **both PM View and Dev View** with XSS-safe rendering (headings, GFM tables, `[x]`/`[ ]` task checkboxes, callout alerts, fenced code blocks, HTML comment stripping, **Copy MD**, internal doc-to-doc links with `← Back`, `Esc`/backdrop close, and theme-synced re-rendering).
+    - Progressive **Mermaid** diagram rendering inside the drawer matching `/domain-map` (Light/Dark `themeVariables`, per-diagram **Copy**, offline `<pre>` fallback).
+    - **Structured `Source Artifacts` cards** grouped into `Proposal & Tickets`, `Feature Specs`, `Implementation Plans`, and `Other Docs & Links` with natural numeric sorting, relative monospace paths, and status badges.
+    - **Multi-plan quick navigation:** drawer tab switcher across embedded docs, multi-plan stepper hint (`· N plans`), and per-slice `📄 Plan` button on slice cards matching `*plan-sN.md`.
+  - **`SKILL.md`:** documented embedded Markdown viewing and `--no-embed-docs` in `<output_contract>` and Step 3.
+
 ## 0.20.1
 
 ### Patch Changes

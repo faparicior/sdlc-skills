@@ -42,7 +42,7 @@ Step 4: Report         -> summarize stage(s), Now/Next, blockers, and share path
 - LEVEL 1 HTML ARTIFACT (`Step 3 — change mode`):
   - TARGET_PATH: `<productDocsDir>/working-on/active/[change-name]/status.html`
   - SOURCE_TEMPLATE: `templates/status-board.html` (rendered exclusively via `scripts/render-board.mjs`)
-  - SELF_CONTAINED: Zero external dependencies; supports `PM View` / `Dev View`, `Kanban` / `Milestones`, and `Print / PDF`.
+  - SELF_CONTAINED: Single shareable HTML file with embedded referenced Markdown docs (`artifacts[].path`, `stage.steps[].artifact`) viewable formatted in a slide-over drawer in both `PM View` and `Dev View` (plus progressive Mermaid rendering with offline code fallback, matching `/domain-map`); supports `Kanban` / `Milestones` and `Print / PDF`.
 - LEVEL 2 HTML ARTIFACT (`Step 3 — portfolio mode`):
   - TARGET_PATH: `<productDocsDir>/working-on/board.html`
   - SOURCE_TEMPLATE: `templates/portfolio-board.html` (rendered exclusively via `scripts/render-board.mjs --mode portfolio`)
@@ -144,6 +144,7 @@ node <path-to-status-board-skill>/scripts/render-board.mjs \
   --data <productDocsDir>/working-on/active/[change-name]/status.json \
   --out <productDocsDir>/working-on/active/[change-name]/status.html
 ```
+*(By default, `render-board.mjs` embeds referenced local `.md` artifacts from `artifacts[].path` and `stage.steps[].artifact` into `status.html` without touching `status.json` so readers can inspect formatted Markdown + Mermaid diagrams offline in both PM and Dev views. Pass `--no-embed-docs` to skip embedding.)*
 
 **Level 2 (`portfolio` mode):**
 ```bash

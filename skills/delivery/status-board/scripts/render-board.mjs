@@ -20,7 +20,7 @@ const PORTFOLIO_TEMPLATE = path.resolve(__dirname, "../templates/portfolio-board
 const PLACEHOLDER = "/*__SDLC_DATA__*/{}";
 
 function parseArgs(argv) {
-  const args = { mode: "change" };
+  const args = { mode: "change", embedDocs: true };
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === "--mode" || token === "-m") args.mode = argv[++i];
@@ -30,6 +30,7 @@ function parseArgs(argv) {
     else if (token === "--template" || token === "-t") args.template = argv[++i];
     else if (token === "--project" || token === "-p") args.project = argv[++i];
     else if (token === "--deferred") args.deferred = argv[++i];
+    else if (token === "--no-embed-docs") args.embedDocs = false;
     else if (token === "--help" || token === "-h") args.help = true;
   }
   return args;
@@ -314,13 +315,54 @@ function lintStatusPayload(parsed, dataPath) {
   warnings.forEach((msg) => console.warn(`[status-board] Warning: ${msg}`));
 }
 
+const MAX_EMBED_BYTES = 512 * 1024;
+
+function embedReferencedMarkdown(parsed, dataPath) {
+  const baseDir = path.dirname(dataPath);
+  const candidates = [];
+
+  const artifacts = Array.isArray(parsed.artifacts) ? parsed.artifacts : [];
+  artifacts.forEach((a) => {
+    if (a && typeof a.path === "string" && a.path.trim()) candidates.push(a.path.trim());
+  });
+
+  const steps = parsed.stage && Array.isArray(parsed.stage.steps) ? parsed.stage.steps : [];
+  steps.forEach((s) => {
+    if (s && typeof s.artifact === "string" && s.artifact.trim()) candidates.push(s.artifact.trim());
+  });
+
+  const embedded = {};
+  candidates.forEach((rawPath) => {
+    if (/^https?:\/\//i.test(rawPath)) return;
+    const cleanRel = rawPath.split("#")[0].split("?")[0];
+    if (!/\.md$/i.test(cleanRel)) return;
+    const resolved = path.resolve(baseDir, cleanRel);
+    if (!fs.existsSync(resolved)) return;
+    let stat;
+    try {
+      stat = fs.statSync(resolved);
+    } catch {
+      return;
+    }
+    if (!stat.isFile() || stat.size > MAX_EMBED_BYTES) return;
+    const normPath = path.relative(baseDir, resolved).split(path.sep).join("/");
+    if (embedded[normPath]) return;
+    const content = fs.readFileSync(resolved, "utf8");
+    const h1 = content.match(/^#\s+(.+)$/m);
+    const title = h1 ? h1[1].trim() : path.basename(resolved, ".md");
+    embedded[normPath] = { path: rawPath, normPath, title, content };
+  });
+
+  return embedded;
+}
+
 const args = parseArgs(process.argv.slice(2));
 
 if (args.help) {
   console.log([
     "Usage:",
     "  Level 1 (single change):",
-    "    node render-board.mjs --data <path/to/status.json> [--out <path/to/status.html>]",
+    "    node render-board.mjs --data <path/to/status.json> [--out <path/to/status.html>] [--no-embed-docs]",
     "  Level 2 (portfolio board):",
     "    node render-board.mjs --mode portfolio --working-on <path/to/working-on> [--out <path/to/board.html>] [--project \"Name\"] [--deferred <path/to/deferred/README.md>]"
   ].join("\n"));
@@ -395,5 +437,17 @@ if (!parsed.generatedAt) {
   parsed.generatedAt = new Date().toISOString();
 }
 
-renderTemplate(templatePath, parsed, outPath);
-console.log(`[status-board] Rendered ${outPath} from ${dataPath}`);
+const renderPayload = { ...parsed };
+let embeddedCount = 0;
+if (args.embedDocs) {
+  const embeddedDocs = embedReferencedMarkdown(parsed, dataPath);
+  embeddedCount = Object.keys(embeddedDocs).length;
+  if (embeddedCount > 0) {
+    renderPayload._embeddedDocs = embeddedDocs;
+  }
+}
+
+renderTemplate(templatePath, renderPayload, outPath);
+console.log(
+  `[status-board] Rendered ${outPath} from ${dataPath}${embeddedCount > 0 ? ` (${embeddedCount} embedded docs)` : ""}`
+);
