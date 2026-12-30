@@ -150,8 +150,10 @@ flowchart TD
         Triage -->|"Confirmed bug / hotfix"| P5b["/fix-bug\n(Verify Facts + Red-Green + PR Note)"]
         Triage -->|"Standard / Full"| P5["/modify-flow\n(Delivery Slices + Security & Review Gates)"]
         Triage -->|"Retire / Sunset"| P5d["/decommission\n(Reverse SDLC: Outside-In + 2 Checkpoints)"]
+        Triage -->|"Modularize / Structural"| P5r["/arch-ratchet\n(Discover -> Freeze Baseline -> Tighten per PR)"]
         P5 --> D5["docs/product/working-on/active/[change-name]/"]
         P5d --> D5
+        P5r --> D5
         P5 -.->|"Accepted Risks / Follow-ups"| P5f["/defer-item\n(docs/deferred/)"]
     end
 
@@ -255,6 +257,7 @@ Presents Vision & Boundaries (`IS / IS NOT / DOES / DOES NOT`), Trade-off Slider
 | **`/implement-flow`** | Implementation | TDD/DDD delivery step-by-step with approval gates at each layer. |
 | **`/modify-flow`** | Evolution | Manages changes to existing flows via Slices (Light / Standard / Full) with security, consumer, and pre-PR review checkpoints. |
 | **`/decommission`** | Evolution | Safely retires deprecated features, flows, modules, personas, or products (top-down blast radius, outside-in deletion in 2 checkpoints with per-layer commits, leftover grep, and bottom-up doc closure back to Inception). |
+| **`/arch-ratchet`** | Evolution | Plans and executes phased, behaviour-preserving modularization and architectural refactoring protected by an exact-violation freeze baseline (discovers modules & coupling, freezes baseline with proof test, separates move vs split commits, and tightens baseline monotonically per PR). |
 | **`/defer-item`** | Evolution | Captures, classifies, reclassifies, or resolves deferred items cleanly under `docs/deferred/` (`accepted-risks`, `product-decisions`, `investigations`, `scheduled-cleanups`) with zero resolved zombies and synced `README.md`. |
 | **`/fix-bug`** | Evolution | Lightweight, evidence-first hotfix flow: verifies every scope claim against code and consumers, reproduces the defect with a failing test built from real data, applies the minimal fix at the root cause, and closes with a PR change note. Works without `docs/product/`; redirects to `/modify-flow` when the change grows. |
 | **`/reverse-engineer-domain`** | Evolution | Extracts business rules and invariants from brownfield/legacy code. |

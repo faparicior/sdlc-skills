@@ -61,11 +61,12 @@ STEP_06: Grace/Purge  -> mv / rm                               -> Grace-period l
   3. **Test/build/lint commands:** Read the repo's `README.md`, `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, or build config to find real verification commands.
   4. **Feature-flag system:** Check whether the repo already uses one (Unleash, LaunchDarkly, config toggle, env var convention).
   5. **Cross-repo dependencies:** Read `CLAUDE.md` or `AGENTS.md` for a **Cross-Repo Dependencies** section. Note which other repos this change may touch, what changes there, the **local adapter / touchpoint** in this repo that depends on each external repo, and any required deploy or CI/contract order (feeds **Section 7** of `proposal.md` and **Section 0** of `implementation-plan.md`).
+  6. **Active Architectural Ratchet (if any):** Check `AGENTS.md` / `CLAUDE.md` for an active `/arch-ratchet` baseline. Never add new entries to the freeze store (`baseline delta <= 0`); if a touched file resolves a frozen violation trivially, prune it in the same PR.
 - **REQUIRED OUTPUT:** Internal discovery findings used to populate subsequent steps with real paths and commands.
 - **DO NOT:**
   - Do NOT guess file paths, test commands (`npm test`, `./gradlew`), or module layouts without checking the repo.
   - Do NOT skip `templates/proposal.md` in Step 2 unless the user explicitly instructs you to use a different template file.
-- **PASS CONDITION:** All 5 repository dimensions above are verified from real files.
+- **PASS CONDITION:** All 6 repository dimensions above are verified from real files.
 
 ---
 

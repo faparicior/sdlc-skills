@@ -79,6 +79,7 @@ flowchart TD
 2. **Inspect Existing Codebase & Artifacts First (Search-First)**:
    - Consult **`AGENTS.md`** (or **`CLAUDE.md`** if `AGENTS.md` is absent) and the repo's architecture doc (e.g. `docs/ARCHITECTURE.md`) to determine the repository's folder structure, bounded context paths, and framework transport layers.
    - **Check for cross-repo dependencies**: Read the `CLAUDE.md` (or `AGENTS.md`) **Cross-Repo Dependencies** section. If this flow touches other repositories, declare them in the plan's `🔗 Cross-Repo Dependencies` table **before writing the plan**, recording each external repo's `Local adapter / touchpoint` and `Deploy first?` flag. Explicitly flag any `Deploy first? = ✅` contract/schema prerequisite needed before Phase 3 (for either CI/integration tests or runtime deploy) so the user sees and approves the ordering at Gate 2.
+   - **Check for an active Architectural Ratchet**: If `AGENTS.md` / `CLAUDE.md` declares an active ratchet baseline (from `/arch-ratchet`), place all new files in the target module layout and **never** add entries to the freeze store (`baseline delta <= 0`).
    - Check if the target bounded context module already exists in the codebase before scaffolding. **Never re-scaffold or overwrite existing modules**.
 
 3. **Read Feature Specification & Domain Rules**:

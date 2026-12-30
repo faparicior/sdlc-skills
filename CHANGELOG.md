@@ -1,5 +1,15 @@
 # sdlc-skills
 
+## 0.22.0
+
+### Minor Changes
+
+- Add `/arch-ratchet` evolution skill (`skills/evolution/arch-ratchet/`) for phased, behaviour-preserving modularization and architectural refactoring protected by an Architectural Ratchet:
+
+  - **New skill [`skills/evolution/arch-ratchet`](skills/evolution/arch-ratchet/SKILL.md)** (Level 3 Execution Protocol with `templates/ratchet-roadmap.md` and `templates/ratchet-plan.md`): discovers candidate modules and coupling hotspots from real code, freezes the **exact violation baseline** (never a bare numeric cap) with a mandatory **Ratchet Proof Test** before moving code, executes one module/cluster per PR separating mechanical moves (`Commit A`) from boundary splits (`Commit B`), enforces monotonic baseline shrinking (`delta <= 0`, no ghost quota), and locks strict `0`-violation rules on close (`active/ → grace-period/`).
+  - **Stack-agnostic & universal:** covers layer-first monoliths, tangled modules / bloated `shared`, leaky hexagonal violations, and hybrid codebases across Java/Kotlin (ArchUnit `FreezingArchRule`), TypeScript/JS (`dependency-cruiser` / `ts-archunit`), Python (`import-linter`), Go (`depguard` / import-graph tests), and .NET (NetArchTest / ArchUnitNET).
+  - **Registration & integration:** registered `/arch-ratchet` in `.claude-plugin/plugin.json`, `skills/core/sdlc-guide/SKILL.md`, and `README.md` (Phase 5 Evolution diagram + Skills Catalog); added active-ratchet awareness to `/implement-flow` (Step 1.2) and `/modify-flow` (`STEP_00.6`); extended `/status-board` (`render-board.mjs` & `status-board.html`) to count `ratchet-plan*.md` phase checkboxes and group `ratchet-roadmap.md` under `Proposal & Tickets`.
+
 ## 0.21.0
 
 ### Minor Changes

@@ -57,6 +57,7 @@ What is your immediate goal?
 │   ├── Fix a confirmed bug / hotfix (test-first)     ──> /fix-bug
 │   ├── Modify existing behaviour (Light/Std/Full)    ──> /modify-flow
 │   ├── Decommission / retire feature, flow, persona  ──> /decommission
+│   ├── Modularize / untangle repo (Arch Ratchet)     ──> /arch-ratchet
 │   ├── Defer / reclassify / close risk or cleanup    ──> /defer-item
 │   └── Brownfield/Legacy code needs specs extracted   ──> /reverse-engineer-domain
 │

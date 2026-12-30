@@ -294,7 +294,7 @@ function lintStatusPayload(parsed, dataPath) {
   if (fs.existsSync(baseDir)) {
     const planFiles = fs
       .readdirSync(baseDir)
-      .filter((name) => /^(implementation-plan|parallel-change-plan)(-s\d+)?\.md$/i.test(name))
+      .filter((name) => /^(implementation-plan|parallel-change-plan|ratchet-plan)(-s\d+)?\.md$/i.test(name))
       .sort();
     if (planFiles.length) {
       let mdDone = 0;
